@@ -330,6 +330,7 @@ small.cf { display: block; margin: -8px 0 12px; }
 .stato-editor { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: -6px 0 14px; }
 .stato-editor .nota { margin: 0; }
 .calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.anteprima-cal .cella { cursor: default; }
 .gs { font-size: 12px; color: var(--testo-2); text-align: center; padding-bottom: 2px; font-weight: 500; }
 .cella {
   aspect-ratio: 1 / 1.08; border-radius: 10px; border: 0; background: var(--riempimento);
@@ -514,7 +515,9 @@ body.in-stampa { overflow: hidden; }
 .tabella-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 0.5px solid var(--separatore); font-size: 15px; }
 .tabella-dl div:first-child { border-top: 0; }
 .tabella-dl dt { color: var(--testo-2); }
-.tabella-dl dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tabella-dl dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabella-dl dd .nota { white-space: normal; }
+.tabella-dl + .tabella-dl { margin-top: 14px; border-top: 0.5px solid var(--separatore); }
 .tabella-dl .tot dt, .tabella-dl .tot dd { color: var(--testo); font-weight: 700; }
 .totale-uscite { display: flex; justify-content: space-between; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--separatore); font-size: 16px; }
 .card-testa .secondario:disabled { opacity: 0.45; }
