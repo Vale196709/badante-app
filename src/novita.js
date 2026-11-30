@@ -8,6 +8,7 @@ export const NOVITA = [
     'Per il familiare il database oscura codici fiscali, indirizzi, luogo e data di nascita, IBAN e codice INPS; niente documenti, archivio e registro',
     'Il familiare può attivare sul suo telefono le notifiche dei promemoria (Altro → Notifiche)',
     'Richiede lo script supabase/08_familiare.sql, da eseguire una volta in Supabase',
+    'Rumeno della lavoratrice più naturale: sempre del tu, mesi minuscoli dentro le frasi, "Ieși" per uscire; mesi minuscoli nelle frasi anche in italiano, ucraino e russo',
   ] },
   { versione: '1.10.0', data: '2026-11-30', voci: [
     'Riepilogo prima dell\'assunzione: costo previsto del primo anno, netto alla lavoratrice, contributi e prima scadenza',

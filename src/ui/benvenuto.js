@@ -10,7 +10,7 @@ const TESTI = {
       ['valigia', 'Ferie e permessi', 'In "Ferie e permessi" scegli i giorni e invia la richiesta: la risposta arriva nell\'app.'],
       ['euro', 'Cedolino e firma', 'A fine mese trovi il cedolino in "I miei cedolini". Controllalo e firma la ricevuta con il dito, dopo aver ricevuto lo stipendio.']] },
   ro: { ciao: 'Bine ai venit!', intro: 'Cu această aplicație primești fluturașii, notezi orele și ceri concediu sau învoiri. Câteva atingeri sunt de ajuns.', avanti: 'Înainte', fine: 'Am înțeles', salta: 'Sari peste',
-    p: [['orologio', 'Notează orele', 'În fiecare zi scrie orele lucrate în „Orele mele” și apasă Trimite. Dacă nu ai internet, orele rămân pe telefon și pleacă singure.'],
+    p: [['orologio', 'Notează orele', 'În fiecare zi scrie orele lucrate în „Orele mele” și apasă Trimite. Dacă nu ai internet, orele rămân pe telefon și se trimit automat când revine conexiunea.'],
       ['valigia', 'Concedii și învoiri', 'În „Concedii și învoiri” alegi zilele și trimiți cererea: răspunsul vine în aplicație.'],
       ['euro', 'Fluturaș și semnătură', 'La sfârșitul lunii găsești fluturașul în „Fluturașii mei”. Verifică-l și semnează chitanța cu degetul, după ce ai primit salariul.']] },
   uk: { ciao: 'Ласкаво просимо!', intro: 'У цьому застосунку ви отримуєте розрахункові листи, відмічаєте години й просите відпустку чи відгул. Досить кількох дотиків.', avanti: 'Далі', fine: 'Зрозуміло', salta: 'Пропустити',

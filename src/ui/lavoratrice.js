@@ -5,7 +5,7 @@ import { saldoPermessi } from '../engine/annuale.js';
 import { firmaRicevutaConFirma, creaRichiesta, ritiraRichiesta, caricaRichieste } from '../lib/dati.js';
 const stampaCedolino = async (...a) => (await import('./stampe.js')).stampaCedolino(...a);
 import { apriFile } from './apriFile.js';
-import { t, meseT } from '../i18n.js';
+import { t, meseT, meseFrase } from '../i18n.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
 
@@ -13,7 +13,7 @@ import { condizioniMese } from '../engine/variazioni.js';
 function cardDaFare(visibili) {
   const righe = [];
   const daFirmare = visibili.filter((c) => !c.ricevuta_at);
-  for (const c of daFirmare.slice(0, 2)) righe.push(`<div class="riga-dafare"><span>${t('firmaDi', { mese: `${meseT(c.mese)} ${c.anno}` })}</span><button type="button" class="primario piccolo" data-firma="${c.id}">${t('firmaBreve')}</button></div>`);
+  for (const c of daFirmare.slice(0, 2)) righe.push(`<div class="riga-dafare"><span>${t('firmaDi', { mese: `${meseFrase(c.mese)} ${c.anno}` })}</span><button type="button" class="primario piccolo" data-firma="${c.id}">${t('firmaBreve')}</button></div>`);
   const d = app.rapporto.dati;
   const oggi = oggiIso();
   const [anno, mese] = oggi.split('-').map(Number);
@@ -71,7 +71,7 @@ export function mostraLavoratrice(root, ctx) {
   root.querySelector('[data-vai-ore]')?.addEventListener('click', () => ctx.vai('lavOre'));
   root.querySelectorAll('[data-firma]').forEach((b) => b.addEventListener('click', () => {
     const c = visibili.find((x) => x.id === b.dataset.firma);
-    chiediFirma(root.querySelector('.dlg-firma'), t('domandaRicevuta', { importo: eur(c.risultato.netto), mese: `${meseT(c.mese)} ${c.anno}` }), async (png) => {
+    chiediFirma(root.querySelector('.dlg-firma'), t('domandaRicevuta', { importo: eur(c.risultato.netto), mese: `${meseFrase(c.mese)} ${c.anno}` }), async (png) => {
       await firmaRicevutaConFirma(c.id, png);
       await ricaricaDati();
       toast(t('ricevutaOk'));

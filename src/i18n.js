@@ -20,16 +20,16 @@ const T = {
   },
   ro: {
     daFare: 'De făcut', firmaDi: 'Semnează chitanța pentru {mese}', giorniDaSegnare: 'Zile fără ore notate: {n}', segnaOre: 'Notează orele', firmaBreve: 'Semnează',
-    tabOre: 'Orele mele', oreTitolo: 'Notează orele lucrate', oreSpiega: 'Scrie orele lucrate în fiecare zi și apasă Trimite: angajatorul le aprobă și fluturașul se pregătește singur.', previste: 'prevăzute', comeOrario: 'Ca în program', inviaOre: 'Trimite orele', oreInviate: 'Ore trimise', inCoda: 'de trimis', oreInCoda: 'Fără internet: orele sunt salvate pe telefon și pleacă singure când revine conexiunea.', codaAvviso: 'Unele ore sunt salvate pe telefon și nu au fost încă trimise: pleacă imediat ce există semnal.', codaInviata: 'Orele salvate pe telefon au fost trimise.', nienteDaInviare: 'Nicio oră nouă de trimis.', meseChiuso: 'Luna este închisă: orele nu mai pot fi modificate.', riposo: 'liber', festivo: 'sărbătoare', tabCedolini: 'Fluturașii mei', tabRichieste: 'Concedii și învoiri', tabDocumenti: 'Documente',
+    tabOre: 'Orele mele', oreTitolo: 'Notează orele lucrate', oreSpiega: 'Scrie orele lucrate în fiecare zi și apasă Trimite: angajatorul le aprobă și fluturașul se pregătește singur.', previste: 'prevăzute', comeOrario: 'Conform programului', inviaOre: 'Trimite orele', oreInviate: 'Ore trimise', inCoda: 'de trimis', oreInCoda: 'Fără internet: orele sunt salvate pe telefon și vor fi trimise automat când revine conexiunea.', codaAvviso: 'Unele ore sunt salvate pe telefon și nu au fost încă trimise: vor fi trimise imediat ce revine semnalul.', codaInviata: 'Orele salvate pe telefon au fost trimise.', nienteDaInviare: 'Nicio oră nouă de trimis.', meseChiuso: 'Luna este închisă: orele nu mai pot fi modificate.', riposo: 'liber', festivo: 'sărbătoare', tabCedolini: 'Fluturașii mei', tabRichieste: 'Concedii și învoiri', tabDocumenti: 'Documente',
     permessiResidui: 'Învoiri plătite rămase', ferieResidue: 'Concediu rămas', ore: 'ore', tfr: 'TFR acumulat (indemnizație de sfârșit de contract)', aggiornati: 'Valori actualizate la ultimul fluturaș confirmat.',
-    vedi: 'Vezi', ricevutoIl: 'primit la', confermoRicevuto: 'Confirm că am primit', firmaQui: 'Semnați aici cu degetul',
+    vedi: 'Vezi', ricevutoIl: 'primit la', confermoRicevuto: 'Confirm că am primit', firmaQui: 'Semnează aici cu degetul',
     cancella: 'Șterge', conferma: 'Confirmă', annulla: 'Anulează', ricevutaOk: 'Primire confirmată', nessunCedolino: 'Nu există încă fluturași de salariu.',
     nuovaRichiesta: 'Cerere nouă', tipo: 'Tip', ferie: 'Concediu', permesso: 'Învoire', dal: 'De la', al: 'Până la',
     orePermesso: 'Ore (doar pentru o învoire de câteva ore)', nota: 'Notă', invia: 'Trimite cererea',
     inAttesa: 'În așteptare', approvata: 'Aprobată', rifiutata: 'Respinsă', ritira: 'Retrage', inviata: 'Cerere trimisă',
     mieRichieste: 'Cererile mele', nessunaRichiesta: 'Nicio cerere.', risposta: 'Răspuns',
-    docCondivisi: 'Documente partajate cu tine', nessunDocumento: 'Niciun document.', apri: 'Deschide', esci: 'Ieșire', lingua: 'Limbă', testoGrande: 'Text mai mare',
-    domandaRicevuta: 'Confirmați că ați primit {importo} pentru {mese}?', firmaVuota: 'Semnați înainte de a confirma.',
+    docCondivisi: 'Documente partajate cu tine', nessunDocumento: 'Niciun document.', apri: 'Deschide', esci: 'Ieși', lingua: 'Limbă', testoGrande: 'Text mai mare',
+    domandaRicevuta: 'Confirmi că ai primit {importo} pentru {mese}?', firmaVuota: 'Semnează înainte de a confirma.',
     mesi: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     voci: {
       titolo: 'Fluturaș de salariu', ORD: 'Ore normale lucrate', AGG: 'Ore în plus (tarif normal)', FES: 'Sărbători plătite',
@@ -118,6 +118,8 @@ export function t(chiave, valori = {}) {
   return s;
 }
 export const meseT = (m) => (T[linguaCorrente()] || T.it).mesi[m - 1];
+/** Mese dentro una frase: minuscolo in italiano, rumeno, ucraino e russo (in inglese resta maiuscolo). */
+export const meseFrase = (m) => (linguaCorrente() === 'en' ? meseT(m) : meseT(m).toLocaleLowerCase());
 /** Traduzione di una voce del cedolino (null in italiano). */
 export function voceT(codice) {
   const l = linguaCorrente();
