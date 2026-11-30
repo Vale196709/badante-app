@@ -13,7 +13,7 @@ import { mostraMesi } from './ui/mesi.js';
 import { applicaLeggibilita, leggiLeggibilita, impostaLeggibilita } from './lib/leggibilita.js';
 
 applicaLeggibilita();
-import { attivaSegnalazioni, impostaContestoErrori } from './lib/errori.js';
+import { attivaSegnalazioni, impostaContestoErrori, segnalaErrore } from './lib/errori.js';
 
 attivaSegnalazioni();
 import { mostraAltro } from './ui/altro.js';
@@ -42,7 +42,16 @@ const pigro = (carica, nome) => async (el, ctx) => {
   }
   if (sezione !== chiesta) return; // nel frattempo si è passati a un'altra sezione
   el.innerHTML = '';
-  m[nome](el, ctx);
+  try {
+    await m[nome](el, ctx);
+  } catch (e) {
+    // una sezione in errore non deve lasciare la pagina bianca
+    console.error(e);
+    segnalaErrore(e);
+    el.innerHTML = `<div class="avviso grave"><strong>Questa pagina non si è aperta.</strong> L'errore è stato annotato in Impostazioni → Registro.
+      <p><button type="button" class="secondario riprova">Riprova</button></p></div>`;
+    el.querySelector('.riprova').addEventListener('click', () => vai(chiesta));
+  }
 };
 const mostraImpostazioni = pigro(() => import('./ui/impostazioni.js'), 'mostraImpostazioni');
 const mostraSimulatore = pigro(() => import('./ui/simulatore.js'), 'mostraSimulatore');

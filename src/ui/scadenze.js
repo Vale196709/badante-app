@@ -1,7 +1,7 @@
 // Scadenziario con spunta "fatto" ed esportazione nel calendario (.ics).
 import { app, catenaCorrente, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
 import { apriLetturaRicevuta } from './ricevuta.js';
-import { generaScadenze } from '../engine/scadenze.js';
+import { generaScadenze, eVersamentoTrimestrale } from '../engine/scadenze.js';
 import { segnaScadenza, salvaVersamento, eliminaVersamento, caricaVersamenti } from '../lib/dati.js';
 
 function ics(scadenze) {
@@ -55,7 +55,7 @@ export function mostraScadenze(root, { vai }) {
           <span class="corpo"><span class="cat">${esc(s.categoria)}</span><strong>${esc(s.titolo)}</strong>${s.importo != null ? ` · ${eur(s.importo)}` : ''}<br><small>${esc(s.descrizione || '')}</small></span>
         </label>
         ${!s.fatta && s.data >= oggi ? `<a class="link-gcal" href="${linkGoogle(s)}" target="_blank" rel="noopener">+ Google Calendar</a>` : ''}
-        ${s.chiave.startsWith('inps-') ? bloccoVersamento(s) : ''}
+        ${eVersamentoTrimestrale(s.chiave) ? bloccoVersamento(s) : ''}
       </li>`;
     const bloccoVersamento = (s) => {
       const [, a, tq] = s.chiave.match(/^inps-(\d{4})-T(\d)$/) || [];
@@ -68,7 +68,7 @@ export function mostraScadenze(root, { vai }) {
       if (!mod) return '';
       return `<form class="versamento form-v" data-v="${a}-${tq}">
         <label>Pagato il<input type="date" name="data" value="${oggi}" /></label>
-        <label>Importo €<input name="importo" inputmode="decimal" value="${String(s.importo.toFixed(2)).replace('.', ',')}" /></label>
+        <label>Importo €<input name="importo" inputmode="decimal" value="${Number(s.importo ?? 0).toFixed(2).replace('.', ',')}" /></label>
         <button type="submit" class="secondario">Registra pagamento</button>
       </form>`;
     };
