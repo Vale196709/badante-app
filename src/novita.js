@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.9.3', data: '2026-11-30', voci: [
+    'Telefono: il Riepilogo è la prima voce della barra in basso; Documenti si trova in "Altro"',
+  ] },
   { versione: '1.9.2', data: '2026-11-30', voci: [
     'Scadenze: la pagina restava bianca quando c\'era da fare la comunicazione di assunzione all\'INPS; ora si apre',
     'Se una pagina non riesce ad aprirsi compare un avviso con "Riprova" invece di una pagina bianca, e l\'errore finisce nel Registro',

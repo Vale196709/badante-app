@@ -70,12 +70,12 @@ const GESTIONE = ['titolare', 'gestore', 'lettore'];
 // barra: 'basso' = barra in basso su telefono; 'lato' = colonna laterale su PC
 const SEZIONI = {
   // ordine del menu scelto dall'utente: Documenti, Report, Simulatore, Presenze, Riepilogo, Cose da fare, Scadenze, Impostazioni
-  // (dalla 1.8 sul telefono la barra in basso ha Documenti, Report, Presenze e Cose da fare; il Simulatore è in "Altro")
-  documenti: { titolo: 'Documenti', icona: 'documento', mostra: mostraDocumenti, ruoli: GESTIONE, barra: ['basso', 'lato'] },
+  // sul telefono la barra in basso ha Riepilogo, Report, Presenze, Cose da fare e Altro (dalla 1.9.3: Riepilogo al posto di Documenti, che passa in "Altro")
+  documenti: { titolo: 'Documenti', icona: 'documento', mostra: mostraDocumenti, ruoli: GESTIONE, barra: ['lato'] },
   report: { titolo: 'Report', icona: 'grafico', mostra: mostraReport, ruoli: GESTIONE, barra: ['basso', 'lato'] },
   simulatore: { titolo: 'Simulatore', icona: 'bilancia', mostra: mostraSimulatore, ruoli: GESTIONE, barra: ['lato'] },
   mesi: { titolo: 'Presenze', titoloLungo: 'Presenze e cedolini', icona: 'calendario', mostra: mostraMesi, ruoli: GESTIONE, barra: ['basso', 'lato'] },
-  home: { titolo: 'Riepilogo', icona: 'casa', mostra: mostraHome, ruoli: GESTIONE, barra: ['lato'] },
+  home: { titolo: 'Riepilogo', icona: 'casa', mostra: mostraHome, ruoli: GESTIONE, barra: ['basso', 'lato'] },
   cosefare: { titolo: 'Cose da fare', icona: 'spunta', mostra: mostraCoseDaFare, ruoli: GESTIONE, barra: ['basso', 'lato'] },
   scadenze: { titolo: 'Scadenze', icona: 'campana', mostra: mostraScadenze, ruoli: GESTIONE, barra: ['lato'] },
   impostazioni: { titolo: 'Impostazioni', icona: 'ingranaggio', mostra: mostraImpostazioni, ruoli: GESTIONE, barra: ['lato'] },
@@ -88,6 +88,11 @@ const SEZIONI = {
   lavDocumenti: { titolo: () => t('tabDocumenti'), icona: 'documento', mostra: mostraDocumentiLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
 };
 export const RUOLI = { titolare: 'Titolare', gestore: 'Gestore', lettore: 'Sola lettura', lavoratrice: 'Lavoratrice' };
+// la barra in basso del telefono si apre con il Riepilogo, poi le altre voci nell'ordine del menu
+const perBarraBassa = (voci) => {
+  const v = voci.filter(([, s]) => s.barra.includes('basso'));
+  return [...v.filter(([k]) => k === 'home'), ...v.filter(([k]) => k !== 'home')];
+};
 const titolo = (s, lungo = false) => (typeof s.titolo === 'function' ? s.titolo() : (lungo && s.titoloLungo) || s.titolo);
 const CHIAVE_RAPPORTO = 'badante-rapporto';
 
@@ -197,7 +202,7 @@ function disegnaApp() {
       </div>
 
       <nav class="barra-bassa" aria-label="Sezioni">
-        ${visibili.filter(([, s]) => s.barra.includes('basso')).map(([k, s]) => `<button type="button" data-s="${k}">${ICONE[s.icona]}<span>${esc(titolo(s))}</span></button>`).join('')}
+        ${perBarraBassa(visibili).map(([k, s]) => `<button type="button" data-s="${k}">${ICONE[s.icona]}<span>${esc(titolo(s))}</span></button>`).join('')}
       </nav>
     </div>`;
 
