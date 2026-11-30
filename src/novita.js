@@ -3,6 +3,13 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.10.0', data: '2026-11-30', voci: [
+    'Riepilogo prima dell\'assunzione: costo previsto del primo anno, netto alla lavoratrice, contributi e prima scadenza',
+    'Simulatore: detrazione e risparmio fiscale in verde come importi positivi; righe dei totali in evidenza',
+    'Su PC Simulatore e Report sono più larghi e la tabella non va più a capo in ogni riga',
+    'Documenti: prima dell\'inizio del rapporto, al posto del menu dell\'anno vuoto, si legge da quando saranno disponibili i documenti annuali',
+    'Senza rete tutte le pagine si aprono (vengono scaricate in anticipo) e a ogni aggiornamento la memoria dell\'app si svuota dei file vecchi',
+  ] },
   { versione: '1.9.5', data: '2026-11-30', voci: [
     'Impostazioni → Rapporto divisa in blocchi che si aprono e si chiudono, ognuno con una riga di riassunto; restano aperti solo quelli da completare',
     'Se al salvataggio c\'è un dato da correggere, l\'app apre il blocco giusto e porta il cursore sul campo',

@@ -30,6 +30,32 @@ function grafico(mensile) {
     </figure>`;
 }
 
+/** Prima dell'assunzione: costo previsto del primo anno e prima scadenza da non perdere. */
+function cardPrimoAnno(d, oggi) {
+  if (!d.dataAssunzione) return '';
+  let rep, prima;
+  try {
+    const anno = Number(d.dataAssunzione.slice(0, 4));
+    rep = reportAnno(d, app.cedolini, anno, oggi, app.fatte);
+    prima = generaScadenze(d, [], oggi, app.fatte).filter((x) => !x.fatta && x.data >= oggi)[0];
+  } catch { return ''; }
+  if (!rep?.previsione?.costo) return '';
+  const p = rep.previsione;
+  const mesi = rep.mesiPrevisti || 12;
+  return `
+    <section class="card">
+      <div class="card-testa"><h2>Il ${rep.anno} in cifre</h2><button type="button" class="link" data-vai="report">Report ›</button></div>
+      <div class="cifre-anno">
+        <div><small>Costo previsto per te</small><strong>${eur(p.costo)}</strong><small>circa ${eur(p.costo / mesi)} al mese</small></div>
+        <div><small>Netto alla lavoratrice</small><strong>${eur(p.netto)}</strong><small>${num(p.ore, 0)} ore nell'anno</small></div>
+        <div><small>Contributi INPS e Cassa Colf</small><strong>${eur(p.contributiDovuti)}</strong><small>da versare ogni trimestre</small></div>
+      </div>
+      ${rep.budget ? `<p class="nota">${p.costo > rep.budget ? `<span class="ko">Oltre il budget di ${eur(rep.budget)} di ${eur(p.costo - rep.budget)}.</span>` : `Entro il budget di ${eur(rep.budget)}.`}</p>` : ''}
+      ${prima ? `<button type="button" class="avviso ${prima.data <= addGiorniIso(oggi, 10) ? 'attenzione' : 'info'} avviso-link" data-vai="scadenze">Prima scadenza: <strong>${esc(prima.titolo)}</strong> entro il ${dataIt(prima.data)} ›</button>` : ''}
+    </section>`;
+}
+const addGiorniIso = (iso, n) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
+
 export function mostraHome(root, { vai }) {
   const d = app.rapporto?.dati;
   if (!d) { vai('impostazioni'); return; }
@@ -38,7 +64,7 @@ export function mostraHome(root, { vai }) {
   const mese = Number(oggi.slice(5, 7));
   const catena = catenaCorrente();
   if (!catena.length || oggi < d.dataAssunzione) {
-    root.innerHTML = `<h1 class="titolo-pagina">Riepilogo</h1>${cardPreparazione()}
+    root.innerHTML = `<h1 class="titolo-pagina">Riepilogo</h1>${cardPreparazione()}${cardPrimoAnno(d, oggi)}
       <div class="avviso info">Il riepilogo con cedolini, contatori e costi si attiva dal primo mese di lavoro. Intanto puoi preparare l'inizio e provare i costi nel Simulatore.</div>`;
     root.querySelectorAll('[data-vai]').forEach((b) => b.addEventListener('click', () => vai(b.dataset.vai)));
     return;

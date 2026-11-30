@@ -148,7 +148,7 @@ export function mostraSimulatore(root) {
       const risparmio = euroTondo(detrazione + deducibili * aliquota);
       x.agev = { detrazione, deducibili, risparmio, costoNetto: euroTondo(x.r.costoAnnuo - risparmio) };
     });
-    const riga = (et, f, forte = false) => `<tr${forte ? ' class="forte"' : ''}><th>${et}</th>${ris.map((x, i) => `<td class="num${i === 0 ? ' col-att col-nero' : ''}">${f(x)}</td>`).join('')}</tr>`;
+    const riga = (et, f, forte = false) => `<tr${forte ? ` class="forte${forte === 'totale' ? ' totale' : ''}"` : ''}><th>${et}</th>${ris.map((x, i) => `<td class="num${i === 0 ? ' col-att col-nero' : ''}">${f(x)}</td>`).join('')}</tr>`;
     const diff = (x) => { const v = euroTondo(x.r.costoMensile - ris[0].r.costoMensile); return v === 0 ? '—' : `${v > 0 ? '+' : '−'}${eur(Math.abs(v))}`; };
     corpoEs.innerHTML = `
       ${riga('Paga oraria lorda', (x) => eur(x.r.pagaOraria))}
@@ -163,13 +163,13 @@ export function mostraSimulatore(root) {
       ${ris.some((x) => x.r.vittoAlloggioMese) ? riga('Vitto e alloggio (valore)', (x) => (x.r.vittoAlloggioMese ? eur(x.r.vittoAlloggioMese) : '—')) : ''}
       ${riga('Contributi a tuo carico', (x) => nulla(x, eur(x.r.inpsDatore + x.r.cassaColfDatore)))}
       ${riga('TFR accantonato', (x) => nulla(x, eur(x.r.tfr)))}
-      ${riga('Costo mensile per te', (x) => eur(x.r.costoMensile), true)}
+      ${riga('Costo mensile per te', (x) => eur(x.r.costoMensile), 'totale')}
       ${riga('Differenza dall\'attuale', diff)}
-      ${riga('Costo annuo', (x) => eur(x.r.costoAnnuo), true)}
-      ${riga('Detrazione 19% (annua)', (x) => nulla(x, x.agev.detrazione ? `−${eur(x.agev.detrazione)}` : '<span class="nd">non spettante</span>'))}
+      ${riga('Costo annuo', (x) => eur(x.r.costoAnnuo), 'totale')}
+      ${riga('Detrazione 19% (annua)', (x) => nulla(x, x.agev.detrazione ? `<span class="ok">${eur(x.agev.detrazione)}</span>` : '<span class="nd">non spettante</span>'))}
       ${riga('Contributi deducibili (annui)', (x) => nulla(x, eur(x.agev.deducibili)))}
-      ${riga('Risparmio fiscale stimato', (x) => nulla(x, `−${eur(x.agev.risparmio)}`))}
-      ${riga('Costo annuo dopo agevolazioni', (x) => eur(x.agev.costoNetto), true)}
+      ${riga('Risparmio fiscale stimato (si toglie dal costo)', (x) => nulla(x, `<span class="ok">${eur(x.agev.risparmio)}</span>`))}
+      ${riga('Costo annuo dopo agevolazioni', (x) => eur(x.agev.costoNetto), 'totale')}
       ${riga('Netto medio alla lavoratrice', (x) => eur(x.r.nettoMedioLavoratrice))}
       ${riga('Versamento INPS trimestrale', (x) => nulla(x, eur(x.r.versamentoTrimestraleInps)))}`;
 

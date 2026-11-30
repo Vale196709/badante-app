@@ -1,5 +1,6 @@
 // Service worker: apre l'interfaccia anche senza rete e mostra le notifiche dei promemoria.
-const CACHE = 'badante-v5';
+// la versione arriva dal nome del file (sw.js?v=1.10.0): a ogni aggiornamento nasce una cache nuova e le vecchie si cancellano
+const CACHE = `badante-${new URL(location.href).searchParams.get('v') || 'v5'}`;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
@@ -10,7 +11,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((r) => { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copia)); return r; })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match(self.registration.scope)))
+      // senza rete: il file dalla cache; per le pagine, se manca, l'app (mai una pagina al posto di uno script)
+      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match(self.registration.scope) : Response.error())))
   );
 });
 self.addEventListener('push', (e) => {

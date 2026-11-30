@@ -814,3 +814,16 @@ details.blk[open] > summary .blk-stato { display: none; }
 /* messaggio sopra il pulsante Salva fisso: leggibile anche sopra i campi */
 .azioni .esito:empty { display: none; }
 .azioni .esito:not(:empty) { width: fit-content; max-width: 100%; margin: 0 auto 8px; padding: 6px 12px; border-radius: 10px; background: var(--superficie); box-shadow: 0 2px 10px rgba(15, 27, 45, 0.14); }
+
+/* 1.10: su PC le pagine con tabelle larghe usano più spazio */
+@media (min-width: 1100px) {
+  .contenuto[data-sezione="simulatore"], .contenuto[data-sezione="report"] { max-width: 1040px; }
+}
+/* Simulatore: righe dei totali in evidenza */
+.tab-confronto tr.totale th, .tab-confronto tr.totale td { background: var(--tinta-fondo); }
+.tab-confronto tr.totale td.col-nero { background: var(--riempimento); }
+/* Riepilogo prima dell'assunzione */
+.cifre-anno { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 4px 0 12px; }
+.cifre-anno div { display: flex; flex-direction: column; gap: 2px; }
+.cifre-anno strong { font-size: 22px; font-family: var(--cifre); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.cifre-anno small { color: var(--testo-2); font-size: 13px; }

@@ -151,6 +151,7 @@ export function vai(nome) {
   if (basso && !basso.querySelector(`[data-s="${nome}"]`)) basso.querySelector('[data-s=altro]')?.setAttribute('aria-current', '');
   aggiornaPallini();
   const el = root.querySelector('#contenuto');
+  el.dataset.sezione = nome; // le pagine con tabelle larghe usano più spazio su PC
   el.innerHTML = '';
   window.scrollTo(0, 0);
   SEZIONI[nome].mostra(el, { vai, ricaricaDati, scegliRapporto, ricaricaApp: () => mostraApp(app.user) });
@@ -268,5 +269,13 @@ supabase.auth.onAuthStateChange((_evento, session) => {
 });
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+  // la versione nel nome del file fa ripartire il service worker a ogni aggiornamento, che svuota la cache vecchia
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js?v=${encodeURIComponent(VERSIONE)}`);
+  // scarica in anticipo le sezioni caricate al bisogno, così si aprono anche senza rete
+  const prepara = () => {
+    if (navigator.onLine === false) return;
+    for (const c of [() => import('./ui/impostazioni.js'), () => import('./ui/simulatore.js'), () => import('./ui/documenti.js'), () => import('./ui/scadenze.js'),
+      () => import('./ui/info.js'), () => import('./ui/report.js'), () => import('./ui/ferie.js')]) c().catch(() => {});
+  };
+  window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(prepara, { timeout: 8000 }) : setTimeout(prepara, 4000)));
 }
