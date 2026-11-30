@@ -21,7 +21,9 @@ Online: https://vale196709.github.io/badante-app/
 - **Backup e ripristino**: copia completa anche con i file dell'archivio; ripristino con anteprima, nel rapporto attuale o come nuovo.
 - **Impostazioni**: dati del rapporto, tabelle annuali modificabili (minimi CCNL, contributi INPS, Cassa Colf,
   inflazione per il TFR), accessi, backup (JSON completo, CSV per Excel, ripristino).
-- **Accessi**: titolare, gestore (familiare/consulente), sola lettura, lavoratrice (vede i suoi cedolini
+- **Accessi**: titolare, gestore (familiare/consulente), familiare (dalla 1.11: vede costi, cedolini, presenze e scadenze
+  in sola lettura, senza codici fiscali, indirizzi, IBAN e documenti, che il database oscura; può ricevere le notifiche),
+  sola lettura (vede tutto: è il ruolo dell'utente automatico dei promemoria), lavoratrice (vede i suoi cedolini
   confermati, firma la ricevuta col dito, chiede ferie e permessi, vede i documenti condivisi;
   interfaccia in italiano, română, українська, русский, English).
 - **Variazioni**: paga, orario e livello che cambiano nel tempo, con decorrenza dal primo del mese.
@@ -46,7 +48,7 @@ La versione è in `package.json` e le novità in `src/novita.js`; versione e dat
 - `src/engine/` motore di calcolo (tabelle annuali, cedolino, presenze, catena mensile, scadenze,
   riepilogo annuo, cessazione) – coperto da test (`npm test`).
 - `src/ui/` schermate; `src/lib/` accesso a Supabase.
-- `supabase/` script SQL da eseguire nel SQL Editor, in ordine: 01, 02, 03, 04, 05, 06, 07 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori).
+- `supabase/` script SQL da eseguire nel SQL Editor, in ordine: 01, 02, 03, 04, 05, 06, 07, 08 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori, 08 = ruolo Familiare).
 
 ## Aggiornamento annuale
 A inizio anno, in Impostazioni → Tabelle annuali: "+ Nuovo anno", aggiornare minimi CCNL e contributi INPS

@@ -37,7 +37,15 @@ async function iscrizioneCorrente() {
   return sub;
 }
 
-export async function mostraPromemoria(root) {
+/** Pagina del familiare: solo le notifiche sul proprio dispositivo. */
+export async function mostraNotifiche(root) {
+  const el = document.createElement('div');
+  root.innerHTML = '<h1 class="titolo-pagina">Notifiche</h1>';
+  root.append(el);
+  await mostraPromemoria(el, { soloNotifiche: true });
+}
+
+export async function mostraPromemoria(root, { soloNotifiche = false } = {}) {
   root.innerHTML = '<p class="caricamento">Caricamento…</p>';
   const mod = puoModificare();
   let p, dispositivi, mia;
@@ -52,7 +60,7 @@ export async function mostraPromemoria(root) {
   const iscritto = mia && dispositivi.some((x) => x.endpoint === mia.endpoint);
 
   root.innerHTML = `
-    <section class="card">
+    ${soloNotifiche ? '<p class="nota" style="margin:0 4px 14px">Ricevi sul telefono i promemoria delle scadenze: stipendio, contributi INPS, tredicesima e pratiche. Per riceverli anche per email chiedi al titolare di aggiungere il tuo indirizzo tra i destinatari.</p>' : `<section class="card">
       <h2>Email</h2>
       <p class="nota" style="margin:0 0 12px">Ogni mattina l'app controlla le scadenze e manda un'email ${p.giorni_anticipo} giorni prima, il giorno prima e il giorno stesso. Il lunedì ricorda anche quelle scadute e non segnate come fatte.</p>
       <form class="form-promemoria">
@@ -63,14 +71,14 @@ export async function mostraPromemoria(root) {
         </fieldset>
         ${mod ? '<button type="submit" class="primario">Salva</button>' : ''}
       </form>
-    </section>
+    </section>`}
 
     <section class="card">
       <h2>Notifiche su questo dispositivo</h2>
       ${!supporta ? `<p class="nota" style="margin:0">${iOS() && !installata()
           ? 'Su iPhone le notifiche funzionano solo con l\'app aggiunta alla schermata Home: in Safari tocca Condividi → Aggiungi alla schermata Home, poi apri l\'app da lì e torna qui.'
           : 'Questo browser non supporta le notifiche.'}</p>`
-        : `<p class="nota" style="margin:0 0 12px">Ricevi gli stessi promemoria come notifica ${iscritto ? '(attive su questo dispositivo)' : ''}.</p>
+        : `<p class="nota" style="margin:0 0 12px">Ricevi gli stessi promemoria come notifica${iscritto ? ' (attive su questo dispositivo)' : ''}.</p>
            <div class="azioni-mese">
              ${iscritto
                ? '<button type="button" class="secondario" data-a="prova">Invia una notifica di prova</button><button type="button" class="link ko" data-a="disattiva">Disattiva su questo dispositivo</button>'
@@ -91,14 +99,14 @@ export async function mostraPromemoria(root) {
       </ol>
     </section>` : ''}`;
 
-  root.querySelector('.form-promemoria').addEventListener('submit', async (e) => {
+  root.querySelector('.form-promemoria')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
     const email = f.email.value.split(/[,;\s]+/).map((x) => x.trim()).filter((x) => x.includes('@'));
     try {
       await salvaPromemoria(app.rapporto.id, { attivo: f.attivo.checked, email, giorni_anticipo: Math.min(30, Math.max(1, Number(f.giorni.value) || 3)) });
       toast('Promemoria salvati');
-      mostraPromemoria(root);
+      mostraPromemoria(root, { soloNotifiche });
     } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   });
   root.querySelector('[data-a=attiva]')?.addEventListener('click', async () => {
@@ -109,7 +117,7 @@ export async function mostraPromemoria(root) {
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: daBase64(CHIAVE_PUBBLICA) });
       await iscriviDispositivo(app.rapporto.id, sub, nomeDispositivo());
       toast('Notifiche attive');
-      mostraPromemoria(root);
+      mostraPromemoria(root, { soloNotifiche });
     } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   });
   root.querySelector('[data-a=prova]')?.addEventListener('click', async () => {
@@ -121,10 +129,10 @@ export async function mostraPromemoria(root) {
       const sub = await iscrizioneCorrente();
       if (sub) { await togliDispositivo(sub.endpoint); await sub.unsubscribe(); }
       toast('Notifiche disattivate');
-      mostraPromemoria(root);
+      mostraPromemoria(root, { soloNotifiche });
     } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   });
   root.querySelectorAll('[data-togli]').forEach((b) => b.addEventListener('click', async () => {
-    try { await togliDispositivo(b.dataset.togli); mostraPromemoria(root); } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
+    try { await togliDispositivo(b.dataset.togli); mostraPromemoria(root, { soloNotifiche }); } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   }));
 }

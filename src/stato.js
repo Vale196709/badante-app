@@ -18,6 +18,8 @@ export const nomeRapporto = (r) => r?.dati?.lavoratrice?.nome || (r?.dati ? 'Rap
 export const puoModificare = () => ['titolare', 'gestore'].includes(app.rapporto?.ruolo);
 export const isTitolare = () => app.rapporto?.ruolo === 'titolare';
 export const isLavoratrice = () => app.rapporto?.ruolo === 'lavoratrice';
+/** Familiare: vede costi, presenze e scadenze in sola lettura, senza dati personali (script 08). */
+export const isFamiliare = () => app.rapporto?.ruolo === 'familiare';
 
 export function oggiIso() {
   const d = new Date();

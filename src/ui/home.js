@@ -1,5 +1,5 @@
 // Cruscotto: situazione del mese, contatori, prossime scadenze, avvisi e costi dell'anno.
-import { app, catenaCorrente, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc } from '../stato.js';
+import { app, catenaCorrente, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, isFamiliare } from '../stato.js';
 import { reportAnno } from '../engine/report.js';
 import { apriBonifico } from './bonifico.js';
 import { generaScadenze, avvisiRapporto } from '../engine/scadenze.js';
@@ -99,7 +99,7 @@ export function mostraHome(root, { vai }) {
       </div>
       <div class="azioni-mese">
         <button type="button" class="secondario" data-vai="mesi">Apri presenze e cedolino</button>
-        ${corrente.stato === 'confermato' ? '<button type="button" class="primario paga">Dati per il bonifico</button>' : ''}
+        ${corrente.stato === 'confermato' && !isFamiliare() ? '<button type="button" class="primario paga">Dati per il bonifico</button>' : ''}
       </div>
     </section>
 

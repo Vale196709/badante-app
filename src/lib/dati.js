@@ -16,6 +16,11 @@ export async function caricaContesto(user) {
     }
     out.push({ ...r, ruolo });
   }
+  // rapporti seguiti come familiare: arrivano con i dati personali oscurati (script 08)
+  try {
+    const { data, error } = await supabase.rpc('rapporti_familiare');
+    if (!error) for (const r of data || []) if (!out.some((x) => x.id === r.id)) out.push({ ...r, ruolo: 'familiare' });
+  } catch { /* script 08 non ancora eseguito */ }
   return out;
 }
 

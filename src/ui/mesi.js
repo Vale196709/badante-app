@@ -1,5 +1,5 @@
 // Presenze giorno per giorno e cedolino del mese.
-import { app, catenaCorrente, puoModificare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, toast } from '../stato.js';
+import { app, catenaCorrente, puoModificare, isFamiliare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, toast } from '../stato.js';
 import { calcolaCatena, chiaveMese } from '../engine/catena.js';
 import { giorniMese, TIPI } from '../engine/presenze.js';
 import { nomeFestivita } from '../engine/tabelle.js';
@@ -179,8 +179,9 @@ function editorMese(root, ctx, anno, mese) {
       b.push('<button type="button" class="primario" data-a="pagato">Segna come pagato</button>');
     }
     if (mod && (stato === 'confermato' || stato === 'pagato')) b.push('<button type="button" class="link" data-a="riapri">Riapri per modifiche</button>');
-    if (stato === 'confermato' || stato === 'pagato') b.push('<button type="button" class="secondario" data-a="bonifico">Dati per il bonifico</button>');
-    b.push('<button type="button" class="secondario" data-a="stampa">Stampa / PDF</button>');
+    // il familiare non vede IBAN né la stampa del cedolino, che contiene i dati personali
+    if (!isFamiliare() && (stato === 'confermato' || stato === 'pagato')) b.push('<button type="button" class="secondario" data-a="bonifico">Dati per il bonifico</button>');
+    if (!isFamiliare()) b.push('<button type="button" class="secondario" data-a="stampa">Stampa / PDF</button>');
     az.innerHTML = b.join('');
     az.querySelectorAll('[data-a]').forEach((x) => x.addEventListener('click', () => azione(x.dataset.a)));
   }

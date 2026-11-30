@@ -4,7 +4,8 @@ import { caricaAccessi, creaInvito, eliminaInvito, eliminaAccesso } from '../lib
 
 const RUOLI = {
   gestore: { nome: 'Gestore', descr: 'Familiare o consulente: inserisce presenze, conferma cedolini, modifica i dati. Non gestisce gli accessi.' },
-  lettore: { nome: 'Sola lettura', descr: 'Vede tutto (cedolini, costi, scadenze, documenti) ma non modifica nulla.' },
+  familiare: { nome: 'Familiare', descr: 'Vede costi, cedolini, presenze e scadenze senza modificare nulla. Non vede codici fiscali, indirizzi, IBAN né documenti. Può ricevere le notifiche dei promemoria.' },
+  lettore: { nome: 'Sola lettura', descr: 'Vede tutto, compresi dati personali e documenti, ma non modifica nulla. È il ruolo dell\'utente automatico dei promemoria.' },
   lavoratrice: { nome: 'Lavoratrice', descr: 'Vede i propri cedolini confermati, ferie e TFR e i documenti condivisi; firma la ricevuta dello stipendio e chiede ferie e permessi. Può scegliere la lingua.' },
 };
 
