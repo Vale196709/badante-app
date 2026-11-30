@@ -18,12 +18,14 @@ export function mostraAltro(root, { vai, scegliRapporto }) {
     ${fam ? `<ul class="gruppo">
       ${riga('data-vai="scadenze"', 'campana', '#e0a100', 'Scadenze', 'Stipendi, contributi INPS e pratiche')}
       ${riga('data-vai="notifiche"', 'campana', '#1e4e8c', 'Notifiche', 'Promemoria delle scadenze su questo telefono')}
+      ${riga('data-vai="guida"', 'libro', '#2e9f5a', 'Guida', 'Come usare l\'app')}
     </ul>
     <p class="nota" style="margin:-6px 16px 18px">Accesso da familiare: vedi costi, presenze e scadenze senza poter modificare nulla. I dati personali (codici fiscali, indirizzi, IBAN) restano riservati.</p>` : `<ul class="gruppo">
       ${riga('data-vai="documenti"', 'documento', '#1e4e8c', 'Documenti', 'Pratiche INPS, lettere, contratto, pacchetto per il CAF e archivio file')}
       ${riga('data-vai="simulatore"', 'bilancia', '#7a5af8', 'Simulatore', 'Scenari di costo, tipo di rapporto, fine rapporto')}
       ${riga('data-vai="scadenze"', 'campana', '#e0a100', 'Scadenze', 'Stipendi, contributi INPS e pratiche')}
       ${riga('data-vai="impostazioni"', 'ingranaggio', '#8e8e93', 'Impostazioni', 'Rapporto, variazioni, tabelle, promemoria, accessi, registro, backup, sicurezza')}
+      ${riga('data-vai="guida"', 'libro', '#2e9f5a', 'Guida', 'Come usare l\'app, passo passo, con esempi; si stampa in PDF')}
     </ul>`}
     <h2 class="testa-gruppo">Rapporti di lavoro</h2>
     <ul class="gruppo">

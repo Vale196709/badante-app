@@ -15,6 +15,7 @@ export const ICONE = {
   euro: svg('<path d="M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5"/><path d="M4.5 10.5h8M4.5 13.5h8"/>'),
   valigia: svg('<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M3.5 12.5h17"/>'),
   firma: svg('<path d="M3.5 17c3-4 4.5-9 2.5-9S3 16 7 16s5-5 6-5-1 5 1 5 3-2 3-2"/><path d="M14 20h6.5"/>'),
+  libro: svg('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6"/>'),
   chevron: svg('<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>', 'ico chev'),
   piu: svg('<path d="M12 5v14M5 12h14"/>'),
   scambia: svg('<path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5"/>'),

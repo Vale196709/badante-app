@@ -12,7 +12,7 @@ import { condizioniMese, condizioniAl } from '../engine/variazioni.js';
 const GIORNI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
 const CCNL = 'CCNL sulla disciplina del rapporto di lavoro domestico (rinnovo del 28/10/2025) sottoscritto da Fidaldo e Domina con Filcams-CGIL, Fisascat-CISL, Uiltucs e Federcolf';
 
-export function apriStampa(titolo, corpo) {
+export function apriStampa(titolo, corpo, { piede = 'verificare i dati prima della firma' } = {}) {
   document.querySelector('.stampa-overlay')?.remove();
   const el = document.createElement('div');
   el.className = 'stampa-overlay';
@@ -23,7 +23,7 @@ export function apriStampa(titolo, corpo) {
       <button type="button" class="primario stampa">Stampa / PDF</button>
     </div>
     <div class="stampa-area"><article class="foglio">${corpo}
-      <footer class="foglio-piede">Documento generato il ${dataIt(oggiIso())} con l'app Badante di Maria (v${__VERSIONE__}) · verificare i dati prima della firma</footer>
+      <footer class="foglio-piede">Documento generato il ${dataIt(oggiIso())} con l'app Badante di Maria (v${__VERSIONE__})${piede ? ` · ${piede}` : ''}</footer>
     </article></div>`;
   document.body.appendChild(el);
   document.body.classList.add('in-stampa');

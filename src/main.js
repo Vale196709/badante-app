@@ -61,6 +61,12 @@ const mostraInfo = pigro(() => import('./ui/info.js'), 'mostraInfo');
 const mostraReport = pigro(() => import('./ui/report.js'), 'mostraReport');
 const mostraFerie = pigro(() => import('./ui/ferie.js'), 'mostraFerie');
 const mostraNotifiche = pigro(() => import('./ui/promemoria.js'), 'mostraNotifiche');
+const mostraGuida = pigro(() => import('./ui/guida.js'), 'mostraGuida');
+/** Apre la Guida sul capitolo della pagina indicata (pulsante "?"). */
+async function apriGuida(perSezione) {
+  try { (await import('./ui/guida.js')).apriGuidaSu(perSezione); } catch { /* si apre l'indice */ }
+  vai('guida');
+}
 
 const root = document.getElementById('app');
 impostaContestoErrori(() => ({ rapportoId: app.rapporto?.id, ruolo: app.rapporto?.ruolo, pagina: sezione, versione: VERSIONE }));
@@ -85,6 +91,7 @@ const SEZIONI = {
   altro: { titolo: 'Altro', icona: 'altro', mostra: mostraAltro, ruoli: CON_FAMILIARE, barra: ['basso'] },
   ferie: { titolo: 'Ferie', icona: 'calendario', mostra: mostraFerie, ruoli: CON_FAMILIARE, barra: [] },
   notifiche: { titolo: 'Notifiche', icona: 'campana', mostra: mostraNotifiche, ruoli: ['familiare'], barra: ['lato'] },
+  guida: { titolo: () => (app.rapporto?.ruolo === 'lavoratrice' ? t('guida') : 'Guida'), icona: 'libro', mostra: mostraGuida, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: ['lato'] },
   info: { titolo: 'Informazioni', icona: 'documento', mostra: mostraInfo, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: [] },
   lavoratrice: { titolo: () => t('tabCedolini'), icona: 'euro', mostra: mostraLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOreLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
@@ -156,6 +163,7 @@ export function vai(nome) {
   const basso = root.querySelector('.barra-bassa');
   if (basso && !basso.querySelector(`[data-s="${nome}"]`)) basso.querySelector('[data-s=altro]')?.setAttribute('aria-current', '');
   aggiornaPallini();
+  root.querySelectorAll('.aiuto-pagina').forEach((x) => { x.hidden = nome === 'guida'; });
   const el = root.querySelector('#contenuto');
   el.dataset.sezione = nome; // le pagine con tabelle larghe usano più spazio su PC
   el.innerHTML = '';
@@ -200,11 +208,13 @@ function disegnaApp() {
       <div class="principale">
         <header class="barra-alta">
           <span class="barra-alta-titolo">${esc(app.rapporto.dati ? nomeRapporto(app.rapporto) : 'Badante di Maria')}</span>
+          ${lav ? '' : '<button type="button" class="tondo aiuto-pagina" aria-label="Guida di questa pagina" title="Guida di questa pagina">?</button>'}
           ${lav ? `<select class="lingua" aria-label="${t('lingua')}">${Object.entries(LINGUE).map(([k, v]) => `<option value="${k}" ${k === linguaCorrente() ? 'selected' : ''}>${v}</option>`).join('')}</select>
                    <button type="button" class="tondo aiuto" aria-label="?">?</button>
                    <button type="button" class="tondo testo-piu ${leggiLeggibilita().grande ? 'attivo' : ''}" aria-pressed="${leggiLeggibilita().grande}" aria-label="${t('testoGrande')}">A<sup>+</sup></button>
                    <button type="button" class="esci tondo" aria-label="${t('esci')}">${ICONE.esci}</button>` : ''}
         </header>
+        ${lav ? '' : '<button type="button" class="tondo aiuto-pagina aiuto-pc" aria-label="Guida di questa pagina" title="Guida di questa pagina">?</button>'}
         <main id="contenuto" class="contenuto"></main>
       </div>
 
@@ -214,7 +224,8 @@ function disegnaApp() {
     </div>`;
 
   root.querySelectorAll('.esci').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut()));
-  root.querySelector('.aiuto')?.addEventListener('click', () => mostraBenvenuto({ allaFine: disegnaApp }));
+  // "?": apre la Guida sul capitolo della pagina (per la lavoratrice nella sua lingua; da lì può rivedere il benvenuto)
+  root.querySelectorAll('.aiuto, .aiuto-pagina').forEach((x) => x.addEventListener('click', () => apriGuida(sezione)));
   if (lav && !benvenutoVisto()) setTimeout(() => mostraBenvenuto({ allaFine: disegnaApp }), 300);
   root.querySelector('.testo-piu')?.addEventListener('click', (e) => {
     const v = impostaLeggibilita({ grande: !leggiLeggibilita().grande });
@@ -281,7 +292,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   const prepara = () => {
     if (navigator.onLine === false) return;
     for (const c of [() => import('./ui/impostazioni.js'), () => import('./ui/simulatore.js'), () => import('./ui/documenti.js'), () => import('./ui/scadenze.js'),
-      () => import('./ui/info.js'), () => import('./ui/report.js'), () => import('./ui/ferie.js')]) c().catch(() => {});
+      () => import('./ui/info.js'), () => import('./ui/report.js'), () => import('./ui/ferie.js'), () => import('./ui/guida.js')]) c().catch(() => {});
   };
   window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(prepara, { timeout: 8000 }) : setTimeout(prepara, 4000)));
 }
