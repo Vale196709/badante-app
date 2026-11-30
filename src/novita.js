@@ -3,6 +3,14 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.12.0', data: '2026-11-30', voci: [
+    'Regole verificate sul testo del CCNL rinnovato il 28/10/2025',
+    'Malattia: i giorni pagati (8, 10 o 15) e la conservazione del posto si contano sui 365 giorni dall\'evento, non più per anno civile (art. 27)',
+    'Conviventi: festività cadute di domenica pagate 1/26 in più, o recuperate con un riposo se lo scegli in Impostazioni (art. 16)',
+    'Conviventi: per i giorni di ferie si pagano 6,66 € di vitto e alloggio non goduti, salvo che resti in casa (art. 17)',
+    'Non conviventi: nuovo tipo di straordinario per le ore dalla 41ª alla 44ª settimanale di giorno, +10% (art. 15)',
+    'Variazioni del rapporto all\'INPS: entro 5 giorni dall\'evento, termine obbligatorio',
+  ] },
   { versione: '1.11.0', data: '2026-11-30', voci: [
     'Nuovo accesso "Familiare": vede Riepilogo, Report, Presenze, Cose da fare e Scadenze senza poter modificare nulla',
     'Per il familiare il database oscura codici fiscali, indirizzi, luogo e data di nascita, IBAN e codice INPS; niente documenti, archivio e registro',

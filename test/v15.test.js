@@ -45,7 +45,9 @@ test('convivente: mese intero a paga fissa, contributi oltre 24 h, 13ª e TFR co
 
 test('convivente: ferie e festività non cambiano la paga, assenze e malattia sì', () => {
   const pieno = calcolaCedolino(conv, presenzeDaGiorni(conv, 2026, 3, { '2026-03-10': { tipo: 'F', ore: 0 } }));
-  assert.equal(pieno.lordo, 1193.84);
+  assert.equal(pieno.lordo, 1200.5); // paga invariata + 6,66 € di vitto e alloggio non goduti nel giorno di ferie (CCNL art. 17)
+  const inCasa = calcolaCedolino({ ...conv, vittoInFerie: true }, presenzeDaGiorni(conv, 2026, 3, { '2026-03-10': { tipo: 'F', ore: 0 } }));
+  assert.equal(inCasa.lordo, 1193.84); // resta in casa durante le ferie: niente compenso
   const assente = calcolaCedolino(conv, presenzeDaGiorni(conv, 2026, 3, { '2026-03-10': { tipo: 'A', ore: 0 } }));
   assert.equal(assente.lordo, 1147.92); // − 1/26
   const malattia = calcolaCedolino(conv, presenzeDaGiorni(conv, 2026, 3, { '2026-03-10': { tipo: 'M' }, '2026-03-11': { tipo: 'M' } }));

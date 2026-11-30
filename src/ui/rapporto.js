@@ -134,6 +134,8 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         <small class="nota">Il santo patrono è una festività retribuita come le altre (CCNL art. 16). Lascia vuoto se non lo vuoi contare.</small>
         <small class="nota">CCNL art. 12: 30 giorni di lavoro effettivo per i conviventi e per i livelli D e DS, 8 giorni per gli altri. Deve risultare per iscritto (lettera di assunzione). Durante la prova si può recedere senza preavviso.</small>
         <label class="spunta solo-mensile"><input type="checkbox" name="vittoAlloggio" ${d.vittoAlloggio ? 'checked' : ''} /> Vitto e alloggio forniti dal datore (entrano nel calcolo di 13ª, TFR e fascia INPS)</label>
+        <label class="spunta solo-vitto"><input type="checkbox" name="vittoInFerie" ${d.vittoInFerie ? 'checked' : ''} /> Durante le ferie resta in casa e usa vitto e alloggio (altrimenti per ogni giorno di ferie si pagano 6,66 € di compenso sostitutivo, CCNL art. 17)</label>
+        <label class="spunta solo-mensile"><input type="checkbox" name="festivitaDomenicaRecupero" ${d.festivitaDomenicaRecupero ? 'checked' : ''} /> Le festività cadute di domenica si recuperano con un riposo in un altro giorno (altrimenti si paga 1/26 dello stipendio in più, CCNL art. 16)</label>
         <label class="spunta"><input type="checkbox" name="tredicesimaMensile" ${d.tredicesimaMensile ? 'checked' : ''} /> Tredicesima pagata ogni mese (invece che a dicembre)</label>
         <label class="spunta"><input type="checkbox" name="scattiAnzianita" ${d.scattiAnzianita !== false ? 'checked' : ''} /> Scatti di anzianità (4% del minimo ogni 2 anni, fino a 7)</label>
         <label class="spunta"><input type="checkbox" name="cassaColf" ${d.cassaColf !== false ? 'checked' : ''} /> Iscrizione Cassa Colf</label>
@@ -229,6 +231,8 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
     pagaOraria: Number(f.pagaOraria.value) || 0,
     pagaMensile: Number(f.pagaMensile.value) || 0,
     vittoAlloggio: f.vittoAlloggio.checked,
+    vittoInFerie: tipologia({ tipologia: f.tipologia.value }).mensile && f.vittoAlloggio.checked && f.vittoInFerie.checked,
+    festivitaDomenicaRecupero: tipologia({ tipologia: f.tipologia.value }).mensile && f.festivitaDomenicaRecupero.checked,
     orario: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((g) => [g, Number(f[`g${g}`].value) || 0]).filter(([, h]) => h > 0)),
     fasciaOraria: f.fasciaOraria.value.trim(),
     dataAssunzione: f.dataAssunzione.value,
@@ -257,6 +261,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
     const tip = tipologia(v);
     root.querySelectorAll('.solo-ore').forEach((el) => { el.hidden = tip.mensile; });
     root.querySelectorAll('.solo-mensile').forEach((el) => { el.hidden = !tip.mensile; });
+    root.querySelectorAll('.solo-vitto').forEach((el) => { el.hidden = !(tip.mensile && v.vittoAlloggio); });
     root.querySelector('.avviso-contanti').hidden = v.pagamento.modalita !== 'contanti';
     const anno = Number(oggiIso().slice(0, 4));
     const t = tabelleAnno(anno);

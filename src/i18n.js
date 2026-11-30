@@ -32,6 +32,7 @@ const T = {
     domandaRicevuta: 'Confirmați că ați primit {importo} pentru {mese}?', firmaVuota: 'Semnați înainte de a confirma.',
     mesi: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     voci: {
+      FDOM: 'Sărbători căzute duminica (1/26)', VAF: 'Masă și cazare nefolosite în concediu (compensație)', ST10: 'Ore peste 40 pe săptămână, până la 44 (+10%)',
       titolo: 'Fluturaș de salariu', ORD: 'Ore normale lucrate', AGG: 'Ore în plus (tarif normal)', FES: 'Sărbători plătite',
       FER: 'Concediu de odihnă', PER: 'Învoiri plătite', MEN: 'Salariu lunar', ASS: 'Absențe neplătite', MALNP: 'Boală peste zilele plătite', MAL50: 'Boală, zilele 1–3 (50%)', MAL100: 'Boală din ziua a 4-a (100%)',
       STD: 'Ore suplimentare de zi (+25%)', STN: 'Ore suplimentare de noapte (+50%)', STF: 'Ore suplimentare duminică/sărbătoare (+60%)',
@@ -53,6 +54,7 @@ const T = {
     domandaRicevuta: 'Підтверджуєте, що отримали {importo} за {mese}?', firmaVuota: 'Спочатку підпишіть.',
     mesi: ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'],
     voci: {
+      FDOM: 'Свята, що припали на неділю (1/26)', VAF: 'Харчування і житло, не використані у відпустці (компенсація)', ST10: 'Години понад 40 на тиждень, до 44 (+10%)',
       titolo: 'Розрахунковий лист', ORD: 'Відпрацьовані звичайні години', AGG: 'Додаткові години (звичайна ставка)', FES: 'Оплачувані свята',
       FER: 'Відпустка', PER: 'Оплачувані відгули', MEN: 'Місячна зарплата', ASS: 'Неоплачувані відсутності', MALNP: 'Лікарняний понад оплачувані дні', MAL50: 'Лікарняний, дні 1–3 (50%)', MAL100: 'Лікарняний з 4-го дня (100%)',
       STD: 'Понаднормові денні (+25%)', STN: 'Понаднормові нічні (+50%)', STF: 'Понаднормові в неділю/свято (+60%)',
@@ -74,6 +76,7 @@ const T = {
     domandaRicevuta: 'Подтверждаете получение {importo} за {mese}?', firmaVuota: 'Сначала распишитесь.',
     mesi: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
     voci: {
+      FDOM: 'Праздники, выпавшие на воскресенье (1/26)', VAF: 'Питание и жильё, не использованные в отпуске (компенсация)', ST10: 'Часы сверх 40 в неделю, до 44 (+10%)',
       titolo: 'Расчётный лист', ORD: 'Отработанные обычные часы', AGG: 'Дополнительные часы (обычная ставка)', FES: 'Оплачиваемые праздники',
       FER: 'Отпуск', PER: 'Оплачиваемые отгулы', MEN: 'Месячная зарплата', ASS: 'Неоплачиваемые отсутствия', MALNP: 'Больничный сверх оплачиваемых дней', MAL50: 'Больничный, дни 1–3 (50%)', MAL100: 'Больничный с 4-го дня (100%)',
       STD: 'Сверхурочные дневные (+25%)', STN: 'Сверхурочные ночные (+50%)', STF: 'Сверхурочные в воскресенье/праздник (+60%)',
@@ -95,6 +98,7 @@ const T = {
     domandaRicevuta: 'Do you confirm you received {importo} for {mese}?', firmaVuota: 'Please sign before confirming.',
     mesi: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     voci: {
+      FDOM: 'Holidays falling on a Sunday (1/26)', VAF: 'Board and lodging not used during holidays (allowance)', ST10: 'Hours over 40 a week, up to 44 (+10%)',
       titolo: 'Payslip', ORD: 'Regular hours worked', AGG: 'Extra hours (normal rate)', FES: 'Paid public holidays',
       FER: 'Holiday taken', PER: 'Paid leave', MEN: 'Monthly salary', ASS: 'Unpaid absences', MALNP: 'Sick leave beyond paid days', MAL50: 'Sick leave, days 1–3 (50%)', MAL100: 'Sick leave from day 4 (100%)',
       STD: 'Overtime, daytime (+25%)', STN: 'Overtime, night (+50%)', STF: 'Overtime, Sunday/holiday (+60%)',

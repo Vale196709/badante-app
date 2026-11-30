@@ -52,7 +52,7 @@ export const PRATICHE = {
   },
   variazione: {
     titolo: 'Comunicazione di variazione',
-    quando: () => 'Quando cambiano orario, retribuzione o livello: consigliato entro 5 giorni dalla decorrenza.',
+    quando: () => 'Quando cambiano orario, retribuzione o livello: entro 5 giorni dall\'evento (obbligatorio).',
     corpo: (d) => {
       const vv = variazioniOrdinate(d);
       if (!vv.length) return '<p>Nessuna variazione registrata. Le variazioni si inseriscono in Impostazioni → Variazioni.</p>';
