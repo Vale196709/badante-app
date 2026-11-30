@@ -27,6 +27,10 @@ export const nomeMese = (m) => NOMI_MESI[m - 1];
  * @param oggi     'YYYY-MM-DD'
  * @param fatte    Set di chiavi già segnate come fatte
  */
+/** Vero solo per i versamenti trimestrali dei contributi (inps-AAAA-Tn), che hanno un importo da registrare.
+ *  Le altre scadenze INPS (inps-assunzione, inps-var-…) sono pratiche senza importo. */
+export const eVersamentoTrimestrale = (chiave) => /^inps-\d{4}-T[1-4]$/.test(chiave || '');
+
 export function generaScadenze(rapporto, catena, oggi, fatte = new Set()) {
   const out = [];
   const add = (s) => out.push({ ...s, fatta: fatte.has(s.chiave) });
