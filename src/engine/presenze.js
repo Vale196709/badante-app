@@ -41,8 +41,8 @@ export function giorniMese(rapporto, anno, mese, salvati = {}) {
  */
 export function presenzeDaGiorni(rapporto, anno, mese, salvati = {}, extra = {}, malattiaInCorsoDal = null) {
   const giorni = giorniMese(rapporto, anno, mese, salvati);
-  let oreOrdinarie = 0, oreAggiuntive = 0, oreFerie = 0, orePermessi = 0, festivitaLavorate = 0, giorniAssenza = 0;
-  const straordinari = { diurno: 0, notturno: 0, festivo: 0 };
+  let oreOrdinarie = 0, oreAggiuntive = 0, oreFerie = 0, orePermessi = 0, festivitaLavorate = 0, giorniAssenza = 0, giorniFerie = 0;
+  const straordinari = { diurno: 0, notturno: 0, oltre40: 0, festivo: 0 };
   const malattia = [];
   let corrente = null;
 
@@ -69,6 +69,7 @@ export function presenzeDaGiorni(rapporto, anno, mese, salvati = {}, extra = {},
       giorniAssenza += 1;
     } else if (g.tipo === 'F' && !g.festivita) {
       oreFerie += g.oreProgrammate;
+      if (g.oreProgrammate > 0) giorniFerie += 1;
     } else if (g.tipo === 'P' && !g.festivita) {
       // permesso di tutta la giornata o di poche ore: le ore restanti del giorno sono lavorate
       const perm = Math.min(Number(g.ore) || g.oreProgrammate, g.oreProgrammate || Number(g.ore) || 0);
@@ -76,7 +77,7 @@ export function presenzeDaGiorni(rapporto, anno, mese, salvati = {}, extra = {},
       oreOrdinarie += Math.max(0, g.oreProgrammate - perm);
     }
     const ex = Number(g.extra) || 0;
-    if (ex > 0) straordinari[g.extraTipo === 'notturno' ? 'notturno' : 'diurno'] += ex;
+    if (ex > 0) straordinari[['notturno', 'oltre40'].includes(g.extraTipo) ? g.extraTipo : 'diurno'] += ex;
   }
 
   const ultimo = giorni[giorni.length - 1];
@@ -89,6 +90,7 @@ export function presenzeDaGiorni(rapporto, anno, mese, salvati = {}, extra = {},
     orePermessi,
     festivitaLavorate,
     giorniAssenza,
+    giorniFerie,
     straordinari,
     malattia,
     anticipoTfr: Number(extra.anticipoTfr) || 0,

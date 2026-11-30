@@ -16,6 +16,7 @@ const giornoSettimana = (iso) => {
   const d = new Date(iso + 'T00:00:00Z').getUTCDay();
   return d === 0 ? 7 : d;
 };
+const addGiorniIso = (iso, n) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
 const diffGiorni = (da, a) =>
   Math.round((new Date(a + 'T00:00:00Z') - new Date(da + 'T00:00:00Z')) / 86400000);
 
@@ -221,6 +222,11 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
     giorniMalattiaAnno: stato.anno === anno ? stato.giorniMalattiaAnno ?? 0 : 0,
     tfrFondoInizioAnno: stato.tfrFondoInizioAnno ?? 0,
     anticipoTfrAnno: stato.anno === anno ? stato.anticipoTfrAnno ?? 0 : 0,
+    // giorni di malattia degli ultimi 365 giorni: il CCNL (art. 27) conta i periodi "nell'anno solare", cioè 365 giorni dall'evento
+    malattiaDate: stato.malattiaDate
+      ? [...stato.malattiaDate]
+      // cedolini salvati prima della 1.12: si conoscono solo i giorni dell'anno, contati come se fossero di inizio anno
+      : Array(stato.anno === anno ? stato.giorniMalattiaAnno ?? 0 : 0).fill(`${anno}-01-01`),
   };
   if (scatti.numero && numeroScatti(rapporto0, mese === 1 ? anno - 1 : anno, mese === 1 ? 12 : mese - 1) < scatti.numero) {
     avvisi.push(`Da questo mese matura il ${scatti.numero}° scatto di anzianità: +${fmtEur(euro(scatti.base * REGOLE_CCNL.scattiAnzianita.percentuale))}${scatti.mensile ? ' al mese' : ' l\'ora'} (in tutto ${fmtEur(scatti.quota)}).`);
@@ -269,8 +275,11 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
     for (const g of cal) {
       if (g.data < ev.inizio || g.data > ev.fine) continue;
       const giornoEvento = diffGiorni(ev.inizio, g.data) + 1;
-      const dentroLimite = s.giorniMalattiaAnno < regolaMal.giorniRetribuiti;
-      s.giorniMalattiaAnno += 1; // giorni di calendario
+      const inizioFinestra = addGiorniIso(g.data, -364);
+      s.malattiaDate = s.malattiaDate.filter((x) => x >= inizioFinestra && x < g.data);
+      const dentroLimite = s.malattiaDate.length < regolaMal.giorniRetribuiti;
+      s.malattiaDate.push(g.data);
+      s.giorniMalattiaAnno += 1; // giorni di calendario (contatore dell'anno, per i riepiloghi)
       if (g.festivita) continue; // la festività viene pagata come tale
       oreMalattiaProgrammate += g.oreProgrammate;
       const lavorativo = g.oreProgrammate > 0;
@@ -279,7 +288,7 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
       else oreMalattia100 += g.oreProgrammate;
     }
   }
-  if (s.giorniMalattiaAnno > regolaMal.comportoGiorni) {
+  if (s.malattiaDate.length > regolaMal.comportoGiorni) {
     avvisi.push(`Malattia oltre il periodo di conservazione del posto (${regolaMal.comportoGiorni} giorni): verificare con un consulente prima di qualsiasi decisione.`);
   }
 
@@ -308,6 +317,12 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
     imponibile += voce('MAL50', 'Malattia giorni 1-3: riduzione 50%', giorniMal50, -giornaliera * (1 - R.malattiaPercentuali.primiTreGiorni), { unita: 'gg' });
     imponibile += voce('MALNP', 'Malattia oltre i giorni retribuiti', giorniMalNonPagati, -giornaliera, { unita: 'gg' });
     imponibile += voce('AGG', 'Ore aggiuntive (tariffa normale)', presenze.oreAggiuntive || 0, paga);
+    // Festività cadute di domenica: 1/26 della retribuzione globale mensile, compreso vitto e alloggio (CCNL art. 16),
+    // salvo il recupero con un riposo in un altro giorno. Nei rapporti a ore sono già pagate con la regola di 1/6.
+    const festDomenica = cal.filter((g) => g.festivita && g.attivo && g.giornoSettimana === 7).length;
+    if (festDomenica && !rapporto.festivitaDomenicaRecupero) {
+      imponibile += voce('FDOM', 'Festività cadute di domenica (1/26)', festDomenica, (pagaMensile + valoreVittoAlloggioMese(rapporto, anno)) / 26, { unita: 'gg' });
+    }
   } else {
     imponibile += voce('ORD', 'Ore ordinarie lavorate', oreOrdinarie, paga);
     imponibile += voce('AGG', 'Ore aggiuntive (tariffa normale)', presenze.oreAggiuntive || 0, paga);
@@ -333,6 +348,12 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
   let straord = 0;
   straord += voce('STD', 'Straordinario diurno (+25%)', st.diurno || 0, paga * (1 + R.maggiorazioni.diurno));
   straord += voce('STN', 'Straordinario notturno (+50%)', st.notturno || 0, paga * (1 + R.maggiorazioni.notturno));
+  straord += voce('ST10', 'Ore oltre le 40 settimanali, fino a 44 (+10%)', st.oltre40 || 0, paga * (1 + R.maggiorazioni.oltre40));
+  // Conviventi in ferie: compenso sostitutivo di vitto e alloggio per i giorni in cui non ne usufruiscono (CCNL art. 17).
+  // Non entra nella base di 13ª e TFR, che comprende già il valore convenzionale mensile.
+  if (valoreVittoAlloggioMese(rapporto, anno) && !rapporto.vittoInFerie) {
+    straord += voce('VAF', 'Vitto e alloggio non goduti in ferie (compenso sostitutivo)', presenze.giorniFerie || 0, t.vittoAlloggio.totale, { unita: 'gg' });
+  }
   straord += voce('STF', 'Straordinario domenicale/festivo (+60%)', st.festivo || 0, paga * (1 + R.maggiorazioni.festivo));
   straord += voce('FLV', 'Ore lavorate in festività (+60%)', presenze.festivitaLavorate || 0, paga * (1 + R.maggiorazioni.festivo));
 
@@ -369,7 +390,7 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
   const fascia = fasciaContributiva(rapporto, anno);
   const oreContributive = ore2(
     oreOrdinarie + (presenze.oreAggiuntive || 0) + oreFest + oreFerie + (presenze.orePermessi || 0) + oreMalattia50 + oreMalattia100 +
-    (st.diurno || 0) + (st.notturno || 0) + (st.festivo || 0) + (presenze.festivitaLavorate || 0)
+    (st.diurno || 0) + (st.notturno || 0) + (st.oltre40 || 0) + (st.festivo || 0) + (presenze.festivitaLavorate || 0)
   );
   const inpsLavoratore = euro(oreContributive * fascia.lavoratoreOrario);
   const inpsDatore = euro(oreContributive * fascia.datoreOrario);
@@ -417,7 +438,7 @@ export function calcolaCedolino(rapporto0, presenze, stato = {}) {
       daVersareAInps: euro(inpsLavoratore + inpsDatore + cassaLavoratore + cassaDatore),
     },
     anticipoTfr,
-    oreLavorate: ore2(oreOrdinarie + (presenze.oreAggiuntive || 0) + (st.diurno || 0) + (st.notturno || 0) + (st.festivo || 0) + (presenze.festivitaLavorate || 0)),
+    oreLavorate: ore2(oreOrdinarie + (presenze.oreAggiuntive || 0) + (st.diurno || 0) + (st.notturno || 0) + (st.oltre40 || 0) + (st.festivo || 0) + (presenze.festivitaLavorate || 0)),
     tipologia: rapporto.tipologia || 'ore',
     vittoAlloggioMese: vittoAlloggio,
     accantonamenti: {

@@ -94,6 +94,7 @@ export const REGOLE_CCNL = {
     diurno: 0.25,   // straordinario dalle 6 alle 22
     notturno: 0.50, // straordinario dalle 22 alle 6
     festivo: 0.60,  // domenica o festività
+    oltre40: 0.10,  // non conviventi: ore oltre le 40 e fino alle 44 settimanali, dalle 6 alle 22 (CCNL art. 15)
   },
   // Ferie: 26 giorni lavorativi l'anno su settimana di 6 giorni.
   // Per i lavoratori a ore: ore ferie annue = 26 × (ore settimanali / 6).

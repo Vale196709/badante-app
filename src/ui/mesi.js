@@ -2,7 +2,7 @@
 import { app, catenaCorrente, puoModificare, isFamiliare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, toast } from '../stato.js';
 import { calcolaCatena, chiaveMese } from '../engine/catena.js';
 import { giorniMese, TIPI } from '../engine/presenze.js';
-import { nomeFestivita } from '../engine/tabelle.js';
+import { nomeFestivita, tipologia } from '../engine/tabelle.js';
 import { condizioniMese } from '../engine/variazioni.js';
 import { salvaCedolino } from '../lib/dati.js';
 const stampaCedolino = async (...a) => (await import('./stampe.js')).stampaCedolino(...a);
@@ -230,9 +230,9 @@ function editorMese(root, ctx, anno, mese) {
         <div class="riga">
           <label class="campo-ore"><span class="et-ore">Ore lavorate</span><input type="number" name="ore" min="0" max="16" step="0.25" inputmode="decimal" value="${g.ore ?? g.oreProgrammate}" /></label>
           <label>Straordinario<input type="number" name="extra" min="0" max="12" step="0.25" inputmode="decimal" value="${g.extra || ''}" placeholder="0" /></label>
-          <label>Tipo<select name="extraTipo"><option value="diurno">Diurno +25%</option><option value="notturno" ${g.extraTipo === 'notturno' ? 'selected' : ''}>Notturno +50%</option></select></label>
+          <label>Tipo<select name="extraTipo"><option value="diurno">Diurno +25%</option><option value="notturno" ${g.extraTipo === 'notturno' ? 'selected' : ''}>Notturno +50%</option>${tipologia(dm).mensile ? '' : `<option value="oltre40" ${g.extraTipo === 'oltre40' ? 'selected' : ''}>Dalla 41ª alla 44ª ora settimanale, 6–22 (+10%)</option>`}</select></label>
         </div>
-        <p class="nota">Le ore oltre l'orario programmato sono pagate a tariffa normale; usa "Straordinario" per quelle da maggiorare. Domenica e festività lavorate sono maggiorate del 60% in automatico.</p>
+        <p class="nota">Le ore oltre l'orario programmato, fino a 40 a settimana, sono pagate a tariffa normale (CCNL art. 15); usa "Straordinario" per quelle da maggiorare: oltre le 40 ore e fino alle 44, di giorno, +10%; oltre, +25% di giorno e +50% di notte. Domenica e festività lavorate sono maggiorate del 60% in automatico.</p>
         <label>Nota<input name="nota" value="${esc(g.nota || '')}" placeholder="facoltativa" /></label>
         <div class="riga fine">
           <button value="annulla" class="secondario">Annulla</button>
