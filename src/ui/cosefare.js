@@ -1,7 +1,7 @@
 // Cose da fare: percorso a tappe del mese, prossime scadenze e percorsi guidati
 // (ferie, malattia, fine rapporto). Gli stati si calcolano dai dati; i passi che
 // l'app non può verificare si segnano a mano.
-import { app, catenaCorrente, puoModificare, esc, dataIt, oggiIso, eur, toast } from '../stato.js';
+import { app, catenaCorrente, puoModificare, isFamiliare, esc, dataIt, oggiIso, eur, toast } from '../stato.js';
 import { percorsoMese, scadenzeDaFare, prossimaCosa, passoAttuale, percorsoFerie, percorsoMalattia, percorsoFine, percorsoInizio } from '../engine/workflow.js';
 const stampaLetteraAssunzione = async (...a) => (await import('./stampe.js')).stampaLetteraAssunzione(...a);
 const stampaPrivacy = async (...a) => (await import('./stampe.js')).stampaPrivacy(...a);
@@ -47,13 +47,14 @@ export function cardProssima() {
 function htmlPercorso(passi, { conIndice = true } = {}) {
   const attuale = passoAttuale(passi);
   const mod = puoModificare();
+  const fam = isFamiliare(); // il familiare segue il percorso ma non ha pulsanti d'azione
   return `<ol class="percorso">
     ${passi.map((p, i) => {
       const segno = p.stato === 'fatto' ? ICONE.spunta1 : p.stato === 'ritardo' ? '!' : conIndice ? i + 1 : '';
       const evid = p === attuale;
       const bottoni = [
-        p.azione && p.stato !== 'fatto' ? `<button type="button" class="${evid ? 'primario' : 'secondario'} piccolo" data-az="${i}:1">${esc(p.azione.etichetta)}</button>` : '',
-        p.azione2 && p.stato !== 'fatto' ? `<button type="button" class="secondario piccolo" data-az="${i}:2">${esc(p.azione2.etichetta)}</button>` : '',
+        !fam && p.azione && p.stato !== 'fatto' ? `<button type="button" class="${evid ? 'primario' : 'secondario'} piccolo" data-az="${i}:1">${esc(p.azione.etichetta)}</button>` : '',
+        !fam && p.azione2 && p.stato !== 'fatto' ? `<button type="button" class="secondario piccolo" data-az="${i}:2">${esc(p.azione2.etichetta)}</button>` : '',
         p.manuale && mod && p.stato !== 'attesa' ? `<button type="button" class="link piccolo" data-man="${esc(p.manuale)}">${app.fatte.has(p.manuale) ? 'Segna da fare' : 'Segna fatto'}</button>` : '',
       ].join('');
       return `<li class="tappa ${p.stato}${evid ? ' attuale' : ''}">

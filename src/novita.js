@@ -3,6 +3,12 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.11.0', data: '2026-11-30', voci: [
+    'Nuovo accesso "Familiare": vede Riepilogo, Report, Presenze, Cose da fare e Scadenze senza poter modificare nulla',
+    'Per il familiare il database oscura codici fiscali, indirizzi, luogo e data di nascita, IBAN e codice INPS; niente documenti, archivio e registro',
+    'Il familiare può attivare sul suo telefono le notifiche dei promemoria (Altro → Notifiche)',
+    'Richiede lo script supabase/08_familiare.sql, da eseguire una volta in Supabase',
+  ] },
   { versione: '1.10.0', data: '2026-11-30', voci: [
     'Riepilogo prima dell\'assunzione: costo previsto del primo anno, netto alla lavoratrice, contributi e prima scadenza',
     'Simulatore: detrazione e risparmio fiscale in verde come importi positivi; righe dei totali in evidenza',

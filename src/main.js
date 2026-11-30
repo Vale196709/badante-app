@@ -60,34 +60,38 @@ const mostraScadenze = pigro(() => import('./ui/scadenze.js'), 'mostraScadenze')
 const mostraInfo = pigro(() => import('./ui/info.js'), 'mostraInfo');
 const mostraReport = pigro(() => import('./ui/report.js'), 'mostraReport');
 const mostraFerie = pigro(() => import('./ui/ferie.js'), 'mostraFerie');
+const mostraNotifiche = pigro(() => import('./ui/promemoria.js'), 'mostraNotifiche');
 
 const root = document.getElementById('app');
 impostaContestoErrori(() => ({ rapportoId: app.rapporto?.id, ruolo: app.rapporto?.ruolo, pagina: sezione, versione: VERSIONE }));
 let utenteCorrente;
 let sezione = null;
 const GESTIONE = ['titolare', 'gestore', 'lettore'];
+// il familiare guarda soltanto: Riepilogo, Report, Presenze, Cose da fare, Scadenze (1.11)
+const CON_FAMILIARE = [...GESTIONE, 'familiare'];
 
 // barra: 'basso' = barra in basso su telefono; 'lato' = colonna laterale su PC
 const SEZIONI = {
   // ordine del menu scelto dall'utente: Documenti, Report, Simulatore, Presenze, Riepilogo, Cose da fare, Scadenze, Impostazioni
   // sul telefono la barra in basso ha Riepilogo, Report, Presenze, Cose da fare e Altro (dalla 1.9.3: Riepilogo al posto di Documenti, che passa in "Altro")
   documenti: { titolo: 'Documenti', icona: 'documento', mostra: mostraDocumenti, ruoli: GESTIONE, barra: ['lato'] },
-  report: { titolo: 'Report', icona: 'grafico', mostra: mostraReport, ruoli: GESTIONE, barra: ['basso', 'lato'] },
+  report: { titolo: 'Report', icona: 'grafico', mostra: mostraReport, ruoli: CON_FAMILIARE, barra: ['basso', 'lato'] },
   simulatore: { titolo: 'Simulatore', icona: 'bilancia', mostra: mostraSimulatore, ruoli: GESTIONE, barra: ['lato'] },
-  mesi: { titolo: 'Presenze', titoloLungo: 'Presenze e cedolini', icona: 'calendario', mostra: mostraMesi, ruoli: GESTIONE, barra: ['basso', 'lato'] },
-  home: { titolo: 'Riepilogo', icona: 'casa', mostra: mostraHome, ruoli: GESTIONE, barra: ['basso', 'lato'] },
-  cosefare: { titolo: 'Cose da fare', icona: 'spunta', mostra: mostraCoseDaFare, ruoli: GESTIONE, barra: ['basso', 'lato'] },
-  scadenze: { titolo: 'Scadenze', icona: 'campana', mostra: mostraScadenze, ruoli: GESTIONE, barra: ['lato'] },
+  mesi: { titolo: 'Presenze', titoloLungo: 'Presenze e cedolini', icona: 'calendario', mostra: mostraMesi, ruoli: CON_FAMILIARE, barra: ['basso', 'lato'] },
+  home: { titolo: 'Riepilogo', icona: 'casa', mostra: mostraHome, ruoli: CON_FAMILIARE, barra: ['basso', 'lato'] },
+  cosefare: { titolo: 'Cose da fare', icona: 'spunta', mostra: mostraCoseDaFare, ruoli: CON_FAMILIARE, barra: ['basso', 'lato'] },
+  scadenze: { titolo: 'Scadenze', icona: 'campana', mostra: mostraScadenze, ruoli: CON_FAMILIARE, barra: ['lato'] },
   impostazioni: { titolo: 'Impostazioni', icona: 'ingranaggio', mostra: mostraImpostazioni, ruoli: GESTIONE, barra: ['lato'] },
-  altro: { titolo: 'Altro', icona: 'altro', mostra: mostraAltro, ruoli: GESTIONE, barra: ['basso'] },
-  ferie: { titolo: 'Ferie', icona: 'calendario', mostra: mostraFerie, ruoli: GESTIONE, barra: [] },
-  info: { titolo: 'Informazioni', icona: 'documento', mostra: mostraInfo, ruoli: [...GESTIONE, 'lavoratrice'], barra: [] },
+  altro: { titolo: 'Altro', icona: 'altro', mostra: mostraAltro, ruoli: CON_FAMILIARE, barra: ['basso'] },
+  ferie: { titolo: 'Ferie', icona: 'calendario', mostra: mostraFerie, ruoli: CON_FAMILIARE, barra: [] },
+  notifiche: { titolo: 'Notifiche', icona: 'campana', mostra: mostraNotifiche, ruoli: ['familiare'], barra: ['lato'] },
+  info: { titolo: 'Informazioni', icona: 'documento', mostra: mostraInfo, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: [] },
   lavoratrice: { titolo: () => t('tabCedolini'), icona: 'euro', mostra: mostraLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOreLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavRichieste: { titolo: () => t('tabRichieste'), icona: 'valigia', mostra: mostraRichiesteLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavDocumenti: { titolo: () => t('tabDocumenti'), icona: 'documento', mostra: mostraDocumentiLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
 };
-export const RUOLI = { titolare: 'Titolare', gestore: 'Gestore', lettore: 'Sola lettura', lavoratrice: 'Lavoratrice' };
+export const RUOLI = { titolare: 'Titolare', gestore: 'Gestore', lettore: 'Sola lettura', lavoratrice: 'Lavoratrice', familiare: 'Familiare' };
 // la barra in basso del telefono si apre con il Riepilogo, poi le altre voci nell'ordine del menu
 const perBarraBassa = (voci) => {
   const v = voci.filter(([, s]) => s.barra.includes('basso'));
@@ -144,6 +148,8 @@ export async function scegliRapporto(id, bozza = null) {
 }
 
 export function vai(nome) {
+  // una sezione non prevista per il ruolo (es. un pulsante verso le Impostazioni) riporta al Riepilogo
+  if (!SEZIONI[nome]?.ruoli.includes(app.rapporto?.ruolo)) nome = app.rapporto?.ruolo === 'lavoratrice' ? 'lavoratrice' : 'home';
   sezione = nome;
   root.querySelectorAll('[data-s]').forEach((x) => x.toggleAttribute('aria-current', x.dataset.s === nome));
   // sul telefono le sezioni fuori dalla barra in basso evidenziano "Altro"
