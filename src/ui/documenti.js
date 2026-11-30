@@ -1,5 +1,5 @@
 // Elenco dei documenti stampabili.
-import { app, catenaCorrente, oggiIso, dataIt, esc, puoModificare, toast } from '../stato.js';
+import { app, catenaCorrente, oggiIso, dataIt, esc, puoModificare, toast, nomeMeseMaiusc } from '../stato.js';
 import { caricaFile, linkFile, aggiornaDocumento, eliminaDocumento, caricaDocumenti } from '../lib/dati.js';
 
 export const CATEGORIE_DOC = ['Contratto e assunzione', 'Ricevute pagoPA INPS', 'Cedolini firmati', 'Certificati di malattia', 'Documenti della lavoratrice', 'Altro'];
@@ -51,7 +51,9 @@ export function mostraDocumenti(root, { vai }) {
 
     <h2 class="testa-gruppo">Ogni anno</h2>
     <section class="card" style="padding-bottom:4px">
-      <label>Anno<select name="anno">${anni.map((a) => `<option ${a === (anni.includes(annoOggi - 1) ? annoOggi - 1 : anni[0]) ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      ${anni.length
+        ? `<label>Anno<select name="anno">${anni.map((a) => `<option ${a === (anni.includes(annoOggi - 1) ? annoOggi - 1 : anni[0]) ? 'selected' : ''}>${a}</option>`).join('')}</select></label>`
+        : `<p class="nota" style="margin:0 0 12px">Disponibili ${d.dataAssunzione ? `da ${nomeMeseMaiusc(Number(d.dataAssunzione.slice(5, 7))).toLowerCase()} ${d.dataAssunzione.slice(0, 4)}, quando inizia il rapporto` : 'quando inizia il rapporto'}: si preparano con i cedolini dell'anno.</p>`}
     </section>
     <ul class="gruppo">
       ${voce('data-doc="dichiarazione"', 'documento', '#2e9f5a', 'Dichiarazione dei compensi', 'Per la lavoratrice: dichiarazione dei redditi, ISEE, permesso di soggiorno', !anni.length)}
