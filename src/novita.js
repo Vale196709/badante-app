@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.9.4', data: '2026-11-30', voci: [
+    'Presenze prima dell\'assunzione: anteprima del primo mese con calendario, festività e cedolino stimato (netto, contributi e costo per te)',
+  ] },
   { versione: '1.9.3', data: '2026-11-30', voci: [
     'Telefono: il Riepilogo è la prima voce della barra in basso; Documenti si trova in "Altro"',
   ] },

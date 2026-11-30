@@ -31,10 +31,7 @@ export function mostraMesi(root, ctx) {
     const ext = calcolaCatena(d, app.cedolini, { anno: a, mese: m });
     if (ext.length > catena.length) catena.push(ext[ext.length - 1]);
   }
-  if (!catena.length) {
-    root.innerHTML = `<div class="avviso info">Il rapporto inizia il ${dataIt(d.dataAssunzione)}.</div>`;
-    return;
-  }
+  if (!catena.length) { anteprimaPrimoMese(root, ctx, d); return; }
   const oggiMese = oggiIso().slice(0, 7);
 
   root.innerHTML = `
@@ -263,4 +260,62 @@ function editorMese(root, ctx, anno, mese) {
   }
 
   disegna();
+}
+
+/** Prima dell'assunzione: anteprima del primo mese (calendario e cedolino stimato), senza nulla da salvare. */
+function anteprimaPrimoMese(root, ctx, d) {
+  if (!d.dataAssunzione) {
+    root.innerHTML = '<div class="avviso info">Inserisci la data di assunzione in Impostazioni → Rapporto: da lì partono presenze e cedolini.</div>';
+    return;
+  }
+  const [anno, mese] = d.dataAssunzione.split('-').map(Number);
+  const primo = calcolaCatena(d, [], { anno, mese })[0];
+  if (!primo) {
+    root.innerHTML = `<div class="avviso info">Il rapporto inizia il ${dataIt(d.dataAssunzione)}.</div>`;
+    return;
+  }
+  const r = primo.risultato;
+  const giorni = giorniMese(condizioniMese(d, anno, mese), anno, mese);
+  const vuoti = giorni[0].giornoSettimana - 1;
+  const festivi = giorni.filter((g) => g.attivo && g.festivita);
+  const ultimoGiorno = `${anno}-${String(mese).padStart(2, '0')}-${String(giorni.length).padStart(2, '0')}`;
+  const giorniMancanti = Math.round((new Date(`${d.dataAssunzione}T00:00:00`) - new Date(`${oggiIso()}T00:00:00`)) / 86400000);
+
+  root.innerHTML = `
+    <div class="card-testa"><h1 class="titolo-pagina">Presenze e cedolini</h1></div>
+    <div class="avviso info"><strong>Il rapporto inizia il ${dataIt(d.dataAssunzione)}${giorniMancanti > 0 ? `, tra ${giorniMancanti} giorn${giorniMancanti === 1 ? 'o' : 'i'}` : ''}.</strong>
+      Qui sotto vedi come sarà il primo mese con l'orario programmato. Dal primo giorno di lavoro potrai segnare presenze, ferie e malattia.</div>
+    <section class="card">
+      <div class="card-testa"><h2>${nomeMeseMaiusc(mese)} ${anno}</h2><span class="pillola da-fare">Anteprima</span></div>
+      <div class="calendario anteprima-cal" aria-label="Calendario di ${nomeMeseMaiusc(mese)} ${anno}">
+        ${GSETT.map((g) => `<div class="gs">${g}</div>`).join('')}
+        ${'<div class="vuoto-cella"></div>'.repeat(vuoti)}
+        ${giorni.map((g) => {
+          const n = Number(g.data.slice(8));
+          const info = g.tipo === 'L' ? `${num(g.ore, g.ore % 1 ? 1 : 0)}h` : g.festivita && g.attivo ? 'Festa' : '';
+          return `<div class="cella t-${g.tipo || 'R'} ${g.festivita ? 'fest' : ''} ${g.attivo ? '' : 'fuori'}" title="${g.festivita ? esc(nomeFestivita(g.data, d.santoPatrono)) : ''}">
+            <span class="n">${n}</span><span class="info">${info}</span></div>`;
+        }).join('')}
+      </div>
+      ${festivi.length ? `<p class="nota">Festività pagate anche se non si lavora: ${festivi.map((g) => `${Number(g.data.slice(8))} (${esc(nomeFestivita(g.data, d.santoPatrono))})`).join(', ')}.</p>` : ''}
+    </section>
+    <section class="card">
+      <h2>Cedolino stimato</h2>
+      <dl class="tabella-dl">
+        <div><dt>Ore lavorate previste</dt><dd>${num(r.oreLavorate, r.oreLavorate % 1 ? 1 : 0)} h</dd></div>
+        <div><dt>Retribuzione lorda</dt><dd>${eur(r.lordo)}</dd></div>
+        <div><dt>Trattenute della lavoratrice (INPS e Cassa Colf)</dt><dd>−${eur(r.totaleTrattenute)}</dd></div>
+        <div class="tot"><dt>Netto da pagare entro il ${dataIt(ultimoGiorno)}</dt><dd>${eur(r.netto)}</dd></div>
+      </dl>
+      <dl class="tabella-dl">
+        <div><dt>Contributi del mese da versare all'INPS (col trimestre)</dt><dd>${eur(r.contributi.daVersareAInps)}</dd></div>
+        <div><dt>13ª e TFR che maturano nel mese</dt><dd>${eur(r.accantonamenti.rateoTredicesima + r.accantonamenti.tfrMese)}</dd></div>
+        <div class="tot"><dt>Costo del mese per te</dt><dd>${eur(r.costoDatore)}</dd></div>
+      </dl>
+      ${(r.avvisi || []).map((a) => `<p class="nota">${esc(a)}</p>`).join('')}
+      <p class="bottoni-testa"><button type="button" class="secondario vai-cose">Prepara l'inizio</button>
+        <button type="button" class="secondario vai-sim">Prova altri costi nel Simulatore</button></p>
+    </section>`;
+  root.querySelector('.vai-cose').addEventListener('click', () => ctx.vai('cosefare'));
+  root.querySelector('.vai-sim').addEventListener('click', () => ctx.vai('simulatore'));
 }
