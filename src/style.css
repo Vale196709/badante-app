@@ -827,3 +827,45 @@ details.blk[open] > summary .blk-stato { display: none; }
 .cifre-anno div { display: flex; flex-direction: column; gap: 2px; }
 .cifre-anno strong { font-size: 22px; font-family: var(--cifre); font-variant-numeric: tabular-nums; color: var(--tinta); }
 .cifre-anno small { color: var(--testo-2); font-size: 13px; }
+
+/* ---------- Guida (1.13) ---------- */
+.aiuto-pc { display: none; }
+@media (min-width: 900px) {
+  .principale { position: relative; }
+  .aiuto-pc:not([hidden]) { display: grid; position: absolute; top: 18px; right: 22px; z-index: 5; font-weight: 700; }
+}
+.barra-alta .aiuto-pagina { font-weight: 700; }
+.cerca-guida { display: block; margin: 0 0 14px; }
+.cerca-guida input { width: 100%; }
+.g-num { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--tinta-fondo); color: var(--tinta); }
+.guida-capitolo { line-height: 1.55; font-size: 16px; }
+.guida-capitolo h3 { font-size: 17px; margin: 18px 0 6px; }
+.guida-capitolo p { margin: 0 0 10px; }
+.g-sopra { color: var(--testo-3); font-size: 13px; margin: 0 0 2px !important; }
+.g-titolo { font-size: 24px; margin: 0 0 12px; letter-spacing: -0.3px; }
+.g-passi, .g-punti { margin: 0 0 12px; padding-left: 22px; }
+.g-passi li, .g-punti li { margin: 0 0 8px; }
+.g-passi li::marker { font-weight: 700; color: var(--tinta); }
+.g-btn { display: inline-block; padding: 0 7px; border-radius: 6px; background: var(--riempimento); font-weight: 600; font-size: 0.94em; white-space: nowrap; }
+.g-via { font-weight: 600; color: var(--tinta); }
+.g-box { border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+.g-box > strong { display: block; margin-bottom: 4px; }
+.g-box ul { margin: 0; padding-left: 20px; }
+.g-box p:last-child { margin-bottom: 0; }
+.g-esempio { background: var(--tinta-fondo); }
+.g-evita { background: var(--ambra-fondo); }
+.g-nota { background: var(--riempimento); }
+.g-azioni { margin: 18px 0 0; }
+.g-scorri { display: flex; justify-content: space-between; gap: 12px; margin: 0 4px 24px; font-size: 14px; }
+.g-scorri .link { text-align: left; padding: 6px 0; }
+.g-scorri .link:last-child { text-align: right; }
+/* guida stampata */
+.guida-stampa h1 { font-size: 20pt; margin: 0 0 10pt; }
+.guida-stampa h2 { font-size: 14pt; margin: 14pt 0 6pt; border-bottom: 1px solid #ccc; padding-bottom: 3pt; }
+.guida-stampa h3 { font-size: 11.5pt; margin: 10pt 0 4pt; }
+.guida-stampa p, .guida-stampa li { font-size: 10.5pt; line-height: 1.45; }
+.guida-stampa .g-capitolo { break-before: auto; }
+.guida-stampa .g-indice-stampa { columns: 2; font-size: 10.5pt; margin-bottom: 12pt; }
+.guida-stampa .g-box { border: 1px solid #bbb; background: #f6f6f6 !important; break-inside: avoid; }
+.guida-stampa .g-btn { background: #eee; }
+.guida-stampa .g-via { color: #111; }

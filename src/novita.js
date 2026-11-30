@@ -3,6 +3,11 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.13.0', data: '2026-11-30', voci: [
+    'Nuova Guida dell\'app: capitoli passo passo con esempi, ricerca, e stampa o PDF di un capitolo o di tutta la guida',
+    'Il pulsante «?» in alto apre il capitolo della pagina che stai guardando',
+    'Guida breve per i familiari e per la lavoratrice, nelle sue 5 lingue (dal «?» può anche rivedere il benvenuto)',
+  ] },
   { versione: '1.12.0', data: '2026-11-30', voci: [
     'Regole verificate sul testo del CCNL rinnovato il 28/10/2025',
     'Malattia: i giorni pagati (8, 10 o 15) e la conservazione del posto si contano sui 365 giorni dall\'evento, non più per anno civile (art. 27)',
