@@ -6,7 +6,8 @@ import { giorniProvaCcnl } from '../engine/prova.js';
 import { tabelleAnno, TIPOLOGIE, tipologia, minimoContrattuale, prestazioneUniversaleVigente } from '../engine/tabelle.js';
 import { verificaIban, formattaIban } from '../lib/iban.js';
 import { verificaAgevolazioni } from '../engine/annuale.js';
-import { app, puoModificare, eur, esc, oggiIso, toast } from '../stato.js';
+import { app, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
+import { ICONE } from './icone.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -66,18 +67,22 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
     ${prefill ? `<div class="avviso info"><strong>Sostituta${prefill.sostituisce ? ` di ${esc(prefill.sostituisce)}` : ''}.</strong> Ho già inserito date, orario, paga e datore: completa i dati della lavoratrice e premi Salva. Ricordati la comunicazione di assunzione all'INPS entro il giorno prima dell'inizio.</div>` : ''}
     ${nuovo && !prefill ? '<div class="avviso info"><strong>Nuovo rapporto.</strong> Inserisci i dati e premi Salva: da qui partono cedolini, scadenze e documenti. Hai già un backup? Lo ripristini dalla scheda <button type="button" class="link vai-backup" style="padding:0">Backup</button>.</div>' : ''}
     <form id="f-rapporto" class="scheda" novalidate>
+      <p class="blk-azioni"><button type="button" class="link apri-tutti">Apri tutto</button> · <button type="button" class="link chiudi-tutti">Chiudi tutto</button></p>
       <fieldset ${mod ? '' : 'disabled'} class="tutto">
-      <section>
-        <h2>Datore di lavoro</h2>
+      <section class="blk-sez"><details class="blk" data-b="datore">
+        <summary><span class="blk-testa"><h2>Datore di lavoro</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         ${campo('Nome e cognome', 'datoreNome', d.datore.nome, 'autocomplete="name"')}
         ${campo('Codice fiscale', 'datoreCf', d.datore.cf, 'maxlength="16" class="maiuscolo" autocapitalize="characters"')}
         <small class="cf" data-for="datoreCf"></small>
         ${campo('Indirizzo di residenza (via e numero civico)', 'datoreIndirizzo', d.datore.indirizzo, 'autocomplete="street-address"')}
         ${campiLocalita('datore', d.datore)}
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>Lavoratrice</h2>
+      <section class="blk-sez"><details class="blk" data-b="lavoratrice">
+        <summary><span class="blk-testa"><h2>Lavoratrice</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         ${campo('Nome e cognome', 'lavNome', d.lavoratrice.nome)}
         ${campo('Codice fiscale', 'lavCf', d.lavoratrice.cf, 'maxlength="16" class="maiuscolo" autocapitalize="characters" placeholder="Da inserire"')}
         <small class="cf" data-for="lavCf"></small>
@@ -85,10 +90,12 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         ${campo('Indirizzo di residenza (via e numero civico)', 'lavIndirizzo', d.lavoratrice.indirizzo)}
         ${campiLocalita('lav', d.lavoratrice)}
         <label>Scadenza documento di soggiorno (se previsto)<input name="scadenzaDocumento" type="date" value="${esc(d.scadenzaDocumento)}" /></label>
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>Contratto all'assunzione</h2>
+      <section class="blk-sez"><details class="blk" data-b="contratto">
+        <summary><span class="blk-testa"><h2>Contratto all'assunzione</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         ${(d.variazioni || []).length ? '<p class="nota" style="margin:-4px 0 12px">Le condizioni sono variate nel tempo: quelle in vigore sono in Impostazioni → Variazioni.</p>' : ''}
         <label>Tipo di rapporto
           <select name="tipologia">${Object.entries(TIPOLOGIE).map(([k, v]) => `<option value="${k}" ${k === (d.tipologia || 'ore') ? 'selected' : ''}>${v.nome}</option>`).join('')}</select>
@@ -131,10 +138,12 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         <label class="spunta"><input type="checkbox" name="scattiAnzianita" ${d.scattiAnzianita !== false ? 'checked' : ''} /> Scatti di anzianità (4% del minimo ogni 2 anni, fino a 7)</label>
         <label class="spunta"><input type="checkbox" name="cassaColf" ${d.cassaColf !== false ? 'checked' : ''} /> Iscrizione Cassa Colf</label>
         <label class="spunta"><input type="checkbox" name="parente" ${d.cuaf === false ? 'checked' : ''} /> Lavoratrice coniuge o parente convivente (niente quota CUAF)</label>
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>Pagamento dello stipendio</h2>
+      <section class="blk-sez"><details class="blk" data-b="pagamento">
+        <summary><span class="blk-testa"><h2>Pagamento dello stipendio</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         <label>Come paghi
           <select name="modalita">
             <option value="bonifico" ${d.pagamento.modalita === 'bonifico' ? 'selected' : ''}>Bonifico</option>
@@ -146,10 +155,12 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         ${campo('IBAN della lavoratrice', 'iban', formattaIban(d.pagamento.iban), 'class="maiuscolo" autocapitalize="characters" autocomplete="off" placeholder="IT00 X000 0000 0000 0000 0000 000"')}
         <small class="cf iban-esito"></small>
         ${campo('Intestatario del conto', 'intestatario', d.pagamento.intestatario, 'placeholder="se diverso dalla lavoratrice"')}
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>Budget e agevolazioni fiscali</h2>
+      <section class="blk-sez"><details class="blk" data-b="agevolazioni">
+        <summary><span class="blk-testa"><h2>Budget e agevolazioni fiscali</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         <label>Budget annuo per questo rapporto (€)<input name="budgetAnnuo" type="number" step="50" min="0" inputmode="decimal" value="${d.budgetAnnuo ?? ''}" placeholder="facoltativo" /></label>
         <small class="nota">Se la spesa prevista dell'anno lo supera, l'app ti avvisa nel Riepilogo e nel Report.</small>
         ${campo('Persona assistita', 'assistito', d.detrazione.assistito, 'placeholder="es. Maria Rossi"')}
@@ -161,23 +172,28 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         <label class="spunta"><input type="checkbox" name="iseeEntroLimite" ${d.agevolazioni.iseeEntroLimite ? 'checked' : ''} /> ISEE sociosanitario fino a ${prestazioneUniversaleVigente().iseeMassimo.toLocaleString('it-IT')} €</label>
         <label class="spunta"><input type="checkbox" name="prestazioneUniversale" ${d.agevolazioni.prestazioneUniversale ? 'checked' : ''} /> Riceve già la Prestazione universale (assegno di 850 € al mese)</label>
         <div class="verifica-agevolazioni"></div>
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>Documenti della persona assistita</h2>
+      <section class="blk-sez"><details class="blk" data-b="assistito">
+        <summary><span class="blk-testa"><h2>Documenti della persona assistita</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         <small class="nota">Le agevolazioni dipendono da documenti che scadono. L'app li mette tra le Scadenze due mesi prima. Il rinnovo dell'ISEE si ricorda da solo ogni gennaio se usi la Prestazione universale.</small>
         <label>Revisione dell'invalidità o dell'accompagnamento<input name="revisioneInvalidita" type="date" value="${esc(d.documentiAssistito.revisioneInvalidita)}" /></label>
         <label>Scadenza del certificato di non autosufficienza<input name="certificatoNonAutosufficienza" type="date" value="${esc(d.documentiAssistito.certificatoNonAutosufficienza)}" /></label>
         ${campo('Altro documento', 'altroDocNome', d.documentiAssistito.altroNome, 'placeholder="es. carta d\'identità, tessera sanitaria"')}
         <label>Scadenza dell'altro documento<input name="altroDocData" type="date" value="${esc(d.documentiAssistito.altroData)}" /></label>
-      </section>
+        </div>
+      </details></section>
 
-      <section>
-        <h2>INPS e fine rapporto</h2>
+      <section class="blk-sez"><details class="blk" data-b="inps">
+        <summary><span class="blk-testa"><h2>INPS e fine rapporto</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
         ${campo('Codice rapporto INPS', 'codiceRapportoInps', d.codiceRapportoInps, 'placeholder="dalla ricevuta di assunzione INPS"')}
         <label>Data di cessazione<input name="dataCessazione" type="date" value="${esc(d.dataCessazione)}" /></label>
         <small class="nota">Da compilare solo quando il rapporto finisce: i calcoli si fermano a quella data. I conteggi di fine rapporto sono nel Simulatore.</small>
-      </section>
+        </div>
+      </details></section>
       </fieldset>
 
       <section class="riepilogo" aria-live="polite"></section>
@@ -300,16 +316,59 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       <p class="nota">${fascia.nome}. Il costo comprende paga, 13ª, contributi a tuo carico e TFR${sim.vittoAlloggioMese ? `; vitto e alloggio valgono ${eur(sim.vittoAlloggioMese)} al mese ai fini di 13ª e TFR` : ''}.</p>`;
   };
 
-  f.addEventListener('input', () => { if (esito) esito.textContent = ''; aggiorna(); });
+  // ---------- blocchi richiudibili: una riga di riassunto e, aperti, solo quelli da completare ----------
+  const blocco = (k) => root.querySelector(`details[data-b="${k}"]`);
+  const cfOk = (cf) => !!cf && verificaCodiceFiscale(cf).ok;
+  const statoBlocchi = () => {
+    const v = leggi();
+    const tip = tipologia(v);
+    const sett = oreSettimanali(v.orario);
+    const ibanOk = !v.pagamento.iban || verificaIban(v.pagamento.iban).ok;
+    const loc = (p) => (p.cap && !/^\d{5}$/.test(p.cap)) || (p.provincia && !/^[A-Z]{2}$/.test(p.provincia));
+    const date = [v.documentiAssistito.revisioneInvalidita, v.documentiAssistito.certificatoNonAutosufficienza, v.documentiAssistito.altroData].filter(Boolean).length;
+    const agev = [v.detrazione.nonAutosufficiente && 'non autosufficiente', v.agevolazioni.prestazioneUniversale && 'Prestazione universale'].filter(Boolean);
+    return {
+      datore: { da: !v.datore.nome || !cfOk(v.datore.cf) || loc(v.datore), testo: [v.datore.nome || 'Nome da inserire', v.datore.cf ? (cfOk(v.datore.cf) ? 'CF ✓' : 'CF da correggere') : 'CF mancante'].join(' · ') },
+      lavoratrice: { da: !v.lavoratrice.nome || !cfOk(v.lavoratrice.cf) || loc(v.lavoratrice), testo: [v.lavoratrice.nome || 'Nome da inserire', v.lavoratrice.cf ? (cfOk(v.lavoratrice.cf) ? 'CF ✓' : 'CF da correggere') : 'CF mancante'].join(' · ') },
+      contratto: { da: !v.dataAssunzione || !sett || (tip.mensile ? !v.pagaMensile : !v.pagaOraria),
+        testo: [`Livello ${v.livello}`, `${sett} h/sett.`, tip.mensile ? `${eur(v.pagaMensile)}/mese` : `${eur(v.pagaOraria)}/h`, v.dataAssunzione ? `dal ${dataIt(v.dataAssunzione)}` : 'data di assunzione mancante'].join(' · ') },
+      pagamento: { da: !ibanOk || (v.pagamento.modalita === 'bonifico' && !v.pagamento.iban),
+        testo: { bonifico: 'Bonifico', altro: 'Assegno o carta', contanti: 'Contanti' }[v.pagamento.modalita] + (v.pagamento.modalita === 'bonifico' ? (v.pagamento.iban ? (ibanOk ? ' · IBAN ✓' : ' · IBAN da correggere') : ' · IBAN mancante') : '') },
+      agevolazioni: { da: false, testo: [v.budgetAnnuo ? `Budget ${eur(v.budgetAnnuo)}` : 'Nessun budget', ...agev].join(' · ') },
+      assistito: { da: false, testo: date ? `${date} scadenz${date === 1 ? 'a' : 'e'} inserit${date === 1 ? 'a' : 'e'}` : 'Nessuna scadenza inserita' },
+      inps: { da: false, testo: [v.codiceRapportoInps ? `Codice ${v.codiceRapportoInps}` : 'Codice rapporto da inserire', v.dataCessazione ? `cessazione ${dataIt(v.dataCessazione)}` : ''].filter(Boolean).join(' · ') },
+    };
+  };
+  const aggiornaBlocchi = (aprire = false) => {
+    for (const [k, b] of Object.entries(statoBlocchi())) {
+      const el = blocco(k);
+      if (!el) continue;
+      const st = el.querySelector('.blk-stato');
+      st.textContent = b.testo;
+      st.classList.toggle('da-completare', b.da);
+      if (aprire && (nuovo || b.da)) el.open = true;
+    }
+  };
+  aggiornaBlocchi(true);
+  root.querySelector('.apri-tutti').addEventListener('click', () => root.querySelectorAll('details.blk').forEach((x) => { x.open = true; }));
+  root.querySelector('.chiudi-tutti').addEventListener('click', () => root.querySelectorAll('details.blk').forEach((x) => { x.open = false; }));
+  /** Messaggio di errore: apre il blocco del campo e ci porta il cursore. */
+  const errore = (msg, campo) => {
+    esito.textContent = msg; esito.className = 'esito ko';
+    const el = campo && f[campo];
+    if (el) { const det = el.closest('details'); if (det) det.open = true; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  };
+
+  f.addEventListener('input', () => { if (esito) esito.textContent = ''; aggiorna(); aggiornaBlocchi(); });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = leggi();
-    if (!v.dataAssunzione) { esito.textContent = 'Inserisci la data di assunzione.'; esito.className = 'esito ko'; return; }
-    for (const [chi, p] of [['del datore', v.datore], ['della lavoratrice', v.lavoratrice]]) {
-      if (p.cap && !/^\d{5}$/.test(p.cap)) { esito.textContent = `Il CAP ${chi} deve avere 5 cifre.`; esito.className = 'esito ko'; return; }
-      if (p.provincia && !/^[A-Z]{2}$/.test(p.provincia)) { esito.textContent = `La provincia ${chi} va indicata con la sigla di 2 lettere (es. RM).`; esito.className = 'esito ko'; return; }
+    if (!v.dataAssunzione) { errore('Inserisci la data di assunzione.', 'dataAssunzione'); return; }
+    for (const [chi, p, pre] of [['del datore', v.datore, 'datore'], ['della lavoratrice', v.lavoratrice, 'lav']]) {
+      if (p.cap && !/^\d{5}$/.test(p.cap)) { errore(`Il CAP ${chi} deve avere 5 cifre.`, `${pre}Cap`); return; }
+      if (p.provincia && !/^[A-Z]{2}$/.test(p.provincia)) { errore(`La provincia ${chi} va indicata con la sigla di 2 lettere (es. RM).`, `${pre}Provincia`); return; }
     }
-    if (v.pagamento.iban && !verificaIban(v.pagamento.iban).ok) { esito.textContent = 'Controlla l\'IBAN della lavoratrice.'; esito.className = 'esito ko'; return; }
+    if (v.pagamento.iban && !verificaIban(v.pagamento.iban).ok) { errore('Controlla l\'IBAN della lavoratrice.', 'iban'); return; }
     const btn = f.querySelector('button[type=submit]');
     btn.disabled = true;
     esito.textContent = 'Salvataggio…';

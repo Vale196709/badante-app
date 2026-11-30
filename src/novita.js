@@ -3,6 +3,10 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.9.5', data: '2026-11-30', voci: [
+    'Impostazioni → Rapporto divisa in blocchi che si aprono e si chiudono, ognuno con una riga di riassunto; restano aperti solo quelli da completare',
+    'Se al salvataggio c\'è un dato da correggere, l\'app apre il blocco giusto e porta il cursore sul campo',
+  ] },
   { versione: '1.9.4', data: '2026-11-30', voci: [
     'Presenze prima dell\'assunzione: anteprima del primo mese con calendario, festività e cedolino stimato (netto, contributi e costo per te)',
   ] },
