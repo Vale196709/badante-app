@@ -31,7 +31,7 @@ export async function cifra(oggetto, password) {
 async function esporta(sb, r, conFile) {
   const id = r.id;
   const leggi = async (q, vuoto = []) => { const { data, error } = await q; return error ? vuoto : data ?? vuoto; };
-  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore] = await Promise.all([
+  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore, prestazioni, firmeOrari] = await Promise.all([
     leggi(sb.from('cedolini').select('*').eq('rapporto_id', id).order('anno').order('mese')),
     leggi(sb.from('scadenze_fatte').select('chiave, fatto_at, nota').eq('rapporto_id', id)),
     leggi(sb.from('tabelle_annuali').select('anno, dati').eq('rapporto_id', id)),
@@ -40,6 +40,8 @@ async function esporta(sb, r, conFile) {
     leggi(sb.from('documenti').select('*').eq('rapporto_id', id)),
     leggi(sb.from('promemoria').select('attivo, email, giorni_anticipo').eq('rapporto_id', id).maybeSingle(), null),
     leggi(sb.from('ore_segnate').select('*').eq('rapporto_id', id)),
+    leggi(sb.from('prestazioni').select('*').eq('rapporto_id', id)),
+    leggi(sb.from('prestazioni_firme').select('*').eq('rapporto_id', id)),
   ]);
   const docs = [];
   let byte = 0;
@@ -59,6 +61,8 @@ async function esporta(sb, r, conFile) {
     scadenze_fatte: fatte, tabelle_annuali: tabelle, versamenti,
     richieste: richieste.map(({ id: _i, rapporto_id: _r, ...x }) => x),
     ore_segnate: ore.map(({ rapporto_id: _r, ...x }) => x),
+    prestazioni: prestazioni.map(({ rapporto_id: _r, ...x }) => x),
+    prestazioni_firme: firmeOrari.map(({ rapporto_id: _r, ...x }) => x),
     documenti: docs, promemoria,
     fileInclusi: docs.some((d) => d.contenuto),
   };

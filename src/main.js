@@ -21,7 +21,8 @@ import { VERSIONE, dataBuildIt } from './novita.js';
 import { controllaBlocco } from './ui/blocco.js';
 import { sessioneScaduta } from './lib/sblocco.js';
 import { mostraLavoratrice, mostraRichiesteLavoratrice, mostraDocumentiLavoratrice } from './ui/lavoratrice.js';
-import { mostraOreLavoratrice } from './ui/oreLavoratrice.js';
+import { mostraOrariLavoratrice, mostraOrari } from './ui/orari.js';
+import { caricaPrestazioni, caricaFirmeOrari } from './lib/dati.js';
 import { mostraBenvenuto, benvenutoVisto } from './ui/benvenuto.js';
 import { mostraCoseDaFare, datiCoseDaFare, haAccessoLavoratrice } from './ui/cosefare.js';
 import { percorsoInizio } from './engine/workflow.js';
@@ -90,11 +91,13 @@ const SEZIONI = {
   impostazioni: { titolo: 'Impostazioni', icona: 'ingranaggio', mostra: mostraImpostazioni, ruoli: GESTIONE, barra: ['lato'] },
   altro: { titolo: 'Altro', icona: 'altro', mostra: mostraAltro, ruoli: CON_FAMILIARE, barra: ['basso'] },
   ferie: { titolo: 'Ferie', icona: 'calendario', mostra: mostraFerie, ruoli: CON_FAMILIARE, barra: [] },
+  // orari timbrati dalla lavoratrice (1.14): si apre da Presenze
+  orari: { titolo: 'Orari di lavoro', icona: 'orologio', mostra: mostraOrari, ruoli: CON_FAMILIARE, barra: [] },
   notifiche: { titolo: 'Notifiche', icona: 'campana', mostra: mostraNotifiche, ruoli: ['familiare'], barra: ['lato'] },
   guida: { titolo: () => (app.rapporto?.ruolo === 'lavoratrice' ? t('guida') : 'Guida'), icona: 'libro', mostra: mostraGuida, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: ['lato'] },
   info: { titolo: 'Informazioni', icona: 'documento', mostra: mostraInfo, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: [] },
   lavoratrice: { titolo: () => t('tabCedolini'), icona: 'euro', mostra: mostraLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
-  lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOreLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
+  lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOrariLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavRichieste: { titolo: () => t('tabRichieste'), icona: 'valigia', mostra: mostraRichiesteLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavDocumenti: { titolo: () => t('tabDocumenti'), icona: 'documento', mostra: mostraDocumentiLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
 };
@@ -108,10 +111,10 @@ const titolo = (s, lungo = false) => (typeof s.titolo === 'function' ? s.titolo(
 const CHIAVE_RAPPORTO = 'badante-rapporto';
 
 export async function ricaricaDati() {
-  if (!app.rapporto?.id) { Object.assign(app, { cedolini: [], fatte: new Set(), versamenti: [], richieste: [], documenti: [], ore: [] }); impostaTabellePersonalizzate({}); return; }
+  if (!app.rapporto?.id) { Object.assign(app, { cedolini: [], fatte: new Set(), versamenti: [], richieste: [], documenti: [], ore: [], prestazioni: [], firmeOrari: [] }); impostaTabellePersonalizzate({}); return; }
   const id = app.rapporto.id;
   const lav = app.rapporto.ruolo === 'lavoratrice';
-  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, ore] = await Promise.all([
+  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, ore, prestazioni, firmeOrari] = await Promise.all([
     caricaCedolini(id),
     lav ? new Set() : caricaScadenzeFatte(id),
     caricaTabelle(id),
@@ -119,8 +122,10 @@ export async function ricaricaDati() {
     caricaRichieste(id),
     caricaDocumenti(id),
     caricaOreSegnate(id),
+    caricaPrestazioni(id),
+    caricaFirmeOrari(id),
   ]);
-  Object.assign(app, { cedolini, fatte, versamenti, richieste, documenti, ore });
+  Object.assign(app, { cedolini, fatte, versamenti, richieste, documenti, ore, prestazioni, firmeOrari });
   // per il percorso "Inizio rapporto": la lavoratrice ha già un accesso o un invito?
   if (app.rapporto.ruolo === 'titolare') {
     try {

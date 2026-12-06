@@ -5,24 +5,32 @@ import { saldoPermessi } from '../engine/annuale.js';
 import { firmaRicevutaConFirma, creaRichiesta, ritiraRichiesta, caricaRichieste } from '../lib/dati.js';
 const stampaCedolino = async (...a) => (await import('./stampe.js')).stampaCedolino(...a);
 import { apriFile } from './apriFile.js';
-import { t, meseT } from '../i18n.js';
+import { t, meseT, linguaCorrente } from '../i18n.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
 
-/** Riquadro "Da fare": ricevute da firmare e giorni senza ore segnate. */
+/** Riquadro "Da fare": ricevute da firmare, orari del mese scorso da firmare e giorni senza orari. */
 function cardDaFare(visibili) {
   const righe = [];
   const daFirmare = visibili.filter((c) => !c.ricevuta_at);
   for (const c of daFirmare.slice(0, 2)) righe.push(`<div class="riga-dafare"><span>${t('firmaDi', { mese: `${meseT(c.mese)} ${c.anno}` })}</span><button type="button" class="primario piccolo" data-firma="${c.id}">${t('firmaBreve')}</button></div>`);
   const d = app.rapporto.dati;
   const oggi = oggiIso();
-  const [anno, mese] = oggi.split('-').map(Number);
-  const chiuso = app.cedolini.some((c) => c.anno === anno && c.mese === mese && c.stato !== 'bozza');
-  if (d?.dataAssunzione && !chiuso) {
-    const segnate = new Set(app.ore.map((o) => o.data));
+  if (d?.dataAssunzione && oggi >= d.dataAssunzione) {
+    const [anno, mese] = oggi.split('-').map(Number);
+    const scorso = mese === 1 ? `${anno - 1}-12` : `${anno}-${String(mese - 1).padStart(2, '0')}`;
+    const prest = app.prestazioni || [];
+    // orari del mese scorso da firmare
+    if (scorso >= d.dataAssunzione.slice(0, 7) && prest.some((p) => p.data.startsWith(scorso))) {
+      const [a, m] = scorso.split('-').map(Number);
+      const firmato = (app.firmeOrari || []).some((f) => f.anno === a && f.mese === m && f.lavoratrice_at);
+      if (!firmato) righe.push(`<div class="riga-dafare"><span>${t('firmaOrariDi', { mese: `${linguaCorrente() === 'en' ? meseT(m) : meseT(m).toLowerCase()} ${a}` })}</span><button type="button" class="primario piccolo" data-vai-ore="${scorso}">${t('firmaBreve')}</button></div>`);
+    }
+    // giorni di lavoro passati senza orari
+    const conOrari = new Set(prest.map((p) => p.data));
     const mancanti = calendarioMese(condizioniMese(d, anno, mese), anno, mese)
-      .filter((g) => g.attivo && g.data <= oggi && !g.festivita && g.oreProgrammate > 0 && !segnate.has(g.data)).length;
-    if (mancanti) righe.push(`<div class="riga-dafare"><span>${t('giorniDaSegnare', { n: mancanti })}</span><button type="button" class="secondario piccolo" data-vai-ore>${t('segnaOre')}</button></div>`);
+      .filter((g) => g.attivo && g.data < oggi && !g.festivita && g.oreProgrammate > 0 && !conOrari.has(g.data)).length;
+    if (mancanti) righe.push(`<div class="riga-dafare"><span>${t('giorniSenzaOrari', { n: mancanti })}</span><button type="button" class="secondario piccolo" data-vai-ore>${t('apri')}</button></div>`);
   }
   return righe.length ? `<section class="card lav-dafare"><h2>${t('daFare')}</h2>${righe.join('')}</section>` : '';
 }
@@ -33,7 +41,7 @@ export function mostraLavoratrice(root, ctx) {
   const visibili = app.cedolini.filter((c) => c.stato !== 'bozza').sort((a, b) => b.anno - a.anno || b.mese - a.mese);
   if (!visibili.length) {
     root.innerHTML = `${cardDaFare(visibili)}<p class="vuoto">${t('nessunCedolino')}</p>`;
-    root.querySelector('[data-vai-ore]')?.addEventListener('click', () => ctx.vai('lavOre'));
+    collegaVaiOre(root, ctx);
     return;
   }
   const ultimo = visibili[0].risultato.contatori;
@@ -68,7 +76,7 @@ export function mostraLavoratrice(root, ctx) {
     const c = visibili.find((x) => x.id === b.dataset.vedi);
     stampaCedolino({ anno: c.anno, mese: c.mese, risultato: c.risultato }, c, { traduci: true });
   }));
-  root.querySelector('[data-vai-ore]')?.addEventListener('click', () => ctx.vai('lavOre'));
+  collegaVaiOre(root, ctx);
   root.querySelectorAll('[data-firma]').forEach((b) => b.addEventListener('click', () => {
     const c = visibili.find((x) => x.id === b.dataset.firma);
     chiediFirma(root.querySelector('.dlg-firma'), t('domandaRicevuta', { importo: eur(c.risultato.netto), mese: `${meseT(c.mese)} ${c.anno}` }), async (png) => {
@@ -77,6 +85,13 @@ export function mostraLavoratrice(root, ctx) {
       toast(t('ricevutaOk'));
       mostraLavoratrice(root, ctx);
     });
+  }));
+}
+
+function collegaVaiOre(root, ctx) {
+  root.querySelectorAll('[data-vai-ore]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.vaiOre) app.meseOrari = b.dataset.vaiOre; // la pagina degli orari si apre su quel mese
+    ctx.vai('lavOre');
   }));
 }
 

@@ -6,7 +6,7 @@ import { nomeMese } from '../engine/scadenze.js';
 
 const TABELLE = {
   rapporti: 'Dati del rapporto', cedolini: 'Presenze e cedolino', scadenze_fatte: 'Scadenza', tabelle_annuali: 'Tabelle annuali',
-  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', accessi: 'Accesso',
+  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', prestazioni: 'Orario di lavoro', prestazioni_firme: 'Firma degli orari', accessi: 'Accesso',
 };
 const AZIONI = { INSERT: 'aggiunto', UPDATE: 'modificato', DELETE: 'eliminato' };
 const CAMPI = {
@@ -21,7 +21,8 @@ const STATI = { bozza: 'bozza', confermato: 'confermato', pagato: 'pagato', 'in 
 function oggetto(r) {
   if (!r.oggetto) return '';
   if (r.tabella === 'cedolini') { const [a, m] = r.oggetto.split('-').map(Number); return `${nomeMese(m)} ${a}`; }
-  if (r.tabella === 'ore_segnate') return r.oggetto.split('-').reverse().join('/');
+  if (r.tabella === 'ore_segnate' || r.tabella === 'prestazioni') return r.oggetto.split('-').reverse().join('/');
+  if (r.tabella === 'prestazioni_firme') { const [a, m] = r.oggetto.split('-').map(Number); return `${nomeMese(m)} ${a}`; }
   return r.oggetto;
 }
 
@@ -34,6 +35,9 @@ function descrizione(r) {
   if (d.ore != null) parti.push(`${String(d.ore).replace('.', ',')} h`);
   if (d.importo != null) parti.push(`${Number(d.importo).toLocaleString('it-IT', { minimumFractionDigits: 2 })} €`);
   if (d.ruolo) parti.push(`ruolo ${d.ruolo}`);
+  if (d.inizio) parti.push(`${d.inizio}–${d.fine || '…'}`);
+  if (d.firma) parti.push(`firma ${d.firma === 'datore' ? 'del datore' : 'della lavoratrice'}`);
+  if (d.motivo) parti.push(`firme annullate: ${d.motivo}`);
   return parti.join(' · ');
 }
 
