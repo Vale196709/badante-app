@@ -11,7 +11,9 @@ export const app = {
   versamenti: [],
   richieste: [],
   documenti: [],
-  ore: [], // ore segnate dalla lavoratrice
+  ore: [], // ore segnate dalla lavoratrice (fino alla 1.13)
+  prestazioni: [], // orari timbrati con Inizio / Fine prestazione (1.14)
+  firmeOrari: [], // firme del riepilogo mensile degli orari
 };
 
 export const nomeRapporto = (r) => r?.dati?.lavoratrice?.nome || (r?.dati ? 'Rapporto senza nome' : 'Nuovo rapporto');

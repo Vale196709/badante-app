@@ -170,6 +170,39 @@ export async function decidiOre(rapportoId, date, stato, email) {
   ok(await supabase.from('ore_segnate').update({ stato, deciso_da: email, deciso_at: new Date().toISOString() }).eq('rapporto_id', rapportoId).in('data', date));
 }
 
+// ---------- Orari di lavoro con Inizio / Fine prestazione (script 09) ----------
+export async function caricaPrestazioni(rapportoId) {
+  return facoltativo(supabase.from('prestazioni').select('*').eq('rapporto_id', rapportoId).order('inizio', { ascending: false }).limit(2000), []);
+}
+export async function caricaFirmeOrari(rapportoId) {
+  return facoltativo(supabase.from('prestazioni_firme').select('*').eq('rapporto_id', rapportoId), []);
+}
+/** azione 'inizio' o 'fine'; quando = ora del telefono, solo per un clic fatto senza rete */
+export async function timbra(rapportoId, azione, quando = null) {
+  return ok(await supabase.rpc('timbra', { rid: rapportoId, azione, quando }));
+}
+/** Nuovo turno o correzione: { id?, inizio, fine, nota } */
+export async function salvaPrestazione(rapportoId, { id, inizio, fine, nota }) {
+  const campi = { inizio, fine: fine || null, nota: nota || null };
+  const q = id
+    ? supabase.from('prestazioni').update(campi).eq('id', id)
+    : supabase.from('prestazioni').insert({ rapporto_id: rapportoId, ...campi });
+  const righe = ok(await q.select());
+  // con le regole del database una modifica non permessa non dà errore ma non tocca nessuna riga
+  if (!righe?.length) throw new Error('Modifica non permessa: il mese è chiuso');
+  return righe[0];
+}
+export async function eliminaPrestazione(id) {
+  const righe = ok(await supabase.from('prestazioni').delete().eq('id', id).select('id'));
+  if (!righe?.length) throw new Error('Modifica non permessa: il mese è chiuso');
+}
+export async function firmaOrari(rapportoId, anno, mese, firmaPng) {
+  return ok(await supabase.rpc('firma_prestazioni', { rid: rapportoId, a: anno, m: mese, firma: firmaPng }));
+}
+export async function annullaFirmeOrari(rapportoId, anno, mese) {
+  ok(await supabase.from('prestazioni_firme').delete().eq('rapporto_id', rapportoId).eq('anno', anno).eq('mese', mese));
+}
+
 // ---------- Firma grafica ----------
 export async function firmaRicevutaConFirma(cedolinoId, firmaPng) {
   return ok(await supabase.rpc('firma_ricevuta', { cid: cedolinoId, firma: firmaPng || null }));
@@ -192,7 +225,7 @@ const daBase64 = (b64, tipo) => {
 /** Esporta tutti i dati del rapporto; con includiFile anche il contenuto dei file dell'archivio. */
 export async function esportaTutto(rapporto, { includiFile = false, versioneApp = '', avanzamento = () => {} } = {}) {
   const id = rapporto.id;
-  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore] = await Promise.all([
+  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore, prestazioni, firmeOrari] = await Promise.all([
     caricaCedolini(id),
     facoltativo(supabase.from('scadenze_fatte').select('chiave, fatto_at, nota').eq('rapporto_id', id), []),
     facoltativo(supabase.from('tabelle_annuali').select('anno, dati').eq('rapporto_id', id), []),
@@ -201,6 +234,8 @@ export async function esportaTutto(rapporto, { includiFile = false, versioneApp 
     caricaDocumenti(id),
     caricaPromemoria(id),
     caricaOreSegnate(id),
+    caricaPrestazioni(id),
+    caricaFirmeOrari(id),
   ]);
   const docs = [];
   for (const [i, { id: _i, rapporto_id: _r, ...x }] of documenti.entries()) {
@@ -224,6 +259,8 @@ export async function esportaTutto(rapporto, { includiFile = false, versioneApp 
     versamenti,
     richieste: richieste.map(({ id: _i, rapporto_id: _r, ...x }) => x),
     ore_segnate: ore.map(({ rapporto_id: _r, ...x }) => x),
+    prestazioni: prestazioni.map(({ rapporto_id: _r, ...x }) => x),
+    prestazioni_firme: firmeOrari.map(({ rapporto_id: _r, ...x }) => x),
     documenti: docs,
     promemoria: promemoria ? { attivo: promemoria.attivo, email: promemoria.email, giorni_anticipo: promemoria.giorni_anticipo } : null,
     fileInclusi: includiFile,
@@ -264,6 +301,12 @@ export async function importaTutto(rapportoId, b, { avanzamento = () => {} } = {
   if (b.tabelle_annuali?.length) ok(await supabase.from('tabelle_annuali').upsert(conId(b.tabelle_annuali)));
   if (b.versamenti?.length) ok(await supabase.from('versamenti').upsert(conId(b.versamenti)));
   if (b.ore_segnate?.length) await facoltativo(supabase.from('ore_segnate').upsert(conId(b.ore_segnate)), null);
+  // orari timbrati: tornano come orari scritti a mano (le firme del mese vanno ripetute)
+  if (b.prestazioni?.length) {
+    avanzamento('Orari di lavoro…');
+    await facoltativo(supabase.from('prestazioni').upsert(conId(b.prestazioni).filter((x) => x.fine)
+      .map(({ id: pid, inizio, fine, nota }) => ({ id: pid, rapporto_id: id, inizio, fine, nota }))), null);
+  }
   if (b.promemoria) await facoltativo(supabase.from('promemoria').upsert({ rapporto_id: id, ...b.promemoria }), null);
   if (b.richieste?.length && !rapportoId) {
     // solo su un rapporto nuovo, per non duplicare le richieste esistenti

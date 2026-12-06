@@ -3,6 +3,13 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.14.0', data: '2026-12-06', voci: [
+    'La lavoratrice preme «Inizio prestazione» e «Fine prestazione»: l\'orario si registra da solo, con l\'ora del server (senza rete vale quella del telefono e parte appena torna la connessione)',
+    'Riepilogo del mese con ore lavorate e previste: la lavoratrice lo corregge fino al 2° giorno lavorativo del mese dopo, titolare e gestore sempre',
+    'Il riepilogo si firma col dito da lavoratrice e datore e si stampa in PDF su un foglio A4; correggere un mese firmato annulla le firme',
+    'Nuova pagina Presenze → Orari di lavoro, con «Porta le ore in Presenze» per compilare le presenze del mese',
+    'Richiede lo script supabase/09_prestazioni.sql, da eseguire una volta in Supabase',
+  ] },
   { versione: '1.13.0', data: '2026-11-30', voci: [
     'Nuova Guida dell\'app: capitoli passo passo con esempi, ricerca, e stampa o PDF di un capitolo o di tutta la guida',
     'Il pulsante «?» in alto apre il capitolo della pagina che stai guardando',

@@ -110,6 +110,22 @@ export const CAPITOLI_GESTIONE = [
       )}`,
   },
   {
+    id: 'orari',
+    titolo: 'Orari di lavoro della lavoratrice',
+    sezioni: ['orari'],
+    html: `
+      <p>Nella sua app la lavoratrice preme ${b('Inizio prestazione')} quando comincia e ${b('Fine prestazione')} quando finisce: l'ora la prende il server, non il telefono. Tu trovi tutto in ${via('Presenze', 'Orari di lavoro')}.</p>
+      ${passi(
+        `Scegli il mese: vedi ore lavorate, ore previste dall'orario e gli orari giorno per giorno. Un orario corretto a mano è segnato con ✎ (nel PDF resta anche l'ora presa dal pulsante); ⦸ vuol dire timbrato senza rete, con l'ora del telefono.`,
+        `Tocca un orario per correggerlo o + per aggiungerne uno. Tu puoi farlo sempre; la lavoratrice solo fino al <strong>2° giorno lavorativo del mese dopo</strong> (lunedì–venerdì, escluse festività e santo patrono) e finché non ha firmato.`,
+        `A mese finito la lavoratrice firma il riepilogo nella sua app; tu premi ${b('Firma come datore')} e firmi col dito.`,
+        `${b('Stampa / PDF')} prepara il prospetto del mese su un foglio A4, con le due firme.`,
+        `${b('Porta le ore in Presenze')} scrive le ore di ogni giorno nelle presenze del mese (il cedolino resta in bozza). I giorni senza orari restano come da orario: controllali.`,
+      )}
+      ${esempio('Esempio', `<p>Gli orari di gennaio 2027 si possono correggere fino a martedì 2 febbraio. Gli orari di dicembre 2026 fino a martedì 5 gennaio, perché il 1° è Capodanno e il 2 e 3 cadono di sabato e domenica.</p>`)}
+      ${nota('Se correggi un orario di un mese già firmato, le firme si annullano da sole e vanno ripetute. Richiede lo script supabase/09_prestazioni.sql.')}`,
+  },
+  {
     id: 'pagamento',
     titolo: 'Pagare lo stipendio',
     sezioni: ['mesi', 'home'],

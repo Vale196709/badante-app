@@ -30,7 +30,7 @@ export async function applicaOre(righe) {
       // non sovrascrive ferie, malattia o permessi già inseriti
       if (attuale && ['F', 'M', 'P'].includes(attuale.tipo)) continue;
       giorni[r.data] = ore > 0
-        ? { tipo: 'L', ore, ...(Number(r.extra) > 0 ? { extra: Number(r.extra), extraTipo: r.extra_tipo } : {}), nota: 'Ore segnate dalla lavoratrice' }
+        ? { tipo: 'L', ore, ...(Number(r.extra) > 0 ? { extra: Number(r.extra), extraTipo: r.extra_tipo } : {}), nota: r.notaPresenze || 'Ore segnate dalla lavoratrice' }
         : { tipo: g.oreProgrammate > 0 && !g.festivita ? 'A' : '', ore: 0, nota: 'Segnato 0 ore dalla lavoratrice' };
       applicate.push(r.data);
     }

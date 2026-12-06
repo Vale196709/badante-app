@@ -37,6 +37,7 @@ export function mostraMesi(root, ctx) {
   root.innerHTML = `
     <div class="card-testa"><h1 class="titolo-pagina">Presenze e cedolini</h1>
       <span class="bottoni-testa">${puoModificare() && catena.some((m) => m.stato === 'confermato') ? '<button type="button" class="secondario abbina">Abbina estratto conto</button>' : ''}
+      <button type="button" class="secondario vai-orari">Orari di lavoro</button>
       <button type="button" class="secondario vai-ferie">Ferie dell'anno</button></span></div>
     <section class="card ore-box" hidden></section>
     <section class="card richieste-box" hidden></section>
@@ -52,6 +53,7 @@ export function mostraMesi(root, ctx) {
   cardRichieste(root.querySelector('.richieste-box'), () => mostraMesi(root, ctx));
   cardOre(root.querySelector('.ore-box'), () => mostraMesi(root, ctx));
   root.querySelector('.vai-ferie').addEventListener('click', () => ctx.vai('ferie'));
+  root.querySelector('.vai-orari').addEventListener('click', () => ctx.vai('orari'));
   root.querySelector('.abbina')?.addEventListener('click', () => apriRiconciliazione(async () => { await ctx.ricaricaDati(); mostraMesi(root, ctx); }));
   root.querySelectorAll('.lista-mesi button').forEach((b) =>
     b.addEventListener('click', () => {
