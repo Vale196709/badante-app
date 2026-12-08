@@ -14,6 +14,7 @@ const apriPratica = async (...a) => (await import('./pratiche.js')).apriPratica(
 import { apriSchedaImpostazioni } from './schede.js';
 import { apriMese } from './mesi.js';
 import { ICONE } from './icone.js';
+import { aiuto } from './aiuto.js';
 
 let aperto = null; // percorso guidato aperto: 'ferie' | 'malattia' | 'fine'
 
@@ -100,7 +101,7 @@ export function mostraCoseDaFare(root, ctx) {
     <div class="griglia-cose">
       <section class="card">
         ${percorso ? `
-          <div class="card-testa"><h2>${esc(percorso.titolo)}</h2><span class="nota-breve">${percorso.fatti} di ${percorso.passi.length}</span></div>
+          <div class="card-testa"><h2>${esc(percorso.titolo)}${aiuto('cfPercorsoMese')}</h2><span class="nota-breve">${percorso.fatti} di ${percorso.passi.length}</span></div>
           <div class="avanzamento" role="progressbar" aria-valuemin="0" aria-valuemax="${percorso.passi.length}" aria-valuenow="${percorso.fatti}" aria-label="Avanzamento del mese"><span style="width:${pct}%"></span></div>
           ${htmlPercorso(percorso.passi)}
           ${percorso.senzaFirma.length ? `<div class="senza-firma"><p class="nota">Ricevute non ancora firmate: ${percorso.senzaFirma.map((x) => esc(x.titolo)).join(', ')}.</p>
@@ -110,7 +111,7 @@ export function mostraCoseDaFare(root, ctx) {
 
       <div class="colonna-cose">
         <section class="card">
-          <div class="card-testa"><h2>Prossime scadenze</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
+          <div class="card-testa"><h2>Prossime scadenze${aiuto('cfProssime')}</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
           <ul class="lista-cose">
             ${scadenze.map((s) => `<li class="${s.stato}"><span class="pallino" aria-hidden="true"></span>
               <span class="cosa">${esc(s.titolo)}${s.importo != null ? ` · <strong>${eur(s.importo)}</strong>` : ''}</span>
@@ -119,7 +120,7 @@ export function mostraCoseDaFare(root, ctx) {
         </section>
 
         <section class="card">
-          <h2>Avvia un percorso</h2>
+          <h2>Avvia un percorso${aiuto('cfAvvia')}</h2>
           <div class="tessere-percorsi">
             ${[['inizio', 'spunta', 'Inizio rapporto'], ['ferie', 'valigia', 'Ferie'], ['malattia', 'croce', 'Malattia'], ['fine', 'esci', 'Fine rapporto']].map(([k, ic, n]) => `
               <button type="button" class="tessera-percorso" data-percorso="${k}" ${aperto === k ? 'aria-pressed="true"' : 'aria-pressed="false"'}>
@@ -200,7 +201,7 @@ function mostraPreparazione(root, ctx) {
     <h1 class="titolo-pagina">Cose da fare</h1>
     <div class="griglia-cose">
       <section class="card">
-        <div class="card-testa"><h2>${esc(p.titolo)}</h2><span class="nota-breve">${fatti} di ${p.passi.length}</span></div>
+        <div class="card-testa"><h2>${esc(p.titolo)}${aiuto('cfInizio')}</h2><span class="nota-breve">${fatti} di ${p.passi.length}</span></div>
         <div class="avanzamento" role="progressbar" aria-valuemin="0" aria-valuemax="${p.passi.length}" aria-valuenow="${fatti}" aria-label="Preparazione"><span style="width:${Math.round((fatti / p.passi.length) * 100)}%"></span></div>
         ${htmlPercorso(p.passi)}
         <p class="nota">Se l'inizio slitta, cambia la data in Impostazioni → Rapporto: tappe, scadenze e promemoria si spostano da soli.</p>
@@ -212,7 +213,7 @@ function mostraPreparazione(root, ctx) {
           <small>al ${dataIt(d.dataAssunzione)}</small>
         </section>
         <section class="card">
-          <div class="card-testa"><h2>Prime scadenze</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
+          <div class="card-testa"><h2>Prime scadenze${aiuto('cfProssime')}</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
           <ul class="lista-cose">${prossime.map((s) => `<li class="attesa"><span class="pallino" aria-hidden="true"></span><span class="cosa">${esc(s.titolo)}</span><span class="data">${dataIt(s.data)}</span></li>`).join('') || '<li class="attesa"><span class="cosa">Nessuna.</span></li>'}</ul>
         </section>
       </div>

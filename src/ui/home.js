@@ -6,6 +6,7 @@ import { generaScadenze, avvisiRapporto } from '../engine/scadenze.js';
 import { riepilogoAnno, saldoPermessi } from '../engine/annuale.js';
 import { condizioniAl } from '../engine/variazioni.js';
 import { cardProssima, cardPreparazione } from './cosefare.js';
+import { aiuto } from './aiuto.js';
 
 const STATI = { 'da fare': 'Da preparare', bozza: 'Bozza', confermato: 'Confermato', pagato: 'Pagato' };
 
@@ -44,7 +45,7 @@ function cardPrimoAnno(d, oggi) {
   const mesi = rep.mesiPrevisti || 12;
   return `
     <section class="card">
-      <div class="card-testa"><h2>Il ${rep.anno} in cifre</h2><button type="button" class="link" data-vai="report">Report ›</button></div>
+      <div class="card-testa"><h2>Il ${rep.anno} in cifre${aiuto('homeAnnoCifre')}</h2><button type="button" class="link" data-vai="report">Report ›</button></div>
       <div class="cifre-anno">
         <div><small>Costo previsto per te</small><strong>${eur(p.costo)}</strong><small>circa ${eur(p.costo / mesi)} al mese</small></div>
         <div><small>Netto alla lavoratrice</small><strong>${eur(p.netto)}</strong><small>${num(p.ore, 0)} ore nell'anno</small></div>
@@ -89,7 +90,7 @@ export function mostraHome(root, { vai }) {
 
     <section class="card evidenza">
       <div class="card-testa">
-        <h2>${nomeMeseMaiusc(corrente.mese)} ${corrente.anno}</h2>
+        <h2>${nomeMeseMaiusc(corrente.mese)} ${corrente.anno}${aiuto('homeMese')}</h2>
         <span class="pillola ${corrente.stato.replace(' ', '-')}">${STATI[corrente.stato]}</span>
       </div>
       <div class="cifre">
@@ -104,7 +105,7 @@ export function mostraHome(root, { vai }) {
     </section>
 
     <section class="card">
-      <div class="card-testa"><h2>Contatori</h2><button type="button" class="link" data-vai="ferie">Ferie dell'anno</button></div>
+      <div class="card-testa"><h2>Contatori${aiuto('homeContatori')}</h2><button type="button" class="link" data-vai="ferie">Ferie dell'anno</button></div>
       <div class="cifre">
         <div><span class="etichetta">Ferie residue</span><span class="valore">${num(s.ferieResidueOre, 1)} h</span><span class="sotto">≈ ${num(s.ferieResidueOre / (Object.values(condizioniAl(d, oggi).orario).reduce((a, b) => a + b, 0) / Object.keys(condizioniAl(d, oggi).orario).length || 1), 1)} giorni</span></div>
         <div><span class="etichetta">TFR accantonato</span><span class="valore">${eur(s.tfrAccantonato)}</span></div>
@@ -115,13 +116,13 @@ export function mostraHome(root, { vai }) {
     </section>
 
     <section class="card">
-      <div class="card-testa"><h2>Scadenze</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
+      <div class="card-testa"><h2>Scadenze${aiuto('homeScadenze')}</h2><button type="button" class="link" data-vai="scadenze">Tutte</button></div>
       ${scadute.length ? `<ul class="lista-scadenze">${scadute.map((x) => `<li class="scaduta"><span class="data">${dataIt(x.data)}</span><span>${esc(x.titolo)}${x.importo != null ? ` · <strong>${eur(x.importo)}</strong>` : ''}</span></li>`).join('')}</ul>` : ''}
       <ul class="lista-scadenze">${prossime.map((x) => `<li><span class="data">${dataIt(x.data)}</span><span>${esc(x.titolo)}${x.importo != null ? ` · <strong>${eur(x.importo)}</strong>` : ''}</span></li>`).join('') || '<li>Nessuna scadenza imminente.</li>'}</ul>
     </section>
 
     <section class="card">
-      <h2>Anno ${anno}</h2>
+      <h2>Anno ${anno}${aiuto('homeAnno')}</h2>
       <div class="cifre">
         <div><span class="etichetta">Costo totale per te</span><span class="valore">${eur(ra.costoDatore)}</span></div>
         <div><span class="etichetta">Netto pagato</span><span class="valore">${eur(ra.netto)}</span></div>

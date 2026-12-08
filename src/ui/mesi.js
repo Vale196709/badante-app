@@ -9,6 +9,7 @@ const stampaCedolino = async (...a) => (await import('./stampe.js')).stampaCedol
 import { cardRichieste } from './richieste.js';
 import { apriBonifico } from './bonifico.js';
 import { cardOre } from './oreApprova.js';
+import { aiuto } from './aiuto.js';
 const apriRiconciliazione = async (...a) => (await import('./riconcilia.js')).apriRiconciliazione(...a);
 
 const STATI = { 'da fare': 'Da preparare', bozza: 'Bozza', confermato: 'Confermato', pagato: 'Pagato' };
@@ -91,7 +92,7 @@ function editorMese(root, ctx, anno, mese) {
     </div>
     <div class="stato-editor"></div>
     <section class="card">
-      <div class="card-testa"><h2>Presenze</h2><span class="nota suggerimento-tocco"></span></div>
+      <div class="card-testa"><h2>Presenze${aiuto('presCalendario')}</h2><span class="nota suggerimento-tocco"></span></div>
       <div class="calendario" role="grid"></div>
       <div class="legenda">
         <span><i class="t-L"></i>Lavorato</span><span><i class="t-F"></i>Ferie</span><span><i class="t-M"></i>Malattia</span>
@@ -146,7 +147,7 @@ function editorMese(root, ctx, anno, mese) {
     const m = calcola();
     const r = m.risultato;
     ant.innerHTML = `
-      <div class="card-testa"><h2>Cedolino</h2>${r.lordo ? '' : ''}</div>
+      <div class="card-testa"><h2>Cedolino${aiuto('presCedolino')}</h2>${r.lordo ? '' : ''}</div>
       ${(r.avvisi || []).map((a) => `<div class="avviso attenzione">${esc(a)}</div>`).join('')}
       <table class="tab-cedolino">
         <thead><tr><th>Voce</th><th class="num">Q.tà</th><th class="num">Tariffa</th><th class="num">Importo</th></tr></thead>
@@ -289,7 +290,7 @@ function anteprimaPrimoMese(root, ctx, d) {
     <div class="avviso info"><strong>Il rapporto inizia il ${dataIt(d.dataAssunzione)}${giorniMancanti > 0 ? `, tra ${giorniMancanti} giorn${giorniMancanti === 1 ? 'o' : 'i'}` : ''}.</strong>
       Qui sotto vedi come sarà il primo mese con l'orario programmato. Dal primo giorno di lavoro potrai segnare presenze, ferie e malattia.</div>
     <section class="card">
-      <div class="card-testa"><h2>${nomeMeseMaiusc(mese)} ${anno}</h2><span class="pillola da-fare">Anteprima</span></div>
+      <div class="card-testa"><h2>${nomeMeseMaiusc(mese)} ${anno}${aiuto('presAnteprima')}</h2><span class="pillola da-fare">Anteprima</span></div>
       <div class="calendario anteprima-cal" aria-label="Calendario di ${nomeMeseMaiusc(mese)} ${anno}">
         ${GSETT.map((g) => `<div class="gs">${g}</div>`).join('')}
         ${'<div class="vuoto-cella"></div>'.repeat(vuoti)}
@@ -303,7 +304,7 @@ function anteprimaPrimoMese(root, ctx, d) {
       ${festivi.length ? `<p class="nota">Festività pagate anche se non si lavora: ${festivi.map((g) => `${Number(g.data.slice(8))} (${esc(nomeFestivita(g.data, d.santoPatrono))})`).join(', ')}.</p>` : ''}
     </section>
     <section class="card">
-      <h2>Cedolino stimato</h2>
+      <h2>Cedolino stimato${aiuto('presStimato')}</h2>
       <dl class="tabella-dl">
         <div><dt>Ore lavorate previste</dt><dd>${num(r.oreLavorate, r.oreLavorate % 1 ? 1 : 0)} h</dd></div>
         <div><dt>Retribuzione lorda</dt><dd>${eur(r.lordo)}</dd></div>

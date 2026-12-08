@@ -4,6 +4,7 @@ import { salvaRapporto } from '../lib/dati.js';
 import { variazioniOrdinate, condizioniAl } from '../engine/variazioni.js';
 import { oreSettimanali } from '../engine/calcolo.js';
 import { tipologia } from '../engine/tabelle.js';
+import { aiuto } from './aiuto.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -21,7 +22,7 @@ export function mostraVariazioni(root, ctx) {
 
   root.innerHTML = `
     <section class="card">
-      <h2>Condizioni in vigore oggi</h2>
+      <h2>Condizioni in vigore oggi${aiuto('varOggi')}</h2>
       <div class="cifre">
         <div><span class="etichetta">${mens ? 'Paga mensile' : 'Paga oraria'}</span><span class="valore">${eur(mens ? attuali.pagaMensile : attuali.pagaOraria)}</span></div>
         <div><span class="etichetta">Orario</span><span class="valore">${oreSettimanali(attuali.orario)} h</span><span class="sotto">a settimana</span></div>
@@ -30,7 +31,7 @@ export function mostraVariazioni(root, ctx) {
       <p class="nota">All'assunzione: ${pagaTesto(d)}, ${descrOrario(d.orario)}, livello ${esc(d.livello)}. Le condizioni iniziali si correggono nella scheda Rapporto.</p>
     </section>
     <section class="card">
-      <h2>Variazioni</h2>
+      <h2>Variazioni${aiuto('varElenco')}</h2>
       ${lista.length ? `<ul class="lista-richieste">${lista.map((v, i) => `
         <li><span><strong>Da ${meseDi(v.dal)}</strong><br><small>${[
           v.pagaOraria != null ? `paga ${eur(v.pagaOraria)}/h` : '',
@@ -42,7 +43,7 @@ export function mostraVariazioni(root, ctx) {
         : '<p class="nota">Nessuna variazione: valgono le condizioni dell\'assunzione.</p>'}
     </section>
     ${mod ? `<section class="card">
-      <h2>Nuova variazione</h2>
+      <h2>Nuova variazione${aiuto('varNuova')}</h2>
       <form class="form-variazione">
         <label>Dal mese<input type="month" name="dal" value="${prossimoMese}" required /></label>
         <div class="riga">

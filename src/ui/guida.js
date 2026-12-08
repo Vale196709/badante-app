@@ -5,10 +5,10 @@ import { t, linguaCorrente } from '../i18n.js';
 import { ICONE } from './icone.js';
 import { capitoliPer, capitoloPerSezione, cercaCapitoli } from '../guida/index.js';
 
-let daAprire = null; // { sezione } oppure { id }
+let daAprire = null; // { sezione, id }: capitolo chiesto, oppure quello della sezione
 
-/** Alla prossima apertura della Guida si mostra il capitolo di questa sezione dell'app. */
-export const apriGuidaSu = (sezione) => { daAprire = { sezione }; };
+/** Alla prossima apertura della Guida si mostra il capitolo indicato o, in mancanza, quello di questa sezione dell'app. */
+export const apriGuidaSu = (sezione, id = null) => { daAprire = { sezione, id }; };
 
 const TITOLI_SEZIONI = {
   home: 'Riepilogo', cosefare: 'Cose da fare', mesi: 'Presenze', ferie: 'Ferie dell\'anno', scadenze: 'Scadenze', documenti: 'Documenti',
@@ -91,6 +91,8 @@ export function mostraGuida(root, { vai }) {
 
   const richiesta = daAprire;
   daAprire = null;
-  const scelto = richiesta?.id ? capitoli.find((c) => c.id === richiesta.id) : richiesta?.sezione ? capitoloPerSezione(capitoli, richiesta.sezione) : null;
+  // il capitolo chiesto da un fumetto può non esistere per questo ruolo (es. familiare): si usa quello della pagina
+  const scelto = (richiesta?.id && capitoli.find((c) => c.id === richiesta.id))
+    || (richiesta?.sezione && capitoloPerSezione(capitoli, richiesta.sezione)) || null;
   if (scelto) capitolo(scelto.id); else indice();
 }

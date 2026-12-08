@@ -13,6 +13,7 @@ import { leggiTimbri, mettiTimbroInCoda, svuotaTimbri, inCorsoConCoda } from '..
 import { erroreDiRete } from '../lib/codaOre.js';
 import { chiediFirma } from './lavoratrice.js';
 import { applicaOre } from './oreApprova.js';
+import { aiuto } from './aiuto.js';
 
 const LOCALI = { it: 'it-IT', ro: 'ro-RO', uk: 'uk-UA', ru: 'ru-RU', en: 'en-GB' };
 const chiaveDi = (iso) => iso.slice(0, 7);
@@ -186,7 +187,7 @@ export function mostraOrariLavoratrice(root, ctx) {
 
   root.innerHTML = `
     <h1 class="titolo-pagina">${t('tabOre')}</h1>
-    ${iniziato ? `<section class="card timbro">
+    ${iniziato ? `<section class="card timbro">${aiuto('timbro')}
       ${inCorso
         ? `<p class="stato-timbro">${t('inCorsoDal', { ora: oraRoma(inCorso.inizio) })}${dataRoma(inCorso.inizio) !== oggi ? ` · ${esc(giornoTesto(dataRoma(inCorso.inizio)))}` : ''}</p>
            <div class="cronometro" aria-live="off">${esc(durata(minutiTurno({ inizio: inCorso.inizio }, new Date().toISOString())))}</div>`
@@ -196,7 +197,7 @@ export function mostraOrariLavoratrice(root, ctx) {
       <button type="button" class="primario btn-timbro ${inCorso ? 'fine' : ''}" data-azione="${inCorso ? 'fine' : 'inizio'}">${inCorso ? t('finePrestazione') : t('inizioPrestazione')}</button>
     </section>` : `<div class="avviso">${t('rapportoDal', { data: dataIt(d.dataAssunzione) })}</div>`}
     <section class="card">
-      <div class="card-testa"><h2>${t('riepilogoMese')}</h2>
+      <div class="card-testa"><h2>${t('riepilogoMese')}${aiuto('riepilogo')}</h2>
         ${scelte.length > 1 ? `<select name="mese" aria-label="${t('riepilogoMese')}">${scelte.map((k) => `<option value="${k}" ${k === meseLav ? 'selected' : ''}>${esc(nomeMese(k))}</option>`).join('')}</select>` : `<strong>${esc(nomeMese(meseLav))}</strong>`}</div>
       <div class="cifre">
         <div><span class="etichetta">${t('oreLavorate')}</span><span class="valore">${esc(durata(rie.minuti))}</span></div>
@@ -298,7 +299,7 @@ export function mostraOrari(root, ctx) {
       <span class="bottoni-testa"><button type="button" class="secondario vai-presenze">Presenze</button></span></div>
     ${aperta ? `<div class="avviso">Prestazione in corso dalle <strong>${oraRoma(aperta.inizio)}</strong> di ${esc(giornoTesto(aperta.data ?? dataRoma(aperta.inizio), true))}.</div>` : ''}
     <section class="card">
-      <div class="card-testa"><h2>Riepilogo del mese</h2>
+      <div class="card-testa"><h2>Riepilogo del mese${aiuto('orariRiepilogo')}</h2>
         <select name="mese" aria-label="Mese">${[...mesi].reverse().map((k) => `<option value="${k}" ${k === meseGest ? 'selected' : ''}>${nomeMeseMaiusc(Number(k.slice(5)))} ${k.slice(0, 4)}</option>`).join('')}</select></div>
       <div class="cifre">
         <div><span class="etichetta">Ore lavorate</span><span class="valore">${esc(durata(rie.minuti))}</span>
@@ -323,7 +324,7 @@ export function mostraOrari(root, ctx) {
       ${mod && st.finito && !st.firmabile ? '<p class="nota">C\'è una prestazione ancora aperta in questo mese: chiudila prima di firmare.</p>' : ''}
     </section>
     <section class="card">
-      <h2>Giorno per giorno</h2>
+      <h2>Giorno per giorno${aiuto('orariGiorni')}</h2>
       ${listaGiorni(rie, mod)}
       <p class="nota">✎ orario corretto a mano · ⦸ timbrato senza rete (ora del telefono)</p>
     </section>

@@ -8,6 +8,7 @@ import { apriFile } from './apriFile.js';
 import { t, meseT, linguaCorrente } from '../i18n.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
+import { aiuto } from './aiuto.js';
 
 /** Riquadro "Da fare": ricevute da firmare, orari del mese scorso da firmare e giorni senza orari. */
 function cardDaFare(visibili) {
@@ -32,7 +33,7 @@ function cardDaFare(visibili) {
       .filter((g) => g.attivo && g.data < oggi && !g.festivita && g.oreProgrammate > 0 && !conOrari.has(g.data)).length;
     if (mancanti) righe.push(`<div class="riga-dafare"><span>${t('giorniSenzaOrari', { n: mancanti })}</span><button type="button" class="secondario piccolo" data-vai-ore>${t('apri')}</button></div>`);
   }
-  return righe.length ? `<section class="card lav-dafare"><h2>${t('daFare')}</h2>${righe.join('')}</section>` : '';
+  return righe.length ? `<section class="card lav-dafare"><h2>${t('daFare')}${aiuto('daFare')}</h2>${righe.join('')}</section>` : '';
 }
 
 // ---------- Cedolini ----------
@@ -46,7 +47,7 @@ export function mostraLavoratrice(root, ctx) {
   }
   const ultimo = visibili[0].risultato.contatori;
   root.innerHTML = `
-    <h1 class="titolo-pagina">${t('tabCedolini')}</h1>
+    <h1 class="titolo-pagina">${t('tabCedolini')}${aiuto('cedolini')}</h1>
     ${cardDaFare(visibili)}
     <section class="card">
       <div class="cifre">
@@ -55,7 +56,7 @@ export function mostraLavoratrice(root, ctx) {
         ${((p) => (p && !p.mensile ? `<div><span class="etichetta">${t('permessiResidui')}</span><span class="valore">${num(Math.max(0, p.residue), 1)} ${t('ore')}</span></div>` : ''))(
           saldoPermessi(app.rapporto.dati, visibili.map((c) => ({ anno: c.anno, presenze: { orePermessi: (c.risultato?.voci || []).filter((v) => v.codice === 'PER').reduce((x, v) => x + (v.quantita || 0), 0) } })), Number(oggiIso().slice(0, 4))))}
       </div>
-      <p class="nota">${t('aggiornati')}</p>
+      <p class="nota">${t('aggiornati')}${aiuto('saldi')}</p>
     </section>
     <ul class="lista-mesi">
       ${visibili.map((c) => `
@@ -154,7 +155,7 @@ export function mostraRichiesteLavoratrice(root) {
   root.innerHTML = `
     <h1 class="titolo-pagina">${t('tabRichieste')}</h1>
     <section class="card">
-      <h2>${t('nuovaRichiesta')}</h2>
+      <h2>${t('nuovaRichiesta')}${aiuto('nuovaRichiesta')}</h2>
       <form class="form-richiesta">
         <div class="scelte">
           <label class="scelta"><input type="radio" name="tipo" value="F" checked /><span>${t('ferie')}</span></label>
@@ -170,7 +171,7 @@ export function mostraRichiesteLavoratrice(root) {
       </form>
     </section>
     <section class="card">
-      <h2>${t('mieRichieste')}</h2>
+      <h2>${t('mieRichieste')}${aiuto('mieRichieste')}</h2>
       ${app.richieste.length ? `<ul class="lista-richieste">${app.richieste.map((r) => `
         <li>
           <span><strong>${r.tipo === 'F' ? t('ferie') : t('permesso')}</strong> ${dataIt(r.dal)}${r.al !== r.dal ? ` – ${dataIt(r.al)}` : ''}${r.ore ? ` · ${num(r.ore, 1)} ${t('ore')}` : ''}
@@ -213,7 +214,7 @@ export function mostraRichiesteLavoratrice(root) {
 // ---------- Documenti condivisi ----------
 export function mostraDocumentiLavoratrice(root) {
   root.innerHTML = `
-    <h1 class="titolo-pagina">${t('docCondivisi')}</h1>
+    <h1 class="titolo-pagina">${t('docCondivisi')}${aiuto('documenti')}</h1>
     <section class="card">
       ${app.documenti.length ? `<ul class="lista-file">${app.documenti.map((d) => `
         <li><button type="button" class="link apri" data-id="${d.id}">${esc(d.nome)}</button><small>${dataIt(d.created_at)}</small></li>`).join('')}</ul>`

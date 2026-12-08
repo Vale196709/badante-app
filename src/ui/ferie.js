@@ -7,6 +7,7 @@ import { oreSettimanali } from '../engine/calcolo.js';
 import { condizioniAl } from '../engine/variazioni.js';
 import { REGOLE_CCNL } from '../engine/tabelle.js';
 import { apriSchedaImpostazioni } from './schede.js';
+import { aiuto } from './aiuto.js';
 
 const GS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 let annoScelto = null;
@@ -121,7 +122,7 @@ export function mostraFerie(root, ctx) {
       <div class="anno-griglia">${Array.from({ length: 12 }, (_, i) => mese(i + 1)).join('')}</div>
     </section>
     ${periodiFerie.length ? `<section class="card">
-      <h2>Periodi di ferie</h2>
+      <h2>Periodi di ferie${aiuto('feriePeriodi')}</h2>
       <ul class="lista-richieste">${periodiFerie.map((p) => `<li><span><strong>${p.dal === p.al ? dataIt(p.dal) : `${dataIt(p.dal)} – ${dataIt(p.al)}`}</strong></span>
         ${isTitolare() && p.al >= oggi ? `<button type="button" class="secondario" data-sost="${p.dal}|${p.al}">Prepara sostituta</button>` : ''}</li>`).join('')}</ul>
       ${isTitolare() ? '<p class="nota">"Prepara sostituta" crea un nuovo rapporto a termine per quelle date, con orario e paga di oggi: completi i dati della sostituta e salvi. Per una sostituzione non si paga il contributo INPS aggiuntivo dei contratti a termine.</p>' : ''}

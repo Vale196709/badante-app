@@ -8,6 +8,7 @@ import { verificaIban, formattaIban } from '../lib/iban.js';
 import { verificaAgevolazioni } from '../engine/annuale.js';
 import { app, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
 import { ICONE } from './icone.js';
+import { aiuto } from './aiuto.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -70,7 +71,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       <p class="blk-azioni"><button type="button" class="link apri-tutti">Apri tutto</button> · <button type="button" class="link chiudi-tutti">Chiudi tutto</button></p>
       <fieldset ${mod ? '' : 'disabled'} class="tutto">
       <section class="blk-sez"><details class="blk" data-b="datore">
-        <summary><span class="blk-testa"><h2>Datore di lavoro</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Datore di lavoro${aiuto('rapDatore')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         ${campo('Nome e cognome', 'datoreNome', d.datore.nome, 'autocomplete="name"')}
         ${campo('Codice fiscale', 'datoreCf', d.datore.cf, 'maxlength="16" class="maiuscolo" autocapitalize="characters"')}
@@ -81,7 +82,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="lavoratrice">
-        <summary><span class="blk-testa"><h2>Lavoratrice</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Lavoratrice${aiuto('rapLavoratrice')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         ${campo('Nome e cognome', 'lavNome', d.lavoratrice.nome)}
         ${campo('Codice fiscale', 'lavCf', d.lavoratrice.cf, 'maxlength="16" class="maiuscolo" autocapitalize="characters" placeholder="Da inserire"')}
@@ -94,7 +95,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="contratto">
-        <summary><span class="blk-testa"><h2>Contratto all'assunzione</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Contratto all'assunzione${aiuto('rapContratto')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         ${(d.variazioni || []).length ? '<p class="nota" style="margin:-4px 0 12px">Le condizioni sono variate nel tempo: quelle in vigore sono in Impostazioni → Variazioni.</p>' : ''}
         <label>Tipo di rapporto
@@ -144,7 +145,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="pagamento">
-        <summary><span class="blk-testa"><h2>Pagamento dello stipendio</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Pagamento dello stipendio${aiuto('rapPagamento')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         <label>Come paghi
           <select name="modalita">
@@ -161,7 +162,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="agevolazioni">
-        <summary><span class="blk-testa"><h2>Budget e agevolazioni fiscali</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Budget e agevolazioni fiscali${aiuto('rapBudget')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         <label>Budget annuo per questo rapporto (€)<input name="budgetAnnuo" type="number" step="50" min="0" inputmode="decimal" value="${d.budgetAnnuo ?? ''}" placeholder="facoltativo" /></label>
         <small class="nota">Se la spesa prevista dell'anno lo supera, l'app ti avvisa nel Riepilogo e nel Report.</small>
@@ -178,7 +179,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="assistito">
-        <summary><span class="blk-testa"><h2>Documenti della persona assistita</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>Documenti della persona assistita${aiuto('rapAssistita')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         <small class="nota">Le agevolazioni dipendono da documenti che scadono. L'app li mette tra le Scadenze due mesi prima. Il rinnovo dell'ISEE si ricorda da solo ogni gennaio se usi la Prestazione universale.</small>
         <label>Revisione dell'invalidità o dell'accompagnamento<input name="revisioneInvalidita" type="date" value="${esc(d.documentiAssistito.revisioneInvalidita)}" /></label>
@@ -189,7 +190,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       </details></section>
 
       <section class="blk-sez"><details class="blk" data-b="inps">
-        <summary><span class="blk-testa"><h2>INPS e fine rapporto</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <summary><span class="blk-testa"><h2>INPS e fine rapporto${aiuto('rapInps')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
         ${campo('Codice rapporto INPS', 'codiceRapportoInps', d.codiceRapportoInps, 'placeholder="dalla ricevuta di assunzione INPS"')}
         <label>Data di cessazione<input name="dataCessazione" type="date" value="${esc(d.dataCessazione)}" /></label>
@@ -306,7 +307,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       : `${eur(minimo)}${tip.mensile ? '/mese' : '/h'} ${paga >= minimo ? '✓' : '<strong class="ko">sotto il minimo</strong>'}`;
     const oltre = tip.maxSettimanali && sett > tip.maxSettimanali;
     riep.innerHTML = `
-      <h2>In sintesi (${anno}${t.provvisorie ? `, valori ${t.annoTabelle}` : ''})</h2>
+      <h2>In sintesi (${anno}${t.provvisorie ? `, valori ${t.annoTabelle}` : ''})${aiuto('rapSintesi')}</h2>
       <dl>
         <div><dt>Ore settimanali</dt><dd>${sett}${oltre ? ` <strong class="ko">oltre ${tip.maxSettimanali}</strong>` : ''}</dd></div>
         <div><dt>Minimo livello ${v.livello}</dt><dd>${minTesto}</dd></div>

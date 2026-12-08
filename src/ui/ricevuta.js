@@ -2,6 +2,7 @@
 import { app, eur, esc, oggiIso, toast, dataIt } from '../stato.js';
 import { leggiRicevuta } from '../engine/ricevuta.js';
 import { salvaVersamento, segnaScadenza, caricaVersamenti, caricaFile, caricaDocumenti } from '../lib/dati.js';
+import { aiuto } from './aiuto.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -58,7 +59,7 @@ export function apriLetturaRicevuta(trimestri, alSalvataggio) {
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'dlg-bonifico dlg-ricevuta'; document.body.appendChild(dlg); }
   dlg.innerHTML = `
     <form method="dialog" class="bonifico">
-      <h2>Leggi una ricevuta</h2>
+      <h2>Leggi una ricevuta${aiuto('ricevuta')}</h2>
       <p class="nota">Scegli il PDF della ricevuta pagoPA o fai una foto: leggo importo, data e trimestre, poi controlli e confermi. La lettura avviene sul tuo dispositivo.</p>
       <label class="carica-ricevuta">PDF o foto della ricevuta<input type="file" name="file" accept="application/pdf,image/*" /></label>
       <p class="esito" role="status"></p>

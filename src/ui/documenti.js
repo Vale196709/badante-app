@@ -8,6 +8,7 @@ import { stampaLetteraAssunzione, stampaPrivacy, stampaDichiarazione, stampaPros
 import { ICONE, tessera } from './icone.js';
 import { LETTERE, apriLettera } from './lettere.js';
 import { apriPratica } from './pratiche.js';
+import { aiuto } from './aiuto.js';
 
 export function mostraDocumenti(root, { vai }) {
   const d = app.rapporto?.dati;
@@ -30,7 +31,7 @@ export function mostraDocumenti(root, { vai }) {
     <h1 class="titolo-pagina">Documenti</h1>
     ${mancanti.length ? `<div class="avviso attenzione">Per documenti completi mancano: ${mancanti.join(', ')}. Si inseriscono in Impostazioni → Rapporto.</div>` : ''}
 
-    <h2 class="testa-gruppo">Pratiche INPS guidate</h2>
+    <h2 class="testa-gruppo">Pratiche INPS guidate${aiuto('docPratiche')}</h2>
     <ul class="gruppo">
       ${voce('data-pratica="assunzione"', 'inps', '#1e4e8c', 'Assunzione', 'Entro il giorno prima dell\'inizio')}
       ${voce('data-pratica="variazione"', 'inps', '#1e4e8c', 'Variazione di orario o paga', 'Dopo ogni variazione')}
@@ -38,18 +39,18 @@ export function mostraDocumenti(root, { vai }) {
       ${voce('data-pratica="cessazione"', 'inps', '#1e4e8c', 'Cessazione', 'Entro 5 giorni dalla fine del rapporto')}
     </ul>
 
-    <h2 class="testa-gruppo">Contratto</h2>
+    <h2 class="testa-gruppo">Contratto${aiuto('docContratto')}</h2>
     <ul class="gruppo">
       ${voce('data-doc="assunzione"', 'documento', '#007aff', 'Lettera di assunzione', `Da firmare in due copie · inizio ${dataIt(d.dataAssunzione)}`)}
       ${voce('data-doc="privacy"', 'scudo', '#007aff', 'Informativa privacy', 'Da consegnare con la lettera di assunzione')}
     </ul>
 
-    <h2 class="testa-gruppo">Lettere pronte</h2>
+    <h2 class="testa-gruppo">Lettere pronte${aiuto('docLettere')}</h2>
     <ul class="gruppo">
       ${Object.entries(LETTERE).map(([k, l]) => voce(`data-lettera="${k}"`, 'busta', '#e0a100', esc(l.titolo), esc(l.descr))).join('')}
     </ul>
 
-    <h2 class="testa-gruppo">Ogni anno</h2>
+    <h2 class="testa-gruppo">Ogni anno${aiuto('docAnno')}</h2>
     <section class="card" style="padding-bottom:4px">
       ${anni.length
         ? `<label>Anno<select name="anno">${anni.map((a) => `<option ${a === (anni.includes(annoOggi - 1) ? annoOggi - 1 : anni[0]) ? 'selected' : ''}>${a}</option>`).join('')}</select></label>`
@@ -91,7 +92,7 @@ function disegnaArchivio(box) {
   const docs = app.documenti;
   const gruppi = CATEGORIE_DOC.map((c) => [c, docs.filter((d) => (CATEGORIE_DOC.includes(d.categoria) ? d.categoria : 'Altro') === c)]).filter(([, l]) => l.length);
   box.innerHTML = `
-    <h2>Archivio file</h2>
+    <h2>Archivio file${aiuto('docArchivio')}</h2>
     <p class="nota">Conserva qui i file del rapporto: ricevute dei versamenti, ricevuta INPS di assunzione, lettera firmata, certificati di malattia, copia dei documenti. Massimo 10 MB per file.</p>
     ${mod ? `<form class="form-carica">
       <label>File (PDF o foto)<input type="file" name="file" accept=".pdf,image/*" required /></label>

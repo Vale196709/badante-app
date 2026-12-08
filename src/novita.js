@@ -3,6 +3,11 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.15.0', data: '2026-12-08', voci: [
+    'Nuovi «?» accanto ai titoli dei riquadri, in tutte le pagine: al tocco si apre una spiegazione breve, con «Leggi nella guida» per il capitolo completo',
+    'Ci sono per titolare, gestore e familiare e, nella sua lingua, per la lavoratrice',
+    'Corretto: nella pagina «I miei cedolini» della lavoratrice il pulsante «Confermo di aver ricevuto» era invisibile (testo bianco su fondo trasparente); anche «Vedi» torna con il suo sfondo',
+  ] },
   { versione: '1.14.0', data: '2026-12-06', voci: [
     'La lavoratrice preme «Inizio prestazione» e «Fine prestazione»: l\'orario si registra da solo, con l\'ora del server (senza rete vale quella del telefono e parte appena torna la connessione)',
     'Riepilogo del mese con ore lavorate e previste: la lavoratrice lo corregge fino al 2° giorno lavorativo del mese dopo, titolare e gestore sempre',

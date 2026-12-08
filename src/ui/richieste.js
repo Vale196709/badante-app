@@ -5,6 +5,7 @@ import { decidiRichiesta, salvaCedolino, caricaRichieste } from '../lib/dati.js'
 import { calcolaCatena } from '../engine/catena.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
+import { aiuto } from './aiuto.js';
 
 const giorniTra = (dal, al) => {
   const out = [];
@@ -54,7 +55,7 @@ export function cardRichieste(box, alCambio) {
   box.hidden = false;
   const mod = puoModificare();
   box.innerHTML = `
-    <h2>Richieste di ferie e permessi</h2>
+    <h2>Richieste di ferie e permessi${aiuto('richieste')}</h2>
     ${inAttesa.length ? `<ul class="lista-richieste">${inAttesa.map((r) => `
       <li>
         <span><strong>${esc(descr(r))}</strong><br><small>da ${esc(r.richiesta_da)}${r.nota ? ` · “${esc(r.nota)}”` : ''}</small></span>

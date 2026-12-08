@@ -5,13 +5,14 @@ import { leggiCsv, leggiTesto, abbinaStipendi, abbinaContributi } from '../engin
 import { generaScadenze } from '../engine/scadenze.js';
 import { salvaCedolino, salvaVersamento, segnaScadenza } from '../lib/dati.js';
 import { testoDaPdf } from './ricevuta.js';
+import { aiuto } from './aiuto.js';
 
 export function apriRiconciliazione(dopo) {
   let dlg = document.querySelector('dialog.dlg-riconcilia');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'dlg-riconcilia'; document.body.appendChild(dlg); }
   dlg.innerHTML = `
     <form method="dialog" class="bonifico">
-      <h2>Abbina l'estratto conto</h2>
+      <h2>Abbina l'estratto conto${aiuto('estratto')}</h2>
       <p class="nota">Scarica dall'home banking l'elenco dei movimenti (meglio in CSV o Excel salvato come CSV, va bene anche il PDF) e caricalo qui. L'app cerca i bonifici con l'importo netto dei cedolini confermati e i pagamenti INPS dei trimestri. Il file resta sul dispositivo: non viene caricato né salvato.</p>
       <label class="file-grande">Scegli il file<input type="file" accept=".csv,.txt,.pdf,text/csv,application/pdf" /></label>
       <p class="esito" role="status"></p>

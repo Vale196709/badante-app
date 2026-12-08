@@ -3,6 +3,7 @@
 import { app, eur, esc, toast, nomeMeseMaiusc } from '../stato.js';
 import { verificaIban, formattaIban, pulisciIban } from '../lib/iban.js';
 import { fmtNum } from '../engine/formato.js';
+import { aiuto } from './aiuto.js';
 
 export function causaleStipendio(anno, mese, nome) {
   return `Retribuzione ${nomeMeseMaiusc(mese).toLowerCase()} ${anno} lavoro domestico${nome ? ` - ${nome}` : ''}`;
@@ -29,7 +30,7 @@ export async function apriBonifico({ anno, mese, importo }) {
   const riga = (et, val, copiabile) => `<div class="riga-copia"><span class="etichetta">${et}</span><span class="valore">${esc(val)}</span>${copiabile ? `<button type="button" class="link" data-copia="${esc(copiabile)}">Copia</button>` : ''}</div>`;
   dlg.innerHTML = `
     <form method="dialog" class="bonifico">
-      <h2>Bonifico di ${nomeMeseMaiusc(mese).toLowerCase()} ${anno}</h2>
+      <h2>Bonifico di ${nomeMeseMaiusc(mese).toLowerCase()} ${anno}${aiuto('bonifico')}</h2>
       ${!ib.ok ? `<div class="avviso attenzione">${p.iban ? 'L\'IBAN salvato non è valido.' : 'Manca l\'IBAN della lavoratrice.'} Inseriscilo in Impostazioni → Rapporto → Pagamento dello stipendio.</div>` : ''}
       ${riga('Beneficiario', beneficiario || '—', beneficiario)}
       ${ib.ok ? riga('IBAN', formattaIban(p.iban), pulisciIban(p.iban)) : ''}
