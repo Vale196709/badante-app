@@ -15,6 +15,7 @@ export const CAPITOLI_FAMILIARE = [
         `${b('Cose da fare')}: a che punto è il mese (presenze, conferma, pagamento, ricevuta firmata).`,
         `${b('Scadenze')} (in ${b('Altro')} sul telefono): stipendi, contributi INPS, tredicesima e pratiche.`,
       )}
+      <p>Il piccolo ${b('?')} accanto al titolo di un riquadro spiega in breve cosa mostra.</p>
       ${nota('Se noti qualcosa che non torna, avvisa chi gestisce il rapporto: tu vedi i dati ma non puoi cambiarli.')}`,
   },
   {

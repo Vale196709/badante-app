@@ -271,12 +271,14 @@ small.cf { display: block; margin: -8px 0 12px; }
 
 .lista-mesi { background: var(--superficie); border-radius: var(--raggio); overflow: hidden; margin-bottom: 16px; }
 .lista-mesi > li + li { border-top: 0.5px solid var(--separatore); }
-.lista-mesi button {
+/* solo le righe-pulsante dei mesi del datore: i pulsanti «Vedi» e «Confermo di aver ricevuto»
+   della lavoratrice (dentro .azioni-lav) tengono il loro stile (1.15: prima il secondo era invisibile) */
+.lista-mesi > li > button {
   width: 100%; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "m p" "n f"; gap: 2px 10px;
   text-align: left; background: none; border: 0; padding: 12px 16px;
 }
-.lista-mesi button:active { background: var(--riempimento); }
-.lista-mesi button.corrente .mese::after { content: " · questo mese"; color: var(--tinta); font-weight: 400; font-size: 13px; }
+.lista-mesi > li > button:active { background: var(--riempimento); }
+.lista-mesi > li > button.corrente .mese::after { content: " · questo mese"; color: var(--tinta); font-weight: 400; font-size: 13px; }
 .lista-mesi .mese { grid-area: m; font-weight: 600; }
 .lista-mesi .pillola { grid-area: p; justify-self: end; align-self: center; }
 .lista-mesi .netto { grid-area: n; font-family: var(--cifre); font-variant-numeric: tabular-nums; color: var(--testo-2); font-size: 15px; }
@@ -900,3 +902,39 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 .foglio .dati.orari td, .foglio .dati.orari th { padding: 1.5px 6px; font-size: 8.5pt; line-height: 1.3; }
 .foglio .dati.orari { margin-bottom: 6px; }
 .foglio .dati.orari + .piccolo, .foglio .dati.orari ~ .piccolo { margin: 4px 0; }
+
+/* "?" accanto ai riquadri e fumetto con la spiegazione breve (1.15) */
+.aiuto-mini {
+  display: inline-grid; place-items: center; vertical-align: 2px;
+  width: 20px; height: 20px; min-height: 0; padding: 0; margin-left: 6px;
+  border: 1.5px solid var(--tinta); border-radius: 50%; background: transparent; color: var(--tinta);
+  font: 700 12px/1 var(--carattere); letter-spacing: 0; cursor: pointer; flex: none;
+  position: relative;
+}
+/* area di tocco più ampia del cerchio disegnato */
+.aiuto-mini::after { content: ""; position: absolute; inset: -12px; }
+.aiuto-mini[aria-expanded="true"] { background: var(--tinta); color: var(--sulla-tinta); }
+.aiuto-mini:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.titolo-pagina .aiuto-mini { width: 22px; height: 22px; font-size: 13px; vertical-align: 4px; }
+.fumetto {
+  position: absolute; z-index: 1000; box-sizing: border-box;
+  background: var(--superficie); color: var(--testo); border: 1px solid var(--separatore);
+  border-radius: var(--raggio); box-shadow: var(--ombra-foglio); padding: 12px 36px 10px 14px;
+  font-size: 15px; line-height: 1.4; animation: fumetto-entra 0.14s ease-out;
+}
+.fumetto p { margin: 0 0 6px; }
+.fumetto::before {
+  content: ""; position: absolute; top: -7px; left: calc(var(--freccia, 50%) - 7px); width: 12px; height: 12px;
+  background: var(--superficie); border-left: 1px solid var(--separatore); border-top: 1px solid var(--separatore); transform: rotate(45deg);
+}
+.fumetto.sopra::before { top: auto; bottom: -7px; transform: rotate(225deg); }
+.fumetto-chiudi {
+  position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; min-height: 0; padding: 0;
+  border: 0; background: transparent; color: var(--testo-2); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 50%;
+}
+.fumetto .fumetto-guida { padding: 4px 0; font-size: 15px; font-weight: 600; }
+@keyframes fumetto-entra { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fumetto { animation: none; } }
+@media print { .aiuto-mini, .fumetto { display: none !important; } }
+.card.timbro { position: relative; }
+.card.timbro > .aiuto-mini { position: absolute; top: 14px; right: 14px; margin: 0; }

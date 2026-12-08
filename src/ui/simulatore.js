@@ -6,6 +6,7 @@ import { calcolaCessazione, MOTIVI } from '../engine/cessazione.js';
 import { tabelleAnno, TIPOLOGIE, tipologia, minimoContrattuale, REGOLE_CCNL } from '../engine/tabelle.js';
 import { stampaCessazione, stampaConfronto } from './stampe.js';
 import { condizioniAl } from '../engine/variazioni.js';
+import { aiuto } from './aiuto.js';
 
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
 const euroTondo = (x) => Math.round(x * 100) / 100;
@@ -37,7 +38,7 @@ export function mostraSimulatore(root) {
   root.innerHTML = `
     <h1 class="titolo-pagina">Simulatore</h1>
     <section class="card">
-      <h2>Confronta scenari di costo</h2>
+      <h2>Confronta scenari di costo${aiuto('simScenari')}</h2>
       <p class="nota">Modifica tipo di rapporto, paga, ore e livello: i valori sono medie mensili su base annua (52 settimane), con le tabelle ${anno}. La paga netta è al netto dei soli contributi a carico della lavoratrice: il datore domestico non trattiene IRPEF, che la lavoratrice paga eventualmente con la sua dichiarazione dei redditi.</p>
       <label class="aliquota">Aliquota marginale complessiva di chi dichiara (%), per stimare il risparmio fiscale
         <input type="number" name="aliquota" value="47.23" min="0" max="60" step="0.01" inputmode="decimal" />
@@ -48,7 +49,7 @@ export function mostraSimulatore(root) {
     </section>
     ${d?.dataAssunzione ? `
     <section class="card">
-      <h2>Conteggi di fine rapporto</h2>
+      <h2>Conteggi di fine rapporto${aiuto('simFine')}</h2>
       <p class="nota">Simula quanto spetterebbe alla lavoratrice se il rapporto terminasse in una certa data. Non modifica nessun dato.</p>
       <div class="riga">
         <label>Data di cessazione<input type="date" name="dataCess" value="${d.dataCessazione || oggiIso()}" min="${d.dataAssunzione}" /></label>

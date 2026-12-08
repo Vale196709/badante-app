@@ -3,6 +3,7 @@ import { app, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, nomeRapporto } fro
 import { reportAnno, sommaReport } from '../engine/report.js';
 import { caricaCedolini } from '../lib/dati.js';
 import { apriStampa } from './stampe.js';
+import { aiuto } from './aiuto.js';
 
 const MESI_BREVI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
 let annoScelto = null;
@@ -113,18 +114,18 @@ export async function mostraReport(root, { vai }) {
     </section>
 
     <section class="card">
-      <h2>Costo mese per mese</h2>
+      <h2>Costo mese per mese${aiuto('repMese')}</h2>
       ${grafico(rep.mesi)}
     </section>
 
     <section class="card">
-      <h2>Dove vanno i soldi</h2>
+      <h2>Dove vanno i soldi${aiuto('repSoldi')}</h2>
       <p class="nota" style="margin:-4px 0 12px">Previsione per l'intero ${annoScelto}.</p>
       ${composizione(rep.previsione)}
     </section>
 
     <section class="card">
-      <h2>Maturato verso la lavoratrice</h2>
+      <h2>Maturato verso la lavoratrice${aiuto('repMaturato')}</h2>
       <p class="nota" style="margin:-4px 0 12px">Somme già maturate che pagherai più avanti: utile per accantonarle.</p>
       <dl class="tabella-dl">
         <div><dt>TFR accantonato</dt><dd>${eur(rep.impegni.tfr)}</dd></div>
@@ -135,7 +136,7 @@ export async function mostraReport(root, { vai }) {
     </section>
 
     <section class="card">
-      <h2>Agevolazioni fiscali ${annoScelto}</h2>
+      <h2>Agevolazioni fiscali ${annoScelto}${aiuto('repAgevolazioni')}</h2>
       <p class="nota" style="margin:-4px 0 12px">Da indicare nella dichiarazione dei redditi dell'anno dopo. Il dettaglio è nel Pacchetto per commercialista o CAF, in Documenti.</p>
       <dl class="tabella-dl">
         <div><dt>Contributi deducibili dal reddito</dt><dd>${eur(rep.fiscale.deducibili)}</dd></div>
@@ -145,7 +146,7 @@ export async function mostraReport(root, { vai }) {
     </section>
 
     <section class="card">
-      <h2>Uscite dei prossimi 90 giorni</h2>
+      <h2>Uscite dei prossimi 90 giorni${aiuto('repUscite')}</h2>
       ${rep.uscite.length ? `<ul class="lista-scadenze">${rep.uscite.map((u) => `<li><span class="data">${dataIt(u.data)}</span><span style="flex:1">${esc(u.titolo)}</span><strong class="num">${eur(u.importo)}</strong></li>`).join('')}</ul>
         <p class="totale-uscite"><span>Totale</span><strong>${eur(rep.usciteTotale)}</strong></p>` : '<p class="nota">Nessuna uscita in arrivo.</p>'}
     </section>
@@ -173,26 +174,26 @@ function stampaReport(rep, anno, nomi) {
       <tr><td>Contributi deducibili dal reddito</td><td class="num">${eur(rep.fiscale.deducibili)}</td></tr>
       <tr><td>Detrazione 19% per l'assistenza</td><td class="num">${rep.fiscale.detrazioneAmmessa ? eur(rep.fiscale.detrazione) : 'non spettante'}</td></tr>
     </table>
-    <h2>Composizione del costo previsto</h2>
+    <h2>Composizione del costo previsto${aiuto('repComposizione')}</h2>
     <table class="dati compatta">
       <tr><td>Retribuzione</td><td class="num">${eur(rep.previsione.retribuzione)}</td></tr>
       <tr><td>Tredicesima</td><td class="num">${eur(rep.previsione.tredicesima)}</td></tr>
       <tr><td>Contributi a carico del datore</td><td class="num">${eur(rep.previsione.contributi)}</td></tr>
       <tr><td>TFR</td><td class="num">${eur(rep.previsione.tfr)}</td></tr>
     </table>
-    <h2>Mese per mese</h2>
+    <h2>Mese per mese${aiuto('repMese')}</h2>
     <table class="dati compatta">
       <thead><tr><th>Mese</th><th></th><th class="num">Ore</th><th class="num">Netto €</th><th class="num">Costo €</th></tr></thead>
       <tbody>${rep.mesi.map((m) => `<tr><td>${nomeMeseMaiusc(m.mese)}</td><td>${m.consuntivo ? '' : 'stima'}</td><td class="num">${num(m.ore)}</td><td class="num">${num(m.netto)}</td><td class="num">${num(m.costo)}</td></tr>`).join('')}</tbody>
     </table>
-    <h2>Maturato verso la lavoratrice</h2>
+    <h2>Maturato verso la lavoratrice${aiuto('repMaturato')}</h2>
     <table class="dati compatta">
       <tr><td>TFR accantonato</td><td class="num">${eur(rep.impegni.tfr)}</td></tr>
       <tr><td>Ferie non godute (${num(rep.impegni.ferieOre, 1)} h)</td><td class="num">${eur(rep.impegni.ferie)}</td></tr>
       <tr><td>Tredicesima maturata</td><td class="num">${eur(rep.impegni.tredicesima)}</td></tr>
       <tr class="tot"><td>Totale</td><td class="num">${eur(rep.impegni.totale)}</td></tr>
     </table>
-    <h2>Uscite dei prossimi 90 giorni</h2>
+    <h2>Uscite dei prossimi 90 giorni${aiuto('repUscite')}</h2>
     <table class="dati compatta">${rep.uscite.map((u) => `<tr><td>${dataIt(u.data)}</td><td>${esc(u.titolo)}</td><td class="num">${eur(u.importo)}</td></tr>`).join('')}
       <tr class="tot"><td colspan="2">Totale</td><td class="num">${eur(rep.usciteTotale)}</td></tr></table>
     <p class="piccolo">I mesi indicati come stima sono calcolati sull'orario programmato e sulle tabelle in vigore.</p>`);

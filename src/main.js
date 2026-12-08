@@ -10,6 +10,7 @@ import { mostraLogin } from './ui/login.js';
 import { RAPPORTO_VUOTO } from './ui/rapporto.js';
 import { mostraHome } from './ui/home.js';
 import { mostraMesi } from './ui/mesi.js';
+import { installaFumetti, chiudiFumetto } from './ui/aiuto.js';
 import { applicaLeggibilita, leggiLeggibilita, impostaLeggibilita } from './lib/leggibilita.js';
 
 applicaLeggibilita();
@@ -64,10 +65,12 @@ const mostraFerie = pigro(() => import('./ui/ferie.js'), 'mostraFerie');
 const mostraNotifiche = pigro(() => import('./ui/promemoria.js'), 'mostraNotifiche');
 const mostraGuida = pigro(() => import('./ui/guida.js'), 'mostraGuida');
 /** Apre la Guida sul capitolo della pagina indicata (pulsante "?"). */
-async function apriGuida(perSezione) {
-  try { (await import('./ui/guida.js')).apriGuidaSu(perSezione); } catch { /* si apre l'indice */ }
+async function apriGuida(perSezione, capitolo = null) {
+  try { (await import('./ui/guida.js')).apriGuidaSu(perSezione, capitolo); } catch { /* si apre l'indice */ }
   vai('guida');
 }
+// "?" dei riquadri (1.15): fumetto breve; "Leggi nella guida" apre il capitolo indicato
+installaFumetti({ apriCapitolo: (cap) => apriGuida(sezione, cap) });
 
 const root = document.getElementById('app');
 impostaContestoErrori(() => ({ rapportoId: app.rapporto?.id, ruolo: app.rapporto?.ruolo, pagina: sezione, versione: VERSIONE }));
@@ -163,6 +166,7 @@ export function vai(nome) {
   // una sezione non prevista per il ruolo (es. un pulsante verso le Impostazioni) riporta al Riepilogo
   if (!SEZIONI[nome]?.ruoli.includes(app.rapporto?.ruolo)) nome = app.rapporto?.ruolo === 'lavoratrice' ? 'lavoratrice' : 'home';
   sezione = nome;
+  chiudiFumetto();
   root.querySelectorAll('[data-s]').forEach((x) => x.toggleAttribute('aria-current', x.dataset.s === nome));
   // sul telefono le sezioni fuori dalla barra in basso evidenziano "Altro"
   const basso = root.querySelector('.barra-bassa');

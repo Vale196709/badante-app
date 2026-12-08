@@ -1,6 +1,7 @@
 // Promemoria: email automatiche e notifiche su questo dispositivo.
 import { app, puoModificare, isTitolare, esc, dataIt, toast } from '../stato.js';
 import { caricaPromemoria, salvaPromemoria, caricaDispositivi, iscriviDispositivo, togliDispositivo } from '../lib/dati.js';
+import { aiuto } from './aiuto.js';
 
 const CHIAVE_PUBBLICA = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 const daBase64 = (s) => {
@@ -61,7 +62,7 @@ export async function mostraPromemoria(root, { soloNotifiche = false } = {}) {
 
   root.innerHTML = `
     ${soloNotifiche ? '<p class="nota" style="margin:0 4px 14px">Ricevi sul telefono i promemoria delle scadenze: stipendio, contributi INPS, tredicesima e pratiche. Per riceverli anche per email chiedi al titolare di aggiungere il tuo indirizzo tra i destinatari.</p>' : `<section class="card">
-      <h2>Email</h2>
+      <h2>Email${aiuto('promEmail')}</h2>
       <p class="nota" style="margin:0 0 12px">Ogni mattina l'app controlla le scadenze e manda un'email ${p.giorni_anticipo} giorni prima, il giorno prima e il giorno stesso. Il lunedì ricorda anche quelle scadute e non segnate come fatte.</p>
       <form class="form-promemoria">
         <fieldset class="tutto" ${mod ? '' : 'disabled'}>
@@ -74,7 +75,7 @@ export async function mostraPromemoria(root, { soloNotifiche = false } = {}) {
     </section>`}
 
     <section class="card">
-      <h2>Notifiche su questo dispositivo</h2>
+      <h2>Notifiche su questo dispositivo${aiuto('promNotifiche')}</h2>
       ${!supporta ? `<p class="nota" style="margin:0">${iOS() && !installata()
           ? 'Su iPhone le notifiche funzionano solo con l\'app aggiunta alla schermata Home: in Safari tocca Condividi → Aggiungi alla schermata Home, poi apri l\'app da lì e torna qui.'
           : 'Questo browser non supporta le notifiche.'}</p>`

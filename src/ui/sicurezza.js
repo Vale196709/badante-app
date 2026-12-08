@@ -2,6 +2,7 @@
 import { app, toast, esc } from '../stato.js';
 import { leggiLeggibilita, impostaLeggibilita } from '../lib/leggibilita.js';
 import { restaCollegato, impostaRestaCollegato, sbloccoDisponibile, sbloccoAttivo, attivaSblocco, disattivaSblocco, MINUTI_BLOCCO } from '../lib/sblocco.js';
+import { aiuto } from './aiuto.js';
 
 const nomeBiometria = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'Face ID o Touch ID' : /Mac/.test(navigator.userAgent) ? 'Touch ID' : /Android/.test(navigator.userAgent) ? 'impronta o volto' : 'Windows Hello, impronta o volto');
 
@@ -11,18 +12,18 @@ export async function mostraSicurezza(root) {
   const lg = leggiLeggibilita();
   root.innerHTML = `
     <section class="card">
-      <h2>Leggibilità</h2>
+      <h2>Leggibilità${aiuto('sicLeggibilita')}</h2>
       <label class="spunta"><input type="checkbox" name="grande" ${lg.grande ? 'checked' : ''} /> Testo più grande</label>
       <label class="spunta"><input type="checkbox" name="contrasto" ${lg.contrasto ? 'checked' : ''} /> Contrasto alto (scritte secondarie più scure, bordi più marcati)</label>
       <p class="nota">Vale solo su questo dispositivo.</p>
     </section>
     <section class="card">
-      <h2>Su questo dispositivo</h2>
+      <h2>Su questo dispositivo${aiuto('sicDispositivo')}</h2>
       <label class="spunta"><input type="checkbox" name="resta" ${restaCollegato() ? 'checked' : ''} /> Resta collegato</label>
       <p class="nota">Se lo togli, quando chiudi l'app dovrai inserire di nuovo email e password. Lascialo attivo sui dispositivi solo tuoi.</p>
     </section>
     <section class="card">
-      <h2>Sblocco con ${esc(nomeBiometria())}</h2>
+      <h2>Sblocco con ${esc(nomeBiometria())}${aiuto('sicSblocco')}</h2>
       ${disp ? `
         <p class="nota" style="margin:-4px 0 12px">All'apertura, e dopo ${MINUTI_BLOCCO} minuti in background, l'app chiede ${esc(nomeBiometria())}. Così nessun altro vede cedolini e dati anche se prende in mano il dispositivo sbloccato.</p>
         <div class="azioni-mese">

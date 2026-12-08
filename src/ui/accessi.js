@@ -1,6 +1,7 @@
 // Gestione degli accessi profilati (solo per il titolare).
 import { app, esc, dataIt, toast } from '../stato.js';
 import { caricaAccessi, creaInvito, eliminaInvito, eliminaAccesso } from '../lib/dati.js';
+import { aiuto } from './aiuto.js';
 
 const RUOLI = {
   gestore: { nome: 'Gestore', descr: 'Familiare o consulente: inserisce presenze, conferma cedolini, modifica i dati. Non gestisce gli accessi.' },
@@ -22,7 +23,7 @@ export async function mostraAccessi(root) {
 
   root.innerHTML = `
     <section class="card">
-      <h2>Chi può entrare</h2>
+      <h2>Chi può entrare${aiuto('accChi')}</h2>
       <ul class="lista-accessi">
         <li><span><strong>${esc(app.user.email)}</strong><br><small>Titolare · tutto, compresa questa pagina</small></span></li>
         ${dati.accessi.map((a) => `<li><span><strong>${esc(a.email)}</strong><br><small>${RUOLI[a.ruolo].nome} · dal ${dataIt(a.created_at)}</small></span>
@@ -32,7 +33,7 @@ export async function mostraAccessi(root) {
       </ul>
     </section>
     <section class="card">
-      <h2>Aggiungi una persona</h2>
+      <h2>Aggiungi una persona${aiuto('accAggiungi')}</h2>
       <ol class="passi">
         <li>In Supabase apri <strong>Authentication → Users → Add user → Create new user</strong>, inserisci la sua email e una password provvisoria, spunta <strong>Auto Confirm User</strong>.</li>
         <li>Qui sotto scegli il ruolo e invia l'invito con la stessa email.</li>

@@ -5,6 +5,7 @@ import { esportaTutto, importaTutto, descriviBackup } from '../lib/dati.js';
 import { eCifrato, decifraBackup } from '../lib/cifra.js';
 import { fmtNum } from '../engine/formato.js';
 import { VERSIONE } from '../novita.js';
+import { aiuto } from './aiuto.js';
 
 function scarica(nome, contenuto, tipo) {
   const blob = new Blob([contenuto], { type: tipo });
@@ -35,7 +36,7 @@ export function mostraBackup(root) {
   const puoRipristinare = isTitolare() || !haRapporto;
   root.innerHTML = `
     ${haRapporto ? `<section class="card">
-      <h2>Scarica una copia</h2>
+      <h2>Scarica una copia${aiuto('bkScarica')}</h2>
       <p class="nota" style="margin:-4px 0 12px">Conserva la copia sul computer o su un disco esterno, per esempio una volta al mese.</p>
       <label class="spunta"><input type="checkbox" name="conFile" ${app.documenti.length ? 'checked' : 'disabled'} /> Includi i file dell'archivio (${app.documenti.length})</label>
       <div class="azioni-mese">
@@ -45,7 +46,7 @@ export function mostraBackup(root) {
       <p class="esito esito-export" role="status"></p>
     </section>` : ''}
     ${puoRipristinare ? `<section class="card">
-      <h2>Ripristina da un backup</h2>
+      <h2>Ripristina da un backup${aiuto('bkRipristina')}</h2>
       <p class="nota" style="margin:-4px 0 12px">Scegli un file di backup scaricato da questa app (.json) o arrivato con l'email del backup settimanale (.badante, ti chiedo la password): prima di ripristinare ti mostro cosa contiene.</p>
       <label>File di backup<input type="file" name="file" accept=".json,.badante,application/json,application/octet-stream" /></label>
       <div class="anteprima-backup"></div>

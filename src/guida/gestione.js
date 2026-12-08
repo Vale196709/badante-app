@@ -21,6 +21,7 @@ export const CAPITOLI_GESTIONE = [
         `Sul <strong>telefono</strong> la barra in basso ha ${b('Riepilogo')}, ${b('Report')}, ${b('Presenze')}, ${b('Cose da fare')} e ${b('Altro')}. In ${b('Altro')} trovi Documenti, Simulatore, Scadenze, Impostazioni e questa Guida.`,
         `Sul <strong>PC</strong> tutte le voci sono nella colonna a sinistra.`,
         `Il pulsante ${b('?')} in alto apre il capitolo della guida dedicato alla pagina che stai guardando.`,
+        `Il piccolo ${b('?')} accanto al titolo di un riquadro apre una spiegazione di una o due righe; da lì ${b('Leggi nella guida')} porta al capitolo completo.`,
         `Il pallino rosso su ${b('Cose da fare')} conta le cose urgenti; lo stesso numero compare sull'icona dell'app.`,
       )}
       ${nota('I dati stanno sul cloud (Supabase, in Europa) e si vedono uguali da telefono e PC. Ogni domenica arriva per email un backup cifrato.')}`,

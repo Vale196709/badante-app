@@ -6,6 +6,7 @@ import { quotaScatti } from '../engine/calcolo.js';
 import { fmtEur } from '../engine/formato.js';
 import { salvaTabelle, eliminaTabelle, caricaTabelle } from '../lib/dati.js';
 import { fmtNum } from '../engine/formato.js';
+import { aiuto } from './aiuto.js';
 
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
 const MENSILI = ['minimiMensiliConviventi', 'indennitaFunzione', 'minimiMensiliConviventiPT', 'minimiAssistenzaNotturna', 'minimoPresenzaNotturna', 'vittoAlloggio'];
@@ -54,7 +55,7 @@ export function mostraTabelle(root, ctx) {
     root.innerHTML = `
       <section class="card">
         <div class="card-testa">
-          <h2>Tabelle dell'anno</h2>
+          <h2>Tabelle dell'anno${aiuto('tabelle')}</h2>
           <div class="riga stretta">
             <select name="anno">${anni.map((a) => `<option ${a === anno ? 'selected' : ''}>${a}</option>`).join('')}</select>
             ${mod ? '<button type="button" class="secondario nuovo-anno">+ Nuovo anno</button>' : ''}

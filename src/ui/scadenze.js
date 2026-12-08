@@ -3,6 +3,7 @@ import { app, catenaCorrente, puoModificare, eur, esc, dataIt, oggiIso, toast } 
 import { apriLetturaRicevuta } from './ricevuta.js';
 import { generaScadenze, eVersamentoTrimestrale } from '../engine/scadenze.js';
 import { segnaScadenza, salvaVersamento, eliminaVersamento, caricaVersamenti } from '../lib/dati.js';
+import { aiuto } from './aiuto.js';
 
 function ics(scadenze) {
   const riga = (s) => {
@@ -76,8 +77,8 @@ export function mostraScadenze(root, { vai }) {
       <div class="card-testa"><h1 class="titolo-pagina">Scadenze</h1>
         <div class="azioni-testa">${mod ? '<button type="button" class="secondario leggi-ricevuta">Leggi una ricevuta</button>' : ''}
         <button type="button" class="secondario esporta">Aggiungi al calendario</button></div></div>
-      ${scadute.length ? `<section class="card"><h2>Da recuperare</h2><ul class="lista-scad">${scadute.map(item).join('')}</ul></section>` : ''}
-      <section class="card"><h2>Prossime</h2><ul class="lista-scad">${prossime.map(item).join('') || '<li>Nessuna.</li>'}</ul></section>
+      ${scadute.length ? `<section class="card"><h2>Da recuperare${aiuto('scadRecuperare')}</h2><ul class="lista-scad">${scadute.map(item).join('')}</ul></section>` : ''}
+      <section class="card"><h2>Prossime${aiuto('scadProssime')}</h2><ul class="lista-scad">${prossime.map(item).join('') || '<li>Nessuna.</li>'}</ul></section>
       <section class="card"><button type="button" class="link toggle-fatte">${mostraFatte ? 'Nascondi' : 'Mostra'} completate (${fatte.length})</button>
         ${mostraFatte ? `<ul class="lista-scad">${fatte.map(item).join('')}</ul>` : ''}</section>
       <p class="nota">Lo stipendio risulta completato quando il cedolino del mese è segnato come pagato.</p>`;
