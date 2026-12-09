@@ -1,6 +1,7 @@
 // Calendario annuale delle ferie: godute, approvate, richieste in attesa e saldo previsto a fine anno.
 // Per ogni periodo di ferie si può preparare il rapporto di una sostituta.
 import { app, num, esc, dataIt, oggiIso, nomeMeseMaiusc, isTitolare } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { calcolaCatena } from '../engine/catena.js';
 import { giorniMese } from '../engine/presenze.js';
 import { oreSettimanali } from '../engine/calcolo.js';
@@ -130,9 +131,9 @@ export function mostraFerie(root, ctx) {
 
   root.querySelector('.torna').addEventListener('click', () => ctx.vai('mesi'));
   root.querySelector('[name=anno]').addEventListener('change', (e) => { annoScelto = Number(e.target.value); mostraFerie(root, ctx); });
-  root.querySelectorAll('[data-sost]').forEach((b) => b.addEventListener('click', () => {
+  root.querySelectorAll('[data-sost]').forEach((b) => b.addEventListener('click', async () => {
     const [dal, al] = b.dataset.sost.split('|');
-    if (!confirm(`Creare un nuovo rapporto per una sostituta dal ${dataIt(dal)} al ${dataIt(al)}?`)) return;
+    if (!(await conferma(`Creare un nuovo rapporto per una sostituta dal ${dataIt(dal)} al ${dataIt(al)}?`, { titolo: 'Prepara sostituta', ok: 'Crea il rapporto' }))) return;
     preparaSostituta(dal, al, ctx);
   }));
 }

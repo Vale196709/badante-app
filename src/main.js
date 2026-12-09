@@ -25,6 +25,7 @@ import { mostraLavoratrice, mostraRichiesteLavoratrice, mostraDocumentiLavoratri
 import { mostraOrariLavoratrice, mostraOrari } from './ui/orari.js';
 import { caricaPrestazioni, caricaFirmeOrari } from './lib/dati.js';
 import { mostraBenvenuto, benvenutoVisto } from './ui/benvenuto.js';
+import { apriProfilo } from './ui/profilo.js';
 import { apriCambioPassword, deveCambiarePassword, richiestaRimandata, testi as testiPassword } from './ui/password.js';
 import { mostraCoseDaFare, datiCoseDaFare, haAccessoLavoratrice } from './ui/cosefare.js';
 import { percorsoInizio } from './engine/workflow.js';
@@ -76,6 +77,7 @@ installaFumetti({ apriCapitolo: (cap) => apriGuida(sezione, cap) });
 const root = document.getElementById('app');
 impostaContestoErrori(() => ({ rapportoId: app.rapporto?.id, ruolo: app.rapporto?.ruolo, pagina: sezione, versione: VERSIONE }));
 let utenteCorrente;
+let recuperoPassword = false; // aperta dal link dell'email "Password dimenticata"
 let sezione = null;
 const GESTIONE = ['titolare', 'gestore', 'lettore'];
 // il familiare guarda soltanto: Riepilogo, Report, Presenze, Cose da fare, Scadenze (1.11)
@@ -220,10 +222,8 @@ function disegnaApp() {
         <header class="barra-alta">
           <span class="barra-alta-titolo">${esc(app.rapporto.dati ? nomeRapporto(app.rapporto) : 'Badante di Maria')}</span>
           ${lav ? '' : '<button type="button" class="tondo aiuto-pagina" aria-label="Guida di questa pagina" title="Guida di questa pagina">?</button>'}
-          ${lav ? `<select class="lingua" aria-label="${t('lingua')}">${Object.entries(LINGUE).map(([k, v]) => `<option value="${k}" ${k === linguaCorrente() ? 'selected' : ''}>${v}</option>`).join('')}</select>
-                   <button type="button" class="tondo aiuto" aria-label="?">?</button>
-                   <button type="button" class="tondo testo-piu ${leggiLeggibilita().grande ? 'attivo' : ''}" aria-pressed="${leggiLeggibilita().grande}" aria-label="${t('testoGrande')}">A<sup>+</sup></button>
-                   <button type="button" class="esci tondo" aria-label="${t('esci')}">${ICONE.esci}</button>` : ''}
+          ${lav ? `<button type="button" class="tondo aiuto" aria-label="?">?</button>
+                   <button type="button" class="tondo profilo-btn" aria-label="${esc(t('profilo'))}">${ICONE.persona}</button>` : ''}
         </header>
         ${lav ? '' : '<button type="button" class="tondo aiuto-pagina aiuto-pc" aria-label="Guida di questa pagina" title="Guida di questa pagina">?</button>'}
         <main id="contenuto" class="contenuto"></main>
@@ -237,8 +237,10 @@ function disegnaApp() {
   root.querySelectorAll('.esci').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut()));
   // "?": apre la Guida sul capitolo della pagina (per la lavoratrice nella sua lingua; da lì può rivedere il benvenuto)
   root.querySelectorAll('.aiuto, .aiuto-pagina').forEach((x) => x.addEventListener('click', () => apriGuida(sezione)));
+  root.querySelector('.profilo-btn')?.addEventListener('click', () => apriProfilo({ ridisegna: disegnaApp }));
   root.querySelectorAll('.cambia-password').forEach((b) => b.addEventListener('click', () => apriCambioPassword()));
   if (lav && !benvenutoVisto()) setTimeout(() => mostraBenvenuto({ allaFine: disegnaApp }), 300);
+  else if (recuperoPassword) { recuperoPassword = false; setTimeout(() => apriCambioPassword({ recupero: true }), 400); }
   // password temporanea data dal titolare: si chiede di cambiarla (dopo il benvenuto, per la lavoratrice)
   else if (deveCambiarePassword() && !richiestaRimandata() && !document.querySelector('.foglio-password')) setTimeout(() => apriCambioPassword({ primoAccesso: true }), 400);
   root.querySelector('.testo-piu')?.addEventListener('click', (e) => {
@@ -291,8 +293,10 @@ async function mostraApp(user) {
 }
 export { mostraApp };
 
-supabase.auth.onAuthStateChange((_evento, session) => {
+supabase.auth.onAuthStateChange((evento, session) => {
   const user = session?.user ?? null;
+  // arrivo dal link "Password dimenticata": appena l'app è pronta si sceglie la nuova password
+  if (evento === 'PASSWORD_RECOVERY') { if (user && utenteCorrente?.id === user.id) apriCambioPassword({ recupero: true }); else recuperoPassword = true; }
   if (user && sessioneScaduta()) { supabase.auth.signOut(); return; }
   if (utenteCorrente !== undefined && (user?.id ?? null) === (utenteCorrente?.id ?? null)) return;
   utenteCorrente = user;

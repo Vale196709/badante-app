@@ -161,7 +161,10 @@ async function principale() {
       }
     }
     if (process.env.VAPID_PRIVATE_KEY) {
-      const { data: disp } = await sb.from('notifiche_dispositivi').select('endpoint, chiavi').eq('rapporto_id', r.id);
+      // 1.17: la lavoratrice può iscrivere il telefono per le sue notifiche, ma i promemoria con costi e scadenze non le arrivano
+      let { data: tutti, error: eRuolo } = await sb.from('notifiche_dispositivi').select('endpoint, chiavi, ruolo').eq('rapporto_id', r.id);
+      if (eRuolo) ({ data: tutti } = await sb.from('notifiche_dispositivi').select('endpoint, chiavi').eq('rapporto_id', r.id)); // script 11 non eseguito
+      const disp = (tutti || []).filter((d) => d.ruolo !== 'lavoratrice');
       const corpo = JSON.stringify({ title: elenco.length ? `${elenco[0].titolo}` : 'Richieste in attesa', body: righe.map((x) => x.slice(2)).join('\n'), tag: `promemoria-${oggi}`, url: URL_APP, conteggio: elenco.length + inAttesa });
       for (const d of disp || []) {
         try { await webpush.sendNotification({ endpoint: d.endpoint, keys: d.chiavi }, corpo); }

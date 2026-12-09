@@ -1,6 +1,7 @@
 // Richieste di ferie e permessi: approvazione da parte di titolare/gestore e
 // inserimento automatico nelle presenze dei mesi interessati.
 import { app, puoModificare, esc, dataIt, toast } from '../stato.js';
+import { chiedi } from './dialogo.js';
 import { decidiRichiesta, salvaCedolino, caricaRichieste } from '../lib/dati.js';
 import { calcolaCatena } from '../engine/catena.js';
 import { calendarioMese } from '../engine/calcolo.js';
@@ -78,7 +79,7 @@ export function cardRichieste(box, alCambio) {
     } catch (e) { b.disabled = false; toast(`Errore: ${e.message}`, 'ko'); }
   }));
   box.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', async () => {
-    const motivo = prompt('Motivo del rifiuto (facoltativo, lo vedrà la lavoratrice):', '');
+    const motivo = await chiedi('Puoi scrivere il motivo: lo vedrà la lavoratrice.', { titolo: 'Rifiutare la richiesta?', etichetta: 'Motivo (facoltativo)', ok: 'Rifiuta', pericolo: true });
     if (motivo === null) return;
     try {
       await decidiRichiesta(b.dataset.no, 'rifiutata', motivo.trim(), app.user.email);

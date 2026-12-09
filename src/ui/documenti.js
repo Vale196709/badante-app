@@ -1,5 +1,6 @@
 // Elenco dei documenti stampabili.
 import { app, catenaCorrente, oggiIso, dataIt, esc, puoModificare, toast, nomeMeseMaiusc } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { caricaFile, linkFile, aggiornaDocumento, eliminaDocumento, caricaDocumenti } from '../lib/dati.js';
 
 export const CATEGORIE_DOC = ['Contratto e assunzione', 'Ricevute pagoPA INPS', 'Cedolini firmati', 'Certificati di malattia', 'Documenti della lavoratrice', 'Altro'];
@@ -123,7 +124,7 @@ function disegnaArchivio(box) {
   }));
   box.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
     const d = trova(b.dataset.del);
-    if (!confirm(`Eliminare definitivamente "${d.nome}"?`)) return;
+    if (!(await conferma(`Il file «${d.nome}» viene eliminato definitivamente.`, { titolo: 'Eliminare il file?', ok: 'Elimina', pericolo: true }))) return;
     try { await eliminaDocumento(d); await ricarica(); toast('File eliminato'); } catch (e) { toast(`Errore: ${e.message}`, 'ko'); }
   }));
   box.querySelector('.form-carica')?.addEventListener('submit', async (e) => {

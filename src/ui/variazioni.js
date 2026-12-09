@@ -1,5 +1,6 @@
 // Variazioni di paga, orario e livello con decorrenza dal primo del mese.
 import { app, puoModificare, eur, esc, oggiIso, toast, nomeMeseMaiusc } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { salvaRapporto } from '../lib/dati.js';
 import { variazioniOrdinate, condizioniAl } from '../engine/variazioni.js';
 import { oreSettimanali } from '../engine/calcolo.js';
@@ -69,7 +70,7 @@ export function mostraVariazioni(root, ctx) {
     if (i >= 0) app.rapporti[i] = app.rapporto;
   };
   root.querySelectorAll('[data-elimina]').forEach((b) => b.addEventListener('click', async () => {
-    if (!confirm('Eliminare questa variazione? I mesi in bozza tornano alle condizioni precedenti.')) return;
+    if (!(await conferma('I mesi in bozza tornano alle condizioni precedenti.', { titolo: 'Eliminare la variazione?', ok: 'Elimina', pericolo: true }))) return;
     const v = [...lista]; v.splice(Number(b.dataset.elimina), 1);
     try { await salva(v); toast('Variazione eliminata'); mostraVariazioni(root, ctx); } catch (e) { toast(`Errore: ${e.message}`, 'ko'); }
   }));

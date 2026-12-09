@@ -1,42 +1,9 @@
 // Promemoria: email automatiche e notifiche su questo dispositivo.
 import { app, puoModificare, isTitolare, esc, dataIt, toast } from '../stato.js';
-import { caricaPromemoria, salvaPromemoria, caricaDispositivi, iscriviDispositivo, togliDispositivo } from '../lib/dati.js';
+import { caricaPromemoria, salvaPromemoria, caricaDispositivi, togliDispositivo } from '../lib/dati.js';
 import { aiuto } from './aiuto.js';
 
-const CHIAVE_PUBBLICA = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-const daBase64 = (s) => {
-  const p = '='.repeat((4 - (s.length % 4)) % 4);
-  const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from([...b].map((c) => c.charCodeAt(0)));
-};
-const nomeDispositivo = () => {
-  const ua = navigator.userAgent;
-  if (/iPhone/.test(ua)) return 'iPhone';
-  if (/iPad/.test(ua)) return 'iPad';
-  if (/Android/.test(ua)) return 'Android';
-  if (/Mac/.test(ua)) return 'Mac';
-  if (/Windows/.test(ua)) return 'PC Windows';
-  return 'Dispositivo';
-};
-const installata = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const iOS = () => /iPhone|iPad/.test(navigator.userAgent);
-
-async function iscrizioneCorrente() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
-  const reg = await navigator.serviceWorker.getRegistration();
-  const sub = reg ? await reg.pushManager.getSubscription() : null;
-  // iscrizione fatta con una chiave diversa (chiave delle notifiche rigenerata): non vale più
-  const chiave = sub?.options?.applicationServerKey;
-  if (sub && chiave && CHIAVE_PUBBLICA) {
-    const a = new Uint8Array(chiave), b = daBase64(CHIAVE_PUBBLICA);
-    if (a.length !== b.length || a.some((x, i) => x !== b[i])) {
-      try { await togliDispositivo(sub.endpoint); } catch { /* già tolto */ }
-      await sub.unsubscribe();
-      return null;
-    }
-  }
-  return sub;
-}
+import { iscrizioneCorrente, attivaNotifiche, installata, iOS } from '../lib/notifiche.js';
 
 /** Pagina del familiare: solo le notifiche sul proprio dispositivo. */
 export async function mostraNotifiche(root) {
@@ -112,11 +79,7 @@ export async function mostraPromemoria(root, { soloNotifiche = false } = {}) {
   });
   root.querySelector('[data-a=attiva]')?.addEventListener('click', async () => {
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { toast('Notifiche non consentite: si abilitano dalle impostazioni del telefono', 'ko'); return; }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: daBase64(CHIAVE_PUBBLICA) });
-      await iscriviDispositivo(app.rapporto.id, sub, nomeDispositivo());
+      if (!(await attivaNotifiche(app.rapporto.id))) { toast('Notifiche non consentite: si abilitano dalle impostazioni del telefono', 'ko'); return; }
       toast('Notifiche attive');
       mostraPromemoria(root, { soloNotifiche });
     } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }

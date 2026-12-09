@@ -121,7 +121,7 @@ export const CAPITOLI_GESTIONE = [
         `Tocca un orario per correggerlo o + per aggiungerne uno. Tu puoi farlo sempre; la lavoratrice solo fino al <strong>2° giorno lavorativo del mese dopo</strong> (lunedì–venerdì, escluse festività e santo patrono) e finché non ha firmato.`,
         `A mese finito la lavoratrice firma il riepilogo nella sua app; tu premi ${b('Firma come datore')} e firmi col dito.`,
         `${b('Stampa / PDF')} prepara il prospetto del mese su un foglio A4, con le due firme.`,
-        `${b('Porta le ore in Presenze')} scrive le ore di ogni giorno nelle presenze del mese (il cedolino resta in bozza). I giorni senza orari restano come da orario: controllali.`,
+        `${b('Porta le ore in Presenze')} scrive le ore di ogni giorno nelle presenze del mese (il cedolino resta in bozza). I giorni senza orari restano come da orario: controllali. Nei rapporti a ore, le ore oltre le 40 settimanali diventano straordinari da sole: dalla 41ª alla 44ª di giorno +10%, poi +25%, di notte (22–6) +50%; domeniche e festività restano +60%. Prima di inserirle l'app te le mostra; per i conviventi gli straordinari si segnano a mano.`,
       )}
       ${esempio('Esempio', `<p>Gli orari di gennaio 2027 si possono correggere fino a martedì 2 febbraio. Gli orari di dicembre 2026 fino a martedì 5 gennaio, perché il 1° è Capodanno e il 2 e 3 cadono di sabato e domenica.</p>`)}
       ${nota('Se correggi un orario di un mese già firmato, le firme si annullano da sole e vanno ripetute. Richiede lo script supabase/09_prestazioni.sql.')}`,
@@ -195,7 +195,8 @@ export const CAPITOLI_GESTIONE = [
         `Apri ${via('Impostazioni', 'Promemoria')}, spunta ${b('Promemoria attivi')}, scrivi i destinatari e quanti giorni prima avvisare, poi ${b('Salva')}.`,
         `Dal telefono (app installata) premi ${b('Attiva le notifiche')} e prova con ${b('Invia una notifica di prova')}.`,
       )}
-      <p>Ogni mattina l'app controlla le scadenze e avvisa qualche giorno prima, il giorno prima e il giorno stesso; il lunedì ricorda quelle scadute. Il 1° del mese arriva anche il riepilogo per email.</p>`,
+      <p>Ogni mattina l'app controlla le scadenze e avvisa qualche giorno prima, il giorno prima e il giorno stesso; il lunedì ricorda quelle scadute. Il 1° del mese arriva anche il riepilogo per email.</p>
+      <p>Con le stesse notifiche attive arrivano anche <strong>subito</strong> gli avvisi di quello che fa la lavoratrice: una richiesta di ferie o permesso, la ricevuta dello stipendio firmata, gli orari del mese firmati. Lei, se le attiva dal suo Profilo, riceve solo il cedolino pronto e le risposte alle richieste.</p>`,
   },
   {
     id: 'documenti',

@@ -5,6 +5,7 @@ import { caricaAccessi, creaInvito, eliminaInvito } from '../lib/dati.js';
 import { caricaUtenti, cambiaRuolo, gestisciUtente } from '../lib/utenti.js';
 import { generaPassword, emailValida, statoUtente } from '../engine/utenti.js';
 import { aiuto } from './aiuto.js';
+import { conferma, chiedi } from './dialogo.js';
 
 export const RUOLI = {
   gestore: { nome: 'Gestore', descr: 'Familiare o consulente: inserisce presenze, conferma cedolini, modifica i dati. Non gestisce gli accessi.' },
@@ -137,7 +138,7 @@ export async function mostraAccessi(root) {
       if (!emailValida(email)) { toast('Email non valida', 'ko'); return; }
       if (email === app.user.email.toLowerCase()) { toast('Sei già il titolare', 'ko'); return; }
       if (password.length < 8) { toast('La password deve avere almeno 8 caratteri', 'ko'); return; }
-      if (!confirm(`Creare l'utente ${email} con il ruolo «${RUOLI[ruolo].nome}»?`)) return;
+      if (!(await conferma(`${email} con il ruolo «${RUOLI[ruolo].nome}».`, { titolo: 'Creare l\'utente?', ok: 'Crea utente' }))) return;
       const btn = form.querySelector('[type=submit]');
       btn.disabled = true;
       try {
@@ -159,33 +160,37 @@ export async function mostraAccessi(root) {
     try { await creaInvito(rid, email, f.ruolo.value); toast('Invito registrato'); mostraAccessi(root); } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   });
   root.querySelectorAll('[data-annulla]').forEach((b) => b.addEventListener('click', async () => {
-    if (!confirm('Annullare l\'invito?')) return;
+    if (!(await conferma('La persona non riceverà l\'accesso.', { titolo: 'Annullare l\'invito?', ok: 'Annulla l\'invito', annulla: 'Indietro', pericolo: true }))) return;
     try { await eliminaInvito(b.dataset.annulla); mostraAccessi(root); } catch (err) { toast(`Errore: ${err.message}`, 'ko'); }
   }));
 
   // ---------- cambio di ruolo ----------
   root.querySelectorAll('[data-ruolo]').forEach((sel) => sel.addEventListener('change', async () => {
     const nuovo = sel.value;
-    if (!confirm(`Cambiare il ruolo di ${sel.dataset.email} da «${RUOLI[sel.dataset.prima]?.nome}» a «${RUOLI[nuovo].nome}»?\n\nDal prossimo accesso vedrà solo ciò che il nuovo ruolo consente.`)) { sel.value = sel.dataset.prima; return; }
+    if (!(await conferma(`${sel.dataset.email}: da «${RUOLI[sel.dataset.prima]?.nome}» a «${RUOLI[nuovo].nome}».\n\nDal prossimo accesso vedrà solo ciò che il nuovo ruolo consente.`, { titolo: 'Cambiare il ruolo?', ok: 'Cambia ruolo' }))) { sel.value = sel.dataset.prima; return; }
     try { await cambiaRuolo(rid, sel.dataset.ruolo, nuovo); toast('Ruolo cambiato'); sel.dataset.prima = nuovo; } catch (err) { sel.value = sel.dataset.prima; toast(`Errore: ${err.message}`, 'ko'); }
   }));
 
   // ---------- password, disattiva, riattiva, elimina ----------
   const DOMANDE = {
-    password: (c) => `Dare a ${c} una nuova password temporanea?\n\nLa vecchia smette di funzionare: ti mostro la nuova da comunicarle.`,
-    disattiva: (c) => `Disattivare ${c}?\n\nNon potrà più entrare (al massimo entro un'ora sui dispositivi già collegati). Ruolo e dati restano: puoi riattivarlo quando vuoi.`,
-    riattiva: (c) => `Riattivare ${c}?\n\nTornerà a entrare con la sua password e il ruolo di prima.`,
-    elimina: (c) => `Eliminare ${c}?\n\nPerde l'accesso e l'operazione non si annulla: per ridarglielo dovrai creare un nuovo utente. Cedolini, orari e firme restano.\n\nSe vuoi solo sospendere l'accesso, usa «Disattiva».`,
+    password: (c) => ['Nuova password temporanea?', `${c}: la vecchia password smette di funzionare. Ti mostro la nuova da comunicarle; al primo accesso le verrà chiesto di sceglierne una sua.`],
+    disattiva: (c) => ['Disattivare l\'utente?', `${c} non potrà più entrare (al massimo entro un'ora sui dispositivi già collegati).\n\nRuolo e dati restano: puoi riattivarlo quando vuoi.`],
+    riattiva: (c) => ['Riattivare l\'utente?', `${c} tornerà a entrare con la sua password e il ruolo di prima.`],
+    elimina: (c) => ['Eliminare l\'utente?', `${c} perde l'accesso e l'operazione non si annulla: per ridarglielo dovrai creare un nuovo utente. Cedolini, orari e firme restano.\n\nSe vuoi solo sospendere l'accesso, usa «Disattiva».`],
   };
+  const OK = { password: 'Nuova password', disattiva: 'Disattiva', riattiva: 'Riattiva', elimina: 'Elimina' };
   const FATTO = { disattiva: 'Utente disattivato', riattiva: 'Utente riattivato', elimina: 'Utente eliminato' };
   root.querySelectorAll('[data-az]').forEach((b) => b.addEventListener('click', async () => {
     const az = b.dataset.az;
     const email = b.dataset.email;
-    if (!confirm(DOMANDE[az](email))) return;
+    const [titolo, testo] = DOMANDE[az](email);
+    if (!(await conferma(testo, { titolo, ok: OK[az], pericolo: az === 'elimina' || az === 'disattiva' }))) return;
     if (az === 'elimina') {
-      const scritta = prompt(`Per confermare scrivi l'email dell'utente:\n${email}`);
+      const scritta = await chiedi(`Per confermare scrivi l'email dell'utente:\n${email}`, {
+        titolo: 'Ultima conferma', ok: 'Elimina per sempre', pericolo: true, placeholder: email,
+        controlla: (v) => (v.trim().toLowerCase() === email.toLowerCase() ? '' : 'L\'email non corrisponde.'),
+      });
       if (scritta === null) return;
-      if (scritta.trim().toLowerCase() !== email.toLowerCase()) { toast('L\'email non corrisponde: utente non eliminato', 'ko'); return; }
     }
     const corpo = { azione: az, rapporto_id: rid, user_id: b.dataset.u };
     if (az === 'password') corpo.password = generaPassword();

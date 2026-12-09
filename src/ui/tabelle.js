@@ -1,5 +1,6 @@
 // Tabelle annuali modificabili: minimi CCNL, contributi INPS, Cassa Colf, inflazione per il TFR.
 import { app, puoModificare, esc, oggiIso, toast } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { TABELLE, tutteLeTabelle, impostaTabellePersonalizzate, tabelleAnno, minimoContrattuale, tipologia } from '../engine/tabelle.js';
 import { condizioniAl } from '../engine/variazioni.js';
 import { quotaScatti } from '../engine/calcolo.js';
@@ -125,7 +126,7 @@ export function mostraTabelle(root, ctx) {
       disegna();
     });
     root.querySelector('.ripristina')?.addEventListener('click', async () => {
-      if (!confirm(`Eliminare i valori ${anno} inseriti e tornare a quelli inclusi nell'app?`)) return;
+      if (!(await conferma(`Eliminare i valori ${anno} inseriti e tornare a quelli inclusi nell'app?`, { titolo: 'Ripristina le tabelle', ok: 'Elimina i valori', pericolo: true }))) return;
       try {
         await eliminaTabelle(app.rapporto.id, anno);
         await ricarica();

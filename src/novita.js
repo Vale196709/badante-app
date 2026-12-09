@@ -3,6 +3,15 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.17.0', data: '2026-12-09', voci: [
+    'Conferme con la grafica dell\'app al posto delle finestre del browser (su iPhone non compare più l\'indirizzo del sito); per la lavoratrice nella sua lingua',
+    'Lavoratrice: sul telefono il nuovo pulsante Profilo (l\'omino in alto) raccoglie lingua, testo più grande, notifiche, password ed Esci',
+    'Pagina di accesso in italiano, rumeno, ucraino, russo e inglese, con «Password dimenticata?»: arriva un link per sceglierne una nuova',
+    'Orari timbrati: «Porta le ore in Presenze» calcola da solo gli straordinari oltre le 40 ore settimanali (+10%, +25%, notturni +50%) e te li mostra prima di inserirli',
+    'Notifiche immediate: al titolare e al gestore quando arriva una richiesta o una firma; alla lavoratrice quando il cedolino è pronto o la richiesta ha risposta',
+    'Testi piccoli un po\' più grandi (almeno 13 px) per leggere meglio date, note e tabelle',
+    'Richiede lo script supabase/11_notifiche.sql e la funzione Supabase «notifica-evento» (passi nel README)',
+  ] },
   { versione: '1.16.0', data: '2026-12-09', voci: [
     'Gestione utenti come in Lemmi: in Impostazioni → Accessi il titolare crea l\'utente direttamente dall\'app (email, nome, ruolo, password temporanea), senza passare da Supabase',
     'Per ogni persona: cambio di ruolo, nuova password, Disattiva / Riattiva ed Elimina (con conferma scrivendo l\'email); stato e ultimo accesso in vista',

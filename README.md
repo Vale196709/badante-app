@@ -72,6 +72,19 @@ Quando il cambiamento è voluto: `AGGIORNA_RIFERIMENTO=1 npm test`, poi controll
    lo verifica la funzione, che poi controlla che chi chiama sia il titolare del rapporto.
 Da quel momento Impostazioni → Accessi crea, modifica, disattiva ed elimina gli utenti (come in Lemmi).
 
+## Notifiche immediate e «Password dimenticata?»: configurazione una tantum (1.17)
+1. Supabase → Database → Extensions: attivare **pg_net** (lo script prova a farlo da solo).
+2. SQL Editor: eseguire `supabase/11_notifiche.sql`.
+3. Edge Functions → Deploy a new function → Via Editor: nome `notifica-evento`, contenuto di
+   `supabase/functions/notifica-evento/index.ts`, Deploy; togliere "Verify JWT with legacy secret"
+   (la chiama il database con un segreto proprio).
+4. Edge Functions → Secrets: `NOTIFICHE_SEGRETO` (una frase lunga a piacere), `VAPID_PUBLIC_KEY`
+   (quella di `.env.production`), `VAPID_PRIVATE_KEY` (la stessa del segreto GitHub), facoltativo `VAPID_EMAIL`.
+5. SQL Editor, una volta: `select public.imposta_notifiche_immediate('https://<progetto>.supabase.co/functions/v1/notifica-evento', '<NOTIFICHE_SEGRETO>');`
+6. «Password dimenticata?»: Authentication → URL Configuration → Site URL e Redirect URLs devono contenere
+   `https://vale196709.github.io/badante-app/`. Con l'invio email gratuito di Supabase i messaggi sono pochi all'ora:
+   se non arrivano, il titolare dà una nuova password da Impostazioni → Accessi.
+
 ## Promemoria: configurazione una tantum
 1. Crea un utente per i promemoria con il ruolo "Sola lettura" (Impostazioni → Accessi → Nuovo utente; prima della 1.16: in Supabase con Auto Confirm e invito).
 2. In GitHub → Settings → Secrets and variables → Actions crea:
