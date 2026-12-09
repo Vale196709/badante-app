@@ -30,7 +30,7 @@ export async function applicaOre(righe) {
       // non sovrascrive ferie, malattia o permessi già inseriti
       if (attuale && ['F', 'M', 'P'].includes(attuale.tipo)) continue;
       giorni[r.data] = ore > 0
-        ? { tipo: 'L', ore, ...(Number(r.extra) > 0 ? { extra: Number(r.extra), extraTipo: r.extra_tipo } : {}), nota: r.notaPresenze || 'Ore segnate dalla lavoratrice' }
+        ? { tipo: 'L', ore, ...(Number(r.extra) > 0 ? { extra: Number(r.extra), extraTipo: r.extra_tipo } : {}), ...(r.straord ? { straord: r.straord } : {}), nota: r.notaPresenze || 'Ore segnate dalla lavoratrice' }
         : { tipo: g.oreProgrammate > 0 && !g.festivita ? 'A' : '', ore: 0, nota: 'Segnato 0 ore dalla lavoratrice' };
       applicate.push(r.data);
     }
@@ -71,7 +71,8 @@ export function cardOre(box, alCambio) {
 
   const ricarica = async () => { app.ore = await caricaOreSegnate(app.rapporto.id); alCambio(); };
   box.querySelector('.approva-ore')?.addEventListener('click', async (e) => {
-    e.currentTarget.disabled = true;
+    const btn = e.currentTarget;
+    btn.disabled = true;
     try {
       const { applicate, bloccati } = await applicaOre(attesa);
       if (applicate.length) await decidiOre(app.rapporto.id, applicate, 'approvata', app.user.email);
@@ -79,7 +80,7 @@ export function cardOre(box, alCambio) {
         ? `Approvate ${applicate.length}. ${bloccati.map((k) => nomeMeseMaiusc(Number(k.slice(5)))).join(', ')}: cedolino già confermato, riaprilo per inserire le ore`
         : `Approvate: ${applicate.length} ${applicate.length === 1 ? 'giorno' : 'giorni'} inseriti nelle presenze`, bloccati.length ? 'ko' : undefined);
       await ricarica();
-    } catch (err) { toast(`Errore: ${err.message}`, 'ko'); e.currentTarget.disabled = false; }
+    } catch (err) { toast(`Errore: ${err.message}`, 'ko'); btn.disabled = false; }
   });
   box.querySelectorAll('[data-rifiuta]').forEach((b) => b.addEventListener('click', async () => {
     try { await decidiOre(app.rapporto.id, [b.dataset.rifiuta], 'rifiutata', app.user.email); toast('Ore rifiutate: la lavoratrice può correggerle'); await ricarica(); }

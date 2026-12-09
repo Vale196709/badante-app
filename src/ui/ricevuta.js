@@ -125,7 +125,8 @@ export function apriLetturaRicevuta(trimestri, alSalvataggio) {
     const [anno, trimestre] = f.trim.value.split('-').map(Number);
     const importo = Number(String(f.importo.value).replace(/\./g, '').replace(',', '.'));
     if (!f.data.value || !(importo >= 0)) { toast('Inserisci data e importo', 'ko'); return; }
-    e.currentTarget.disabled = true;
+    const btn = e.currentTarget;
+    btn.disabled = true;
     try {
       await salvaVersamento(app.rapporto.id, { anno, trimestre, data_pagamento: f.data.value, importo });
       await segnaScadenza(app.rapporto.id, `inps-${anno}-T${trimestre}`, true);
@@ -141,7 +142,7 @@ export function apriLetturaRicevuta(trimestri, alSalvataggio) {
       alSalvataggio();
     } catch (err) {
       toast(`Errore: ${err.message}`, 'ko');
-      e.currentTarget.disabled = false;
+      btn.disabled = false;
     }
   });
   dlg.showModal();

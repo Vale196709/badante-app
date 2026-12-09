@@ -183,3 +183,64 @@ export function controllaTurno(t, altri, adesso = new Date().toISOString()) {
   const sovrapposto = altri.some((x) => x.id !== t.id && x.inizio < fine && (x.fine ?? adesso) > t.inizio);
   return sovrapposto ? 'turnoSovrapposto' : null;
 }
+
+// ---------- Straordinari dagli orari timbrati (1.17) ----------
+const ORA_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' });
+const oraNum = (ms) => Number(ORA_FMT.format(new Date(ms)));
+/** Lunedì (AAAA-MM-GG) della settimana di un giorno. */
+export function lunediDi(iso) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return piuGiorni(iso, -((d.getUTCDay() + 6) % 7));
+}
+
+/**
+ * Ore da pagare come straordinario per i rapporti a ore (non conviventi), giorno per giorno, dagli orari timbrati.
+ * Regole (CCNL art. 15, come nell'editor delle presenze):
+ *  - le prime 40 ore della settimana (lun–sab) sono ordinarie o aggiuntive, a tariffa normale;
+ *  - oltre le 40 ore: dalle 22 alle 6 notturno +50%; di giorno fino alla 44ª ora +10% (oltre40), poi diurno +25%;
+ *  - domeniche e festività restano fuori: sono già pagate +60% in automatico.
+ * La settimana usa anche gli orari dei giorni del mese prima o dopo. Ogni turno conta nel giorno in cui inizia.
+ * @returns {Object<string, {diurno:number, notturno:number, oltre40:number}>} ore per giorno del mese (solo i giorni con straordinari)
+ */
+export function straordinariDaTurni(turni, chiave, { santoPatrono = null } = {}) {
+  const chiusi = turni.filter((t) => t.fine).map((t) => ({ ...t, giorno: t.data ?? dataRoma(t.inizio) }))
+    .sort((a, b) => a.inizio.localeCompare(b.inizio));
+  const feste = new Map();
+  const festivo = (iso) => {
+    const a = Number(iso.slice(0, 4));
+    if (!feste.has(a)) feste.set(a, new Set(festivitaAnno(a)));
+    return feste.get(a).has(iso) || (santoPatrono && iso.slice(5) === santoPatrono);
+  };
+  const domenica = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay() === 0;
+  const settimaneDelMese = new Set(chiusi.filter((t) => t.giorno.startsWith(chiave)).map((t) => lunediDi(t.giorno)));
+  const minuti = {}; // giorno -> { diurno, notturno, oltre40 } in minuti
+  for (const lun of settimaneDelMese) {
+    let contati = 0;
+    for (const t of chiusi.filter((x) => lunediDi(x.giorno) === lun)) {
+      if (domenica(t.giorno) || festivo(t.giorno)) continue;
+      const da = new Date(t.inizio).getTime();
+      const a = new Date(t.fine).getTime();
+      for (let ms = da; ms < a; ms += 60000, contati++) {
+        if (contati < 40 * 60) continue;
+        const h = oraNum(ms);
+        const tipo = h >= 22 || h < 6 ? 'notturno' : contati < 44 * 60 ? 'oltre40' : 'diurno';
+        if (!t.giorno.startsWith(chiave)) continue;
+        minuti[t.giorno] ??= { diurno: 0, notturno: 0, oltre40: 0 };
+        minuti[t.giorno][tipo] += 1;
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(minuti).map(([g, m]) => [g, {
+    diurno: oreDaMinuti(m.diurno), notturno: oreDaMinuti(m.notturno), oltre40: oreDaMinuti(m.oltre40),
+  }]));
+}
+
+/** Ore per Presenze con gli straordinari separati: le ore del giorno restano quelle a tariffa normale. */
+export function orePerPresenzeConStraordinari(riepilogo, straord = {}) {
+  return orePerPresenze(riepilogo).map((r) => {
+    const s = straord[r.data];
+    if (!s) return r;
+    const tot = s.diurno + s.notturno + s.oltre40;
+    return { ...r, ore: Math.round((r.ore - tot) * 100) / 100, straord: s };
+  });
+}

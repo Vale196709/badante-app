@@ -337,10 +337,14 @@ export async function salvaPromemoria(rapportoId, p) {
 export async function caricaDispositivi(rapportoId) {
   return facoltativo(supabase.from('notifiche_dispositivi').select('endpoint, email, dispositivo, created_at, user_id').eq('rapporto_id', rapportoId), []);
 }
-export async function iscriviDispositivo(rapportoId, sub, dispositivo) {
+export async function iscriviDispositivo(rapportoId, sub, dispositivo, lingua = 'it') {
   const j = sub.toJSON();
   await supabase.from('notifiche_dispositivi').delete().eq('endpoint', j.endpoint);
-  ok(await supabase.from('notifiche_dispositivi').insert({ endpoint: j.endpoint, rapporto_id: rapportoId, chiavi: j.keys, dispositivo }));
+  const riga = { endpoint: j.endpoint, rapporto_id: rapportoId, chiavi: j.keys, dispositivo };
+  const r = await supabase.from('notifiche_dispositivi').insert({ ...riga, lingua });
+  // senza lo script 11 la colonna "lingua" non c'è ancora: si iscrive lo stesso
+  if (r.error && /lingua/.test(r.error.message)) ok(await supabase.from('notifiche_dispositivi').insert(riga));
+  else ok(r);
 }
 export async function togliDispositivo(endpoint) {
   ok(await supabase.from('notifiche_dispositivi').delete().eq('endpoint', endpoint));

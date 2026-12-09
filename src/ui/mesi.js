@@ -1,5 +1,6 @@
 // Presenze giorno per giorno e cedolino del mese.
 import { app, catenaCorrente, puoModificare, isFamiliare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, toast } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { calcolaCatena, chiaveMese } from '../engine/catena.js';
 import { giorniMese, TIPI } from '../engine/presenze.js';
 import { nomeFestivita, tipologia } from '../engine/tabelle.js';
@@ -126,7 +127,7 @@ function editorMese(root, ctx, anno, mese) {
         return `<button type="button" class="cella t-${g.tipo || 'R'} ${g.festivita ? 'fest' : ''} ${g.attivo ? '' : 'fuori'} ${cambiato ? 'cambiato' : ''}"
           data-d="${g.data}" ${mod && g.attivo ? '' : 'disabled'} title="${g.festivita ? esc(nomeFestivita(g.data, d.santoPatrono)) : ''}">
           <span class="n">${n}</span>
-          <span class="info">${g.tipo === 'L' || (g.tipo === 'P' && ore) ? `${num(ore, ore % 1 ? 1 : 0)}h` : SIGLE[g.tipo]}${Number(g.extra) ? `<b>+${g.extra}</b>` : ''}</span>
+          <span class="info">${g.tipo === 'L' || (g.tipo === 'P' && ore) ? `${num(ore, ore % 1 ? 1 : 0)}h` : SIGLE[g.tipo]}${((x) => (x ? `<b>+${num(x, x % 1 ? 1 : 0)}</b>` : ''))((Number(g.extra) || 0) + (g.straord ? g.straord.diurno + g.straord.notturno + g.straord.oltre40 : 0))}</span>
         </button>`;
       }).join('');
     cal.querySelectorAll('.cella:not([disabled])').forEach((c) => c.addEventListener('click', () => apriGiorno(c.dataset.d)));
@@ -204,7 +205,7 @@ function editorMese(root, ctx, anno, mese) {
       if (a === 'bonifico') { apriBonifico({ anno, mese, importo: calcola().risultato.netto }); return; }
       if (a === 'bozza') { await salva('bozza'); toast('Bozza salvata'); }
       if (a === 'conferma') {
-        if (!confirm('Confermando il cedolino i valori vengono fissati e la lavoratrice potrà vederlo. Procedere?')) return;
+        if (!(await conferma('I valori vengono fissati e la lavoratrice potrà vedere il cedolino.', { titolo: 'Confermare il cedolino?', ok: 'Conferma cedolino' }))) return;
         await salva('confermato'); toast('Cedolino confermato');
       }
       if (a === 'pagato') { await salva('pagato', az.querySelector('[name=dataPagamento]').value || oggiIso()); toast('Segnato come pagato'); }
@@ -213,7 +214,7 @@ function editorMese(root, ctx, anno, mese) {
         const msg = successivi.length
           ? `Ci sono ${successivi.length} cedolini successivi già confermati: se cambi questo mese, i loro contatori non si aggiornano finché non li riapri. Riaprire comunque?`
           : 'Il cedolino torna in bozza e i valori verranno ricalcolati. Riaprire?';
-        if (!confirm(msg)) return;
+        if (!(await conferma(msg, { titolo: 'Riaprire il cedolino?', ok: 'Riapri' }))) return;
         await salva('bozza'); toast('Cedolino riaperto');
       }
       editorMese(root, ctx, anno, mese);
@@ -235,6 +236,7 @@ function editorMese(root, ctx, anno, mese) {
           <label>Straordinario<input type="number" name="extra" min="0" max="12" step="0.25" inputmode="decimal" value="${g.extra || ''}" placeholder="0" /></label>
           <label>Tipo<select name="extraTipo"><option value="diurno">Diurno +25%</option><option value="notturno" ${g.extraTipo === 'notturno' ? 'selected' : ''}>Notturno +50%</option>${tipologia(dm).mensile ? '' : `<option value="oltre40" ${g.extraTipo === 'oltre40' ? 'selected' : ''}>Dalla 41ª alla 44ª ora settimanale, 6–22 (+10%)</option>`}</select></label>
         </div>
+        ${g.straord ? `<label class="spunta"><input type="checkbox" name="tieni" checked /> Straordinari dagli orari timbrati: ${[[g.straord.oltre40, '+10%'], [g.straord.diurno, '+25%'], [g.straord.notturno, 'notturno +50%']].filter(([h]) => h > 0).map(([h, x]) => `${num(h, 2)} h ${x}`).join(', ')}</label>` : ''}
         <p class="nota">Le ore oltre l'orario programmato, fino a 40 a settimana, sono pagate a tariffa normale (CCNL art. 15); usa "Straordinario" per quelle da maggiorare: oltre le 40 ore e fino alle 44, di giorno, +10%; oltre, +25% di giorno e +50% di notte. Domenica e festività lavorate sono maggiorate del 60% in automatico.</p>
         <label>Nota<input name="nota" value="${esc(g.nota || '')}" placeholder="facoltativa" /></label>
         <div class="riga fine">
@@ -255,8 +257,9 @@ function editorMese(root, ctx, anno, mese) {
       const rec = { tipo: f.tipo.value };
       if (['L', 'P'].includes(rec.tipo)) rec.ore = Number(f.ore.value) || 0;
       if (Number(f.extra.value)) { rec.extra = Number(f.extra.value); rec.extraTipo = f.extraTipo.value; }
+      if (g.straord && rec.tipo === 'L' && f.tieni?.checked) rec.straord = g.straord;
       if (f.nota.value.trim()) rec.nota = f.nota.value.trim();
-      const predef = rec.tipo === (g.oreProgrammate > 0 && !g.festivita ? 'L' : '') && (rec.ore ?? 0) === (rec.tipo === 'L' ? g.oreProgrammate : 0) && !rec.extra && !rec.nota;
+      const predef = rec.tipo === (g.oreProgrammate > 0 && !g.festivita ? 'L' : '') && (rec.ore ?? 0) === (rec.tipo === 'L' ? g.oreProgrammate : 0) && !rec.extra && !rec.straord && !rec.nota;
       if (predef) delete giorniSalvati[data]; else giorniSalvati[data] = rec;
       disegna();
     };

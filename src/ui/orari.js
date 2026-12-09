@@ -2,12 +2,15 @@
 // si registra da solo. Il riepilogo del mese si corregge (lavoratrice fino al 2° giorno lavorativo
 // del mese dopo, titolare e gestore sempre), si firma col dito da entrambi e si stampa in PDF.
 import { app, esc, num, dataIt, oggiIso, toast, puoModificare, nomeMeseMaiusc } from '../stato.js';
+import { conferma } from './dialogo.js';
 import { t, meseT, linguaCorrente } from '../i18n.js';
 import { calendarioMese, oreSettimanali } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
 import {
-  riepilogoMese, statoMese, oraRoma, dataRoma, turnoDaOrari, controllaTurno, minutiTurno, durataTesto, eCorretto, orePerPresenze,
+  riepilogoMese, statoMese, oraRoma, dataRoma, turnoDaOrari, controllaTurno, minutiTurno, durataTesto, eCorretto,
+  straordinariDaTurni, orePerPresenzeConStraordinari,
 } from '../engine/prestazioni.js';
+import { tipologia } from '../engine/tabelle.js';
 import { timbra, caricaPrestazioni, caricaFirmeOrari, salvaPrestazione, eliminaPrestazione, firmaOrari, annullaFirmeOrari } from '../lib/dati.js';
 import { leggiTimbri, mettiTimbroInCoda, svuotaTimbri, inCorsoConCoda } from '../lib/codaTimbri.js';
 import { erroreDiRete } from '../lib/codaOre.js';
@@ -120,21 +123,23 @@ function apriTurno(dlg, { turno = null, data = oggiIso(), avvisoFirme = false },
     const altri = (app.prestazioni || []).filter((p) => p.id !== turno?.id);
     const problema = controllaTurno({ ...x, id: turno?.id }, altri);
     if (problema) { mostraErrore(t(problema)); return; }
-    e.currentTarget.disabled = true;
+    const btn = e.currentTarget;
+    btn.disabled = true;
     try {
       await salvaPrestazione(app.rapporto.id, { id: turno?.id, inizio: x.inizio, fine: x.fine, nota: f.nota.value.trim() });
       dlg.close();
       await alSalvataggio(t('turnoSalvato'));
-    } catch (ex) { mostraErrore(ex.message); e.currentTarget.disabled = false; }
+    } catch (ex) { mostraErrore(ex.message); btn.disabled = false; }
   });
   dlg.querySelector('.elimina')?.addEventListener('click', async (e) => {
-    if (!confirm(t('confermaElimina'))) return;
-    e.currentTarget.disabled = true;
+    const btn = e.currentTarget;
+    if (!(await conferma(t('confermaElimina'), { ok: t('elimina'), pericolo: true }))) return;
+    btn.disabled = true;
     try {
       await eliminaPrestazione(turno.id);
       dlg.close();
       await alSalvataggio(t('turnoEliminato'));
-    } catch (ex) { mostraErrore(ex.message); e.currentTarget.disabled = false; }
+    } catch (ex) { mostraErrore(ex.message); btn.disabled = false; }
   });
   dlg.showModal();
 }
@@ -289,7 +294,7 @@ export function mostraOrari(root, ctx) {
   if (!mesi.length) mesi.push(chiaveDi(d.dataAssunzione));
   if (!mesi.includes(meseGest)) meseGest = mesi[mesi.length - 1];
   const dm = datiMese(meseGest);
-  const { rie, st, firma, anno, mese } = dm;
+  const { rie, st, firma, anno, mese, chiave } = dm;
   const mod = puoModificare();
   const aperta = (app.prestazioni || []).find((p) => !p.fine);
   const diff = rie.ore - rie.previste;
@@ -344,22 +349,30 @@ export function mostraOrari(root, ctx) {
     });
   });
   root.querySelector('.annulla-firme')?.addEventListener('click', async () => {
-    if (!confirm('Annullare le firme di questo mese? Lavoratrice e datore dovranno firmare di nuovo.')) return;
+    if (!(await conferma('Lavoratrice e datore dovranno firmare di nuovo.', { titolo: 'Annullare le firme del mese?', ok: 'Annulla le firme', annulla: 'Indietro', pericolo: true }))) return;
     try { await annullaFirmeOrari(app.rapporto.id, anno, mese); await dopo('Firme annullate'); } catch (e) { toast(`Errore: ${e.message}`, 'ko'); }
   });
   root.querySelector('.porta-presenze')?.addEventListener('click', async (e) => {
-    const righe = orePerPresenze(rie);
+    // rapporti a ore: le ore oltre le 40 settimanali diventano straordinari (+10%, +25%, +50%); conviventi a mano
+    const mensile = tipologia(app.rapporto.dati).mensile;
+    const straord = mensile ? {} : straordinariDaTurni(app.prestazioni || [], chiave, { santoPatrono: app.rapporto.dati.santoPatrono });
+    const righe = orePerPresenzeConStraordinari(rie, straord);
+    const tot = Object.values(straord).reduce((x, v) => ({ diurno: x.diurno + v.diurno, notturno: x.notturno + v.notturno, oltre40: x.oltre40 + v.oltre40 }), { diurno: 0, notturno: 0, oltre40: 0 });
+    const parti = [[tot.oltre40, 'dalla 41ª alla 44ª ora, di giorno (+10%)'], [tot.diurno, 'oltre la 44ª ora, di giorno (+25%)'], [tot.notturno, 'di notte, tra le 22 e le 6 (+50%)']].filter(([h]) => h > 0);
     const senza = rie.giorni.filter((g) => g.attivo && g.previste > 0 && !g.turni.length && g.data <= oggi).length;
     const msg = `Inserire nelle presenze di ${nomeMeseMaiusc(mese).toLowerCase()} le ore di ${righe.length} ${righe.length === 1 ? 'giorno' : 'giorni'} (${num(rie.ore, 2)} h)?`
+      + (parti.length ? `\n\nOltre le 40 ore settimanali, come straordinario:\n${parti.map(([h, d]) => `• ${num(h, 2)} h ${d}`).join('\n')}` : '')
+      + (mensile ? '\n\nRapporto a paga mensile: eventuali straordinari si segnano a mano in Presenze.' : '')
       + (senza ? `\n\n${senza} ${senza === 1 ? 'giorno previsto non ha' : 'giorni previsti non hanno'} orari: in Presenze restano come da orario, controllali.` : '')
       + (rie.aperti ? '\n\nLe prestazioni ancora in corso non vengono contate.' : '');
-    if (!confirm(msg)) return;
-    e.currentTarget.disabled = true;
+    const btn = e.currentTarget;
+    if (!(await conferma(msg, { titolo: 'Portare le ore in Presenze?', ok: 'Inserisci le ore' }))) return;
+    btn.disabled = true;
     try {
       const { applicate, bloccati } = await applicaOre(righe.map((r) => ({ ...r, notaPresenze: 'Orari timbrati' })));
       toast(bloccati.length ? 'Cedolino già confermato: riaprilo in Presenze per inserire le ore' : `Ore inserite in Presenze: ${applicate.length} ${applicate.length === 1 ? 'giorno' : 'giorni'}`, bloccati.length ? 'ko' : 'ok');
       ridisegna();
-    } catch (err) { toast(`Errore: ${err.message}`, 'ko'); e.currentTarget.disabled = false; }
+    } catch (err) { toast(`Errore: ${err.message}`, 'ko'); btn.disabled = false; }
   });
 }
 

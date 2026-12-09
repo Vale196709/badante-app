@@ -5,7 +5,8 @@
 //         'A' assenza non retribuita · '' giorno senza lavoro programmato
 //   ore   per 'L' ore lavorate (oltre l'orario programmato diventano ore aggiuntive);
 //         per 'P' ore di permesso (le restanti del giorno si considerano lavorate)
-//   extra ore di straordinario aggiunte, con extraTipo 'diurno' | 'notturno'
+//   extra ore di straordinario aggiunte, con extraTipo 'diurno' | 'notturno' | 'oltre40'
+//   straord { diurno, notturno, oltre40 } ore di straordinario calcolate dagli orari timbrati (1.17)
 // I giorni senza record seguono l'orario programmato (lavorato, o festività se festivo).
 
 import { calendarioMese } from './calcolo.js';
@@ -78,6 +79,8 @@ export function presenzeDaGiorni(rapporto, anno, mese, salvati = {}, extra = {},
     }
     const ex = Number(g.extra) || 0;
     if (ex > 0) straordinari[['notturno', 'oltre40'].includes(g.extraTipo) ? g.extraTipo : 'diurno'] += ex;
+    // 1.17: straordinari calcolati dagli orari timbrati (anche di più tipi nello stesso giorno)
+    if (g.tipo === 'L' && g.straord) for (const k of ['diurno', 'notturno', 'oltre40']) straordinari[k] += Number(g.straord[k]) || 0;
   }
 
   const ultimo = giorni[giorni.length - 1];

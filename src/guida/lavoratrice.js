@@ -4,7 +4,7 @@ import { passi, punti, nota, b } from './aiuti.js';
 
 const it = [
   { id: 'lav-app', titolo: 'L\'app in breve', sezioni: ['lavoratrice', 'info'], html: `
-    <p>Con questa app ricevi i cedolini, segni le ore e chiedi ferie e permessi. In alto puoi scegliere la lingua e ingrandire il testo con ${b('A+')}. Il piccolo ${b('?')} accanto a un titolo spiega in breve cosa fare. Per cambiare la password tocca ${b('Cambia la password')} in fondo a «I miei cedolini».</p>
+    <p>Con questa app ricevi i cedolini, segni le ore e chiedi ferie e permessi. Il piccolo ${b('?')} accanto a un titolo spiega in breve cosa fare. In alto a destra il pulsante ${b('Profilo')} (l'omino) raccoglie lingua, testo più grande, notifiche (cedolino pronto, risposte alle richieste), cambio della password ed ${b('Esci')}; sul computer sono nella colonna a sinistra.</p>
     ${punti(`${b('I miei cedolini')}: stipendi del mese, ferie e TFR.`, `${b('Le mie ore')}: inizio e fine del lavoro, con il riepilogo del mese.`, `${b('Ferie e permessi')}: le tue richieste.`, `${b('Documenti')}: i documenti che il datore condivide con te.`)}` },
   { id: 'lav-ore', titolo: 'Segnare inizio e fine del lavoro', sezioni: ['lavOre'], html: `
     ${passi(`Quando cominci apri ${b('Le mie ore')} e premi ${b('Inizio prestazione')}: l'ora si registra da sola.`, `Quando finisci premi ${b('Fine prestazione')}.`, `Sotto trovi il ${b('Riepilogo del mese')}: se hai dimenticato un pulsante tocca l'orario per correggerlo, oppure ${b('Aggiungi un orario')}.`, `A mese finito premi ${b('Firma il riepilogo')} e firma con il dito.`)}
@@ -20,7 +20,7 @@ const it = [
 
 const ro = [
   { id: 'lav-app', titolo: 'Aplicația pe scurt', sezioni: ['lavoratrice', 'info'], html: `
-    <p>Cu această aplicație primești fluturașii, notezi orele și ceri concediu sau învoiri. Sus poți alege limba și poți mări textul cu ${b('A+')}. Micul ${b('?')} de lângă un titlu îți explică pe scurt ce ai de făcut. Ca să schimbi parola, atinge ${b('Schimbă parola')} jos, în „Fluturașii mei”.</p>
+    <p>Cu această aplicație primești fluturașii, notezi orele și ceri concediu sau învoiri. Micul ${b('?')} de lângă un titlu îți explică pe scurt ce ai de făcut. Sus, în dreapta, butonul ${b('Profil')} (omulețul) are limba, textul mai mare, notificările (fluturaș gata, răspunsuri la cereri), schimbarea parolei și ${b('Ieșire')}; pe calculator le găsești în coloana din stânga.</p>
     ${punti(`${b('Fluturașii mei')}: salariile lunii, concediul și TFR.`, `${b('Orele mele')}: orele lucrate în fiecare zi.`, `${b('Concedii și învoiri')}: cererile tale.`, `${b('Documente')}: documentele pe care angajatorul le partajează cu tine.`)}` },
   { id: 'lav-ore', titolo: 'Notează începutul și sfârșitul lucrului', sezioni: ['lavOre'], html: `
     ${passi(`Când începi, deschide ${b('Orele mele')} și apasă ${b('Început de lucru')}: ora se înregistrează singură.`, `Când termini, apasă ${b('Sfârșit de lucru')}.`, `Dedesubt găsești ${b('Rezumatul lunii')}: dacă ai uitat un buton, atinge orarul ca să-l corectezi sau apasă ${b('Adaugă un orar')}.`, `La sfârșitul lunii apasă ${b('Semnează rezumatul')} și semnează cu degetul.`)}
@@ -36,7 +36,7 @@ const ro = [
 
 const uk = [
   { id: 'lav-app', titolo: 'Коротко про застосунок', sezioni: ['lavoratrice', 'info'], html: `
-    <p>У цьому застосунку ви отримуєте розрахункові листи, відмічаєте години й просите відпустку чи відгул. Угорі можна вибрати мову та збільшити текст кнопкою ${b('A+')}. Маленький ${b('?')} біля заголовка коротко пояснює, що робити. Щоб змінити пароль, торкніться ${b('Змінити пароль')} унизу сторінки «Мої розрахункові листи».</p>
+    <p>У цьому застосунку ви отримуєте розрахункові листи, відмічаєте години й просите відпустку чи відгул. Маленький ${b('?')} біля заголовка коротко пояснює, що робити. Угорі праворуч кнопка ${b('Профіль')} (чоловічок) містить мову, більший текст, сповіщення (готовий лист, відповіді на запити), зміну пароля та ${b('Вийти')}; на комп'ютері вони в колонці ліворуч.</p>
     ${punti(`${b('Мої розрахункові листи')}: зарплата за місяць, відпустка і TFR.`, `${b('Мої години')}: відпрацьовані години щодня.`, `${b('Відпустки та відгули')}: ваші запити.`, `${b('Документи')}: документи, якими з вами поділився роботодавець.`)}` },
   { id: 'lav-ore', titolo: 'Як відмічати початок і кінець роботи', sezioni: ['lavOre'], html: `
     ${passi(`Коли починаєте, відкрийте ${b('Мої години')} і натисніть ${b('Початок роботи')}: час запишеться сам.`, `Коли закінчуєте, натисніть ${b('Кінець роботи')}.`, `Нижче є ${b('Підсумок місяця')}: якщо ви забули натиснути кнопку, торкніться запису, щоб виправити його, або натисніть ${b('Додати запис')}.`, `Наприкінці місяця натисніть ${b('Підписати підсумок')} і підпишіть пальцем.`)}
@@ -52,7 +52,7 @@ const uk = [
 
 const ru = [
   { id: 'lav-app', titolo: 'Коротко о приложении', sezioni: ['lavoratrice', 'info'], html: `
-    <p>В этом приложении вы получаете расчётные листы, отмечаете часы и просите отпуск или отгул. Вверху можно выбрать язык и увеличить текст кнопкой ${b('A+')}. Маленький ${b('?')} рядом с заголовком кратко объясняет, что делать. Чтобы сменить пароль, нажмите ${b('Сменить пароль')} внизу страницы «Мои расчётные листы».</p>
+    <p>В этом приложении вы получаете расчётные листы, отмечаете часы и просите отпуск или отгул. Маленький ${b('?')} рядом с заголовком кратко объясняет, что делать. Вверху справа кнопка ${b('Профиль')} (человечек) содержит язык, крупный текст, уведомления (готовый лист, ответы на запросы), смену пароля и ${b('Выйти')}; на компьютере они в колонке слева.</p>
     ${punti(`${b('Мои расчётные листы')}: зарплата за месяц, отпуск и TFR.`, `${b('Мои часы')}: отработанные часы за каждый день.`, `${b('Отпуска и отгулы')}: ваши запросы.`, `${b('Документы')}: документы, которыми с вами поделился работодатель.`)}` },
   { id: 'lav-ore', titolo: 'Как отмечать начало и конец работы', sezioni: ['lavOre'], html: `
     ${passi(`Когда начинаете, откройте ${b('Мои часы')} и нажмите ${b('Начало работы')}: время запишется само.`, `Когда заканчиваете, нажмите ${b('Конец работы')}.`, `Ниже есть ${b('Сводка за месяц')}: если вы забыли нажать кнопку, нажмите на запись, чтобы исправить её, или нажмите ${b('Добавить запись')}.`, `В конце месяца нажмите ${b('Подписать сводку')} и подпишите пальцем.`)}
@@ -68,7 +68,7 @@ const ru = [
 
 const en = [
   { id: 'lav-app', titolo: 'The app in short', sezioni: ['lavoratrice', 'info'], html: `
-    <p>With this app you receive your payslips, record your hours and ask for holidays or leave. At the top you can choose the language and make the text bigger with ${b('A+')}. The small ${b('?')} next to a title briefly explains what to do. To change your password, tap ${b('Change password')} at the bottom of "My payslips".</p>
+    <p>With this app you receive your payslips, record your hours and ask for holidays or leave. The small ${b('?')} next to a title briefly explains what to do. At the top right, the ${b('Profile')} button (the little person) has the language, bigger text, notifications (payslip ready, answers to requests), password change and ${b('Log out')}; on a computer they are in the left column.</p>
     ${punti(`${b('My payslips')}: monthly pay, holidays and TFR.`, `${b('My hours')}: when you start and finish work, with the monthly summary.`, `${b('Holidays and leave')}: your requests.`, `${b('Documents')}: documents your employer shares with you.`)}` },
   { id: 'lav-ore', titolo: 'Recording when you start and finish', sezioni: ['lavOre'], html: `
     ${passi(`When you start, open ${b('My hours')} and press ${b('Start work')}: the time is recorded automatically.`, `When you finish, press ${b('Finish work')}.`, `Below you find the ${b('Monthly summary')}: if you forgot a button, tap the time to correct it, or press ${b('Add a time')}.`, `When the month is over press ${b('Sign the summary')} and sign with your finger.`)}

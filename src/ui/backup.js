@@ -1,6 +1,7 @@
 // Backup: copia completa dei dati (con o senza i file dell'archivio), cedolini per Excel,
 // ripristino con anteprima nel rapporto attuale o come nuovo rapporto.
 import { app, isTitolare, catenaCorrente, oggiIso, toast, esc, dataIt, nomeRapporto } from '../stato.js';
+import { conferma, chiedi } from './dialogo.js';
 import { esportaTutto, importaTutto, descriviBackup } from '../lib/dati.js';
 import { eCifrato, decifraBackup } from '../lib/cifra.js';
 import { fmtNum } from '../engine/formato.js';
@@ -74,7 +75,7 @@ export function mostraBackup(root) {
     try {
       b = JSON.parse(await file.text());
       if (eCifrato(b)) {
-        const pw = prompt('Password del backup (quella del segreto BACKUP_PASSWORD su GitHub):');
+        const pw = await chiedi('Inserisci la password del backup: è quella del segreto BACKUP_PASSWORD su GitHub.', { titolo: 'Backup cifrato', tipo: 'password', etichetta: 'Password del backup', ok: 'Apri il backup' });
         if (!pw) { box.innerHTML = ''; e.target.value = ''; return; }
         box.innerHTML = '<p class="nota">Decifro il backup…</p>';
         b = await decifraBackup(b, pw);
@@ -106,7 +107,7 @@ export function mostraBackup(root) {
       const domanda = nuovo
         ? `Creare un nuovo rapporto per ${info.lavoratrice} con i dati del backup?`
         : `Sostituire i dati di ${nomeRapporto(app.rapporto)} con quelli del backup del ${dataIt(info.data)}? L'operazione non si può annullare: se vuoi, scarica prima un backup di sicurezza.`;
-      if (!confirm(domanda)) return;
+      if (!(await conferma(domanda, { titolo: nuovo ? 'Nuovo rapporto dal backup' : 'Sostituire i dati?', ok: nuovo ? 'Ripristina' : 'Sostituisci', pericolo: !nuovo }))) return;
       const esito = box.querySelector('.esito-import');
       box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
       try {
