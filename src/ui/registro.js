@@ -6,7 +6,7 @@ import { nomeMese } from '../engine/scadenze.js';
 
 const TABELLE = {
   rapporti: 'Dati del rapporto', cedolini: 'Presenze e cedolino', scadenze_fatte: 'Scadenza', tabelle_annuali: 'Tabelle annuali',
-  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', prestazioni: 'Orario di lavoro', prestazioni_firme: 'Firma degli orari', accessi: 'Accesso',
+  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', prestazioni: 'Orario di lavoro', prestazioni_firme: 'Firma degli orari', accessi: 'Accesso', utenti: 'Utente',
 };
 const AZIONI = { INSERT: 'aggiunto', UPDATE: 'modificato', DELETE: 'eliminato' };
 const CAMPI = {
@@ -29,7 +29,8 @@ function oggetto(r) {
 function descrizione(r) {
   const d = r.dettaglio || {};
   const parti = [];
-  if (r.azione === 'UPDATE' && d.stato_prima) parti.push(`da ${STATI[d.stato_prima] || d.stato_prima} a ${STATI[d.stato] || d.stato}`);
+  if (r.tabella === 'utenti' && d.operazione) parti.push(d.operazione);
+  else if (r.azione === 'UPDATE' && d.stato_prima) parti.push(`da ${STATI[d.stato_prima] || d.stato_prima} a ${STATI[d.stato] || d.stato}`);
   else if (r.azione === 'UPDATE' && r.campi?.length) parti.push(r.campi.map((c) => CAMPI[c] || c).join(', '));
   else if (d.stato && r.azione === 'INSERT') parti.push(STATI[d.stato] || d.stato);
   if (d.ore != null) parti.push(`${String(d.ore).replace('.', ',')} h`);
@@ -78,7 +79,7 @@ export async function mostraRegistro(root) {
         <ul class="gruppo registro">
           ${lista.map((r) => `<li class="riga-info registro-riga">
             <span class="ora">${fmtOra.format(new Date(r.quando))}</span>
-            <span class="corpo"><strong>${esc(TABELLE[r.tabella] || r.tabella)}${oggetto(r) ? ` · ${esc(oggetto(r))}` : ''}</strong> ${AZIONI[r.azione]}
+            <span class="corpo"><strong>${esc(TABELLE[r.tabella] || r.tabella)}${oggetto(r) ? ` · ${esc(oggetto(r))}` : ''}</strong> ${r.tabella === 'utenti' ? '' : AZIONI[r.azione]}
               ${descrizione(r) ? `<br><small>${esc(descrizione(r))}</small>` : ''}<br><small class="chi">${esc(r.chi || '')}</small></span>
           </li>`).join('')}
         </ul>`).join('') : '<p class="vuoto">Nessuna modifica registrata finora.</p>'}

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase.js';
 import { VERSIONE, dataBuildIt } from '../novita.js';
 import { apriSchedaImpostazioni } from './schede.js';
 import { sbloccoAttivo } from '../lib/sblocco.js';
+import { apriCambioPassword } from './password.js';
 
 const RUOLI = { titolare: 'Titolare', gestore: 'Gestore', lettore: 'Sola lettura', lavoratrice: 'Lavoratrice', familiare: 'Familiare' };
 
@@ -37,6 +38,7 @@ export function mostraAltro(root, { vai, scegliRapporto }) {
     <ul class="gruppo">
       <li class="riga-info"><span>${esc(app.user.email)}</span><small>${RUOLI[app.rapporto.ruolo]}</small></li>
       ${fam ? '' : riga('data-sicurezza', 'scudo', '#1e4e8c', 'Sicurezza', sbloccoAttivo(app.user) ? 'Sblocco con Face ID attivo' : 'Resta collegato, Face ID, testo più grande')}
+      ${riga('data-password', 'chiave', '#8691a8', 'Cambia password', '', false)}
       ${riga('data-esci', 'esci', '#ff3b30', 'Esci', '', false)}
     </ul>
     <ul class="gruppo">
@@ -46,5 +48,6 @@ export function mostraAltro(root, { vai, scegliRapporto }) {
   root.querySelectorAll('[data-rapporto]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.rapporto !== app.rapporto.id) scegliRapporto(b.dataset.rapporto); }));
   root.querySelector('[data-nuovo]')?.addEventListener('click', () => scegliRapporto(null));
   root.querySelector('[data-sicurezza]')?.addEventListener('click', () => { apriSchedaImpostazioni('sicurezza'); vai('impostazioni'); });
+  root.querySelector('[data-password]').addEventListener('click', () => apriCambioPassword());
   root.querySelector('[data-esci]').addEventListener('click', () => supabase.auth.signOut());
 }

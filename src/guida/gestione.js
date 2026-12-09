@@ -266,13 +266,23 @@ export const CAPITOLI_GESTIONE = [
         `<strong>Gestore</strong>: un familiare o un consulente che inserisce presenze e conferma cedolini al posto tuo; non gestisce gli accessi.`,
         `<strong>Sola lettura</strong>: vede tutto; è il ruolo dell'utente automatico dei promemoria. Non darlo ai familiari.`,
       )}
-      <h3>Aggiungere una persona</h3>
+      <h3>Creare un utente</h3>
       ${passi(
-        `In Supabase apri <strong>Authentication → Users → Add user → Create new user</strong>, inserisci email e password provvisoria e spunta <strong>Auto Confirm User</strong>.`,
-        `Nell'app apri ${via('Impostazioni', 'Accessi')}, scrivi la stessa email, scegli il ruolo e premi ${b('Invia invito')}.`,
-        `Comunica alla persona indirizzo dell'app, email e password. Al primo accesso l'invito diventa attivo.`,
+        `Apri ${via('Impostazioni', 'Accessi')} e, in ${b('Nuovo utente')}, scrivi l'email e, se vuoi, il nome (es. «Muoara»).`,
+        `Scegli il ruolo. La password temporanea è già pronta: ${b('Genera')} ne crea un'altra.`,
+        `Premi ${b('Crea utente')} e conferma. Compaiono email e password: ${b('Copia')} le copia insieme all'indirizzo dell'app, da mandare alla persona.`,
       )}
-      ${nota('Per togliere un accesso premi ' + b('Revoca') + ': la persona non vedrà più nulla del rapporto.')}`,
+      ${nota('La password si vede una volta sola. Al primo accesso l\'app chiede alla persona di sceglierne una sua (finché non lo fa, accanto al nome vedi «Password temporanea»). Se la perde, usa ' + b('Nuova password') + '.')}
+      <h3>Gestire chi ha già accesso</h3>
+      ${punti(
+        `<strong>Ruolo</strong>: cambialo dal menu accanto alla persona; vale dal suo prossimo accesso.`,
+        `<strong>Nuova password</strong>: la vecchia smette di funzionare e l'app ti mostra quella nuova.`,
+        `<strong>Disattiva</strong>: la persona non entra più, ma resta tutto; ${b('Riattiva')} le ridà l'accesso com'era. Usalo per esempio durante una sostituzione.`,
+        `<strong>Elimina</strong>: toglie l'utente per sempre; per sicurezza ti chiede di scrivere la sua email. Cedolini, orari e firme restano.`,
+        `Accanto a ogni persona vedi lo stato (Attivo, Mai entrato, Disattivato) e l'ultimo accesso. Ogni operazione va nel ${b('Registro')}.`,
+      )}
+      ${evita('Da evitare', 'Eliminare la lavoratrice a fine rapporto se potrebbe servirle rivedere cedolini o firme: meglio ' + b('Disattiva') + '.')}
+      ${nota('La prima volta va attivata su Supabase: script ' + '<code>10_utenti.sql</code>' + ' e funzione «gestisci-utenti» (passi in fondo alla pagina Accessi).')}`,
   },
   {
     id: 'sicurezza',
@@ -283,6 +293,7 @@ export const CAPITOLI_GESTIONE = [
         `<strong>Backup automatico</strong>: ogni domenica arriva per email un file .badante cifrato con la tua password di backup. Conservalo.`,
         `<strong>Backup a mano</strong>: ${via('Impostazioni', 'Backup')} → ${b('Backup completo')}; ${b('Cedolini per Excel')} scarica un CSV.`,
         `<strong>Ripristino</strong>: nella stessa pagina scegli il file; vedi un'anteprima e decidi se sostituire il rapporto o crearne uno nuovo.`,
+        `<strong>Password</strong>: la cambi in ${via('Impostazioni', 'Sicurezza')} (sul telefono anche da ${b('Altro')} → ${b('Cambia password')}); ti chiede prima quella attuale.`,
         `<strong>Sicurezza</strong>: in ${via('Impostazioni', 'Sicurezza')} puoi attivare lo sblocco con Face ID o impronta su questo dispositivo, scegliere se restare collegato e ingrandire il testo.`,
         `<strong>Registro</strong>: chi ha modificato cosa e quando, più gli errori dell'app, conservati 90 giorni.`,
       )}

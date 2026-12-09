@@ -64,8 +64,16 @@ e lo segnala.
 `test/riferimento/regressione.json`: se una modifica cambia anche un centesimo il test fallisce.
 Quando il cambiamento è voluto: `AGGIORNA_RIFERIMENTO=1 npm test`, poi controllare `git diff`.
 
+## Gestione utenti: configurazione una tantum (1.16)
+1. SQL Editor di Supabase: eseguire `supabase/10_utenti.sql`.
+2. Edge Functions → Deploy a new function → Via Editor: nome `gestisci-utenti`, contenuto di
+   `supabase/functions/gestisci-utenti/index.ts`, Deploy.
+3. Nelle impostazioni della funzione togliere "Verify JWT with legacy secret": il token dell'utente
+   lo verifica la funzione, che poi controlla che chi chiama sia il titolare del rapporto.
+Da quel momento Impostazioni → Accessi crea, modifica, disattiva ed elimina gli utenti (come in Lemmi).
+
 ## Promemoria: configurazione una tantum
-1. In Supabase crea un utente per i promemoria (Auto Confirm) e invitalo nell'app come "Sola lettura".
+1. Crea un utente per i promemoria con il ruolo "Sola lettura" (Impostazioni → Accessi → Nuovo utente; prima della 1.16: in Supabase con Auto Confirm e invito).
 2. In GitHub → Settings → Secrets and variables → Actions crea:
    `PROMEMORIA_EMAIL`, `PROMEMORIA_PASSWORD` (l'utente del punto 1),
    `GMAIL_USER`, `GMAIL_APP_PASSWORD` (password per le app di Google),
