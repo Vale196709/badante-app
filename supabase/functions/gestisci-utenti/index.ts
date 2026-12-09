@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       if (password.length < 8) return risposta({ errore: 'La password deve avere almeno 8 caratteri.' }, 400);
 
       const { data: nuovo, error: eNuovo } = await admin.auth.admin.createUser({
-        email, password, email_confirm: true, user_metadata: nome ? { nome } : {},
+        email, password, email_confirm: true, user_metadata: { ...(nome ? { nome } : {}), cambia_password: true }, // al primo accesso l'app chiede di cambiarla
       });
       if (eNuovo || !nuovo?.user) {
         const msg = eNuovo?.message || 'errore';
@@ -106,7 +106,9 @@ Deno.serve(async (req) => {
     if (azione === 'password') {
       const password = String(b.password || '');
       if (password.length < 8) return risposta({ errore: 'La password deve avere almeno 8 caratteri.' }, 400);
-      const { error } = await admin.auth.admin.updateUserById(userId, { password });
+      const { data: dati } = await admin.auth.admin.getUserById(userId);
+      const meta = { ...(dati?.user?.user_metadata || {}), cambia_password: true }; // al prossimo accesso l'app chiede di cambiarla
+      const { error } = await admin.auth.admin.updateUserById(userId, { password, user_metadata: meta });
       if (error) return risposta({ errore: 'Password non cambiata: ' + error.message }, 500);
       await annota(acc.email, { operazione: 'password reimpostata' });
       return risposta({ ok: true });

@@ -25,6 +25,7 @@ import { mostraLavoratrice, mostraRichiesteLavoratrice, mostraDocumentiLavoratri
 import { mostraOrariLavoratrice, mostraOrari } from './ui/orari.js';
 import { caricaPrestazioni, caricaFirmeOrari } from './lib/dati.js';
 import { mostraBenvenuto, benvenutoVisto } from './ui/benvenuto.js';
+import { apriCambioPassword, deveCambiarePassword, richiestaRimandata, testi as testiPassword } from './ui/password.js';
 import { mostraCoseDaFare, datiCoseDaFare, haAccessoLavoratrice } from './ui/cosefare.js';
 import { percorsoInizio } from './engine/workflow.js';
 
@@ -210,6 +211,7 @@ function disegnaApp() {
           <small>${esc(user.email)}</small>
           <small class="autore">Sviluppata da Valentino</small>
           <button type="button" class="link versione" data-s="info">Versione ${esc(VERSIONE)} · ${esc(dataBuildIt().split(' alle')[0])}</button>
+          <button type="button" class="piede-password cambia-password">${ICONE.chiave}<span>${esc(testiPassword().titolo)}</span></button>
           <button type="button" class="esci">${ICONE.esci}<span>${lav ? t('esci') : 'Esci'}</span></button>
         </div>
       </aside>
@@ -235,7 +237,10 @@ function disegnaApp() {
   root.querySelectorAll('.esci').forEach((b) => b.addEventListener('click', () => supabase.auth.signOut()));
   // "?": apre la Guida sul capitolo della pagina (per la lavoratrice nella sua lingua; da lì può rivedere il benvenuto)
   root.querySelectorAll('.aiuto, .aiuto-pagina').forEach((x) => x.addEventListener('click', () => apriGuida(sezione)));
+  root.querySelectorAll('.cambia-password').forEach((b) => b.addEventListener('click', () => apriCambioPassword()));
   if (lav && !benvenutoVisto()) setTimeout(() => mostraBenvenuto({ allaFine: disegnaApp }), 300);
+  // password temporanea data dal titolare: si chiede di cambiarla (dopo il benvenuto, per la lavoratrice)
+  else if (deveCambiarePassword() && !richiestaRimandata() && !document.querySelector('.foglio-password')) setTimeout(() => apriCambioPassword({ primoAccesso: true }), 400);
   root.querySelector('.testo-piu')?.addEventListener('click', (e) => {
     const v = impostaLeggibilita({ grande: !leggiLeggibilita().grande });
     e.currentTarget.classList.toggle('attivo', v.grande);

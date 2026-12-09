@@ -31,5 +31,15 @@ export const emailValida = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || 
 export function statoUtente(u) {
   if (u.disattivato) return { testo: 'Disattivato', classe: 'off' };
   if (!u.ultimo_accesso) return { testo: 'Mai entrato', classe: 'attesa' };
+  if (u.password_temporanea) return { testo: 'Password temporanea', classe: 'attesa' };
   return { testo: 'Attivo', classe: 'on' };
+}
+
+/** Controllo del cambio di password: null se va bene, altrimenti la chiave del messaggio. */
+export function controllaNuovaPassword({ attuale, nuova, ripeti, serveAttuale = true }) {
+  if (serveAttuale && !attuale) return 'vuota';
+  if (!nuova || nuova.length < 8) return 'corta';
+  if (nuova !== ripeti) return 'diverse';
+  if (serveAttuale && nuova === attuale) return 'uguale';
+  return null;
 }

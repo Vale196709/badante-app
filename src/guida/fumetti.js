@@ -69,6 +69,7 @@ export const FUMETTI_GESTIONE = {
   promEmail: { cap: 'scadenze', t: 'Promemoria per email ogni mattina, qualche giorno prima di ogni scadenza.' },
   promNotifiche: { cap: 'scadenze', t: 'Notifiche su questo telefono. Vanno attivate dall\'app installata sulla schermata Home.' },
   sicLeggibilita: { cap: 'sicurezza', t: 'Testo più grande e contrasto alto, solo su questo dispositivo.' },
+  sicPassword: { cap: 'sicurezza', t: 'Cambia la tua password: prima scrivi quella attuale. Vale su tutti i dispositivi.' },
   sicDispositivo: { cap: 'sicurezza', t: 'Rimani collegato senza riscrivere la password ogni volta.' },
   sicSblocco: { cap: 'sicurezza', t: 'Blocca l\'app con Face ID o impronta: si sblocca solo su questo dispositivo.' },
 };

@@ -6,6 +6,8 @@ import { firmaRicevutaConFirma, creaRichiesta, ritiraRichiesta, caricaRichieste 
 const stampaCedolino = async (...a) => (await import('./stampe.js')).stampaCedolino(...a);
 import { apriFile } from './apriFile.js';
 import { t, meseT, linguaCorrente } from '../i18n.js';
+import { apriCambioPassword, testi as testiPassword } from './password.js';
+import { ICONE } from './icone.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
 import { aiuto } from './aiuto.js';
@@ -41,8 +43,9 @@ export function mostraLavoratrice(root, ctx) {
   const { ricaricaDati } = ctx;
   const visibili = app.cedolini.filter((c) => c.stato !== 'bozza').sort((a, b) => b.anno - a.anno || b.mese - a.mese);
   if (!visibili.length) {
-    root.innerHTML = `${cardDaFare(visibili)}<p class="vuoto">${t('nessunCedolino')}</p>`;
+    root.innerHTML = `${cardDaFare(visibili)}<p class="vuoto">${t('nessunCedolino')}</p>${piedePassword()}`;
     collegaVaiOre(root, ctx);
+    collegaPassword(root);
     return;
   }
   const ultimo = visibili[0].risultato.contatori;
@@ -71,7 +74,9 @@ export function mostraLavoratrice(root, ctx) {
           </span>
         </li>`).join('')}
     </ul>
+    ${piedePassword()}
     <dialog class="dlg-firma"></dialog>`;
+  collegaPassword(root);
 
   root.querySelectorAll('[data-vedi]').forEach((b) => b.addEventListener('click', () => {
     const c = visibili.find((x) => x.id === b.dataset.vedi);
@@ -87,6 +92,12 @@ export function mostraLavoratrice(root, ctx) {
       mostraLavoratrice(root, ctx);
     });
   }));
+}
+
+// in fondo a "I miei cedolini": sul telefono la barra in alto non ha più posto per un pulsante
+const piedePassword = () => `<p class="piede-lav"><button type="button" class="link cambia-password-lav">${ICONE.chiave}<span>${testiPassword().titolo}</span></button></p>`;
+function collegaPassword(root) {
+  root.querySelector('.cambia-password-lav')?.addEventListener('click', () => apriCambioPassword());
 }
 
 function collegaVaiOre(root, ctx) {

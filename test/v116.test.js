@@ -57,3 +57,24 @@ test('i ruoli della pagina Accessi coincidono con quelli della funzione', async 
   const src = readFileSync('src/ui/accessi.js', 'utf8');
   for (const r of ['gestore', 'familiare', 'lettore', 'lavoratrice']) assert.match(src, new RegExp(`\\b${r}: \\{ nome`));
 });
+
+test('cambio della propria password: controlli', async () => {
+  const { controllaNuovaPassword } = await import('../src/engine/utenti.js');
+  assert.equal(controllaNuovaPassword({ attuale: '', nuova: 'abcdefgh', ripeti: 'abcdefgh' }), 'vuota');
+  assert.equal(controllaNuovaPassword({ attuale: 'vecchia123', nuova: 'corta', ripeti: 'corta' }), 'corta');
+  assert.equal(controllaNuovaPassword({ attuale: 'vecchia123', nuova: 'nuovapass1', ripeti: 'nuovapass2' }), 'diverse');
+  assert.equal(controllaNuovaPassword({ attuale: 'stessa1234', nuova: 'stessa1234', ripeti: 'stessa1234' }), 'uguale');
+  assert.equal(controllaNuovaPassword({ attuale: 'vecchia123', nuova: 'nuovapass1', ripeti: 'nuovapass1' }), null);
+  // al primo accesso la password attuale non si chiede
+  assert.equal(controllaNuovaPassword({ attuale: null, nuova: 'nuovapass1', ripeti: 'nuovapass1', serveAttuale: false }), null);
+  assert.equal(statoUtente({ ultimo_accesso: '2026-12-01T10:00:00Z', password_temporanea: true }).testo, 'Password temporanea');
+});
+
+test('testi del cambio password in tutte e 5 le lingue, con le stesse chiavi', () => {
+  const src = readFileSync('src/ui/password.js', 'utf8');
+  const blocchi = [...src.matchAll(/^  (it|ro|uk|ru|en): \{([\s\S]*?)\},?\n(?=  [a-z]{2}: \{|\};)/gm)];
+  assert.equal(blocchi.length, 5);
+  const chiavi = blocchi.map((b) => [...b[2].matchAll(/(\w+): '/g)].map((m) => m[1]).sort().join(','));
+  for (const c of chiavi) assert.equal(c, chiavi[0]);
+  assert.match(readFileSync('supabase/functions/gestisci-utenti/index.ts', 'utf8'), /cambia_password: true/);
+});

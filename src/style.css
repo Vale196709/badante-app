@@ -958,3 +958,14 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 .esito-utente { margin-top: 12px; }
 .istruzioni-funzione summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .istruzioni-funzione .passi { margin-top: 10px; }
+.lato-piede .piede-password { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--tinta); padding: 4px 0; font-size: 15px; }
+.lato-piede .piede-password .ico { width: 20px; height: 20px; }
+.form-password { text-align: left; }
+.form-password h2 { text-align: center; }
+.form-password p { font-size: 15px; margin-bottom: 14px; }
+.form-password input[type=password], .form-password input[type=text] { font-size: 17px; }
+.benvenuto-foglio .errore-password, .errore-password { color: var(--rosso); font-weight: 600; margin: 0 0 10px; min-height: 0; }
+.errore-password:empty { display: none; }
+.piede-lav { text-align: center; margin: 24px 0 8px; }
+.piede-lav .link { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.piede-lav .ico { width: 18px; height: 18px; }

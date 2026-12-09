@@ -6,6 +6,8 @@ export const NOVITA = [
   { versione: '1.16.0', data: '2026-12-09', voci: [
     'Gestione utenti come in Lemmi: in Impostazioni → Accessi il titolare crea l\'utente direttamente dall\'app (email, nome, ruolo, password temporanea), senza passare da Supabase',
     'Per ogni persona: cambio di ruolo, nuova password, Disattiva / Riattiva ed Elimina (con conferma scrivendo l\'email); stato e ultimo accesso in vista',
+    'Ognuno può cambiare la propria password: Impostazioni → Sicurezza, Altro → Cambia password o in fondo alla colonna su PC; la lavoratrice in fondo a «I miei cedolini», nella sua lingua',
+    'Al primo accesso con una password temporanea l\'app chiede di sceglierne una propria; in Accessi compare «Password temporanea» finché non viene cambiata',
     'Le operazioni sugli utenti vanno nel Registro; eliminare un gestore non cancella più i cedolini che aveva inserito',
     'Richiede lo script supabase/10_utenti.sql e la funzione Supabase «gestisci-utenti» (passi nella pagina Accessi)',
   ] },

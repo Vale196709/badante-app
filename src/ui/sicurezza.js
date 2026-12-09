@@ -3,6 +3,7 @@ import { app, toast, esc } from '../stato.js';
 import { leggiLeggibilita, impostaLeggibilita } from '../lib/leggibilita.js';
 import { restaCollegato, impostaRestaCollegato, sbloccoDisponibile, sbloccoAttivo, attivaSblocco, disattivaSblocco, MINUTI_BLOCCO } from '../lib/sblocco.js';
 import { aiuto } from './aiuto.js';
+import { apriCambioPassword } from './password.js';
 
 const nomeBiometria = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'Face ID o Touch ID' : /Mac/.test(navigator.userAgent) ? 'Touch ID' : /Android/.test(navigator.userAgent) ? 'impronta o volto' : 'Windows Hello, impronta o volto');
 
@@ -16,6 +17,11 @@ export async function mostraSicurezza(root) {
       <label class="spunta"><input type="checkbox" name="grande" ${lg.grande ? 'checked' : ''} /> Testo più grande</label>
       <label class="spunta"><input type="checkbox" name="contrasto" ${lg.contrasto ? 'checked' : ''} /> Contrasto alto (scritte secondarie più scure, bordi più marcati)</label>
       <p class="nota">Vale solo su questo dispositivo.</p>
+    </section>
+    <section class="card">
+      <h2>Password${aiuto('sicPassword')}</h2>
+      <p class="nota" style="margin:-4px 0 12px">Vale su tutti i dispositivi. Ti chiedo prima quella attuale.</p>
+      <div class="azioni-mese"><button type="button" class="secondario" data-a="password">Cambia password</button></div>
     </section>
     <section class="card">
       <h2>Su questo dispositivo${aiuto('sicDispositivo')}</h2>
@@ -44,5 +50,6 @@ export async function mostraSicurezza(root) {
     catch (err) { toast(err.name === 'NotAllowedError' ? 'Operazione annullata' : `Non riuscito: ${err.message}`, 'ko'); }
     mostraSicurezza(root);
   });
+  root.querySelector('[data-a=password]').addEventListener('click', () => apriCambioPassword());
   root.querySelector('[data-a=disattiva]')?.addEventListener('click', () => { disattivaSblocco(); toast('Sblocco disattivato'); mostraSicurezza(root); });
 }

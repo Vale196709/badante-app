@@ -272,7 +272,7 @@ export const CAPITOLI_GESTIONE = [
         `Scegli il ruolo. La password temporanea è già pronta: ${b('Genera')} ne crea un'altra.`,
         `Premi ${b('Crea utente')} e conferma. Compaiono email e password: ${b('Copia')} le copia insieme all'indirizzo dell'app, da mandare alla persona.`,
       )}
-      ${nota('La password si vede una volta sola. Se la persona la perde, usa ' + b('Nuova password') + '.')}
+      ${nota('La password si vede una volta sola. Al primo accesso l\'app chiede alla persona di sceglierne una sua (finché non lo fa, accanto al nome vedi «Password temporanea»). Se la perde, usa ' + b('Nuova password') + '.')}
       <h3>Gestire chi ha già accesso</h3>
       ${punti(
         `<strong>Ruolo</strong>: cambialo dal menu accanto alla persona; vale dal suo prossimo accesso.`,
@@ -293,6 +293,7 @@ export const CAPITOLI_GESTIONE = [
         `<strong>Backup automatico</strong>: ogni domenica arriva per email un file .badante cifrato con la tua password di backup. Conservalo.`,
         `<strong>Backup a mano</strong>: ${via('Impostazioni', 'Backup')} → ${b('Backup completo')}; ${b('Cedolini per Excel')} scarica un CSV.`,
         `<strong>Ripristino</strong>: nella stessa pagina scegli il file; vedi un'anteprima e decidi se sostituire il rapporto o crearne uno nuovo.`,
+        `<strong>Password</strong>: la cambi in ${via('Impostazioni', 'Sicurezza')} (sul telefono anche da ${b('Altro')} → ${b('Cambia password')}); ti chiede prima quella attuale.`,
         `<strong>Sicurezza</strong>: in ${via('Impostazioni', 'Sicurezza')} puoi attivare lo sblocco con Face ID o impronta su questo dispositivo, scegliere se restare collegato e ingrandire il testo.`,
         `<strong>Registro</strong>: chi ha modificato cosa e quando, più gli errori dell'app, conservati 90 giorni.`,
       )}

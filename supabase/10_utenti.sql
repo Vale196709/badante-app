@@ -18,10 +18,10 @@ create policy "modifica accessi" on public.accessi for update to authenticated
   using (public.ruolo_su(rapporto_id) = 'titolare')
   with check (public.ruolo_su(rapporto_id) = 'titolare');
 
--- 3. Elenco degli utenti del rapporto con nome, ultimo accesso e stato (solo per il titolare).
+-- 3. Elenco degli utenti del rapporto con nome, ultimo accesso, stato e password ancora temporanea (solo per il titolare).
 drop function if exists public.utenti_rapporto(uuid);
 create function public.utenti_rapporto(rid uuid)
-returns table (user_id uuid, email text, ruolo text, nome text, created_at timestamptz, ultimo_accesso timestamptz, disattivato boolean)
+returns table (user_id uuid, email text, ruolo text, nome text, created_at timestamptz, ultimo_accesso timestamptz, disattivato boolean, password_temporanea boolean)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if public.ruolo_su(rid) is distinct from 'titolare' then
@@ -31,7 +31,8 @@ begin
     select a.user_id, a.email, a.ruolo,
            nullif(u.raw_user_meta_data ->> 'nome', ''),
            a.created_at, u.last_sign_in_at,
-           coalesce(u.banned_until > now(), false)
+           coalesce(u.banned_until > now(), false),
+           coalesce((u.raw_user_meta_data ->> 'cambia_password')::boolean, false)
     from public.accessi a
     join auth.users u on u.id = a.user_id
     where a.rapporto_id = rid
