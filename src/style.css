@@ -938,3 +938,23 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 @media print { .aiuto-mini, .fumetto { display: none !important; } }
 .card.timbro { position: relative; }
 .card.timbro > .aiuto-mini { position: absolute; top: 14px; right: 14px; margin: 0; }
+
+/* 1.16 – gestione utenti (Impostazioni → Accessi) */
+.lista-accessi li.utente { flex-direction: column; align-items: stretch; gap: 6px; }
+.lista-accessi li.utente.disattivato strong { color: var(--testo-2); }
+.u-testa { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.u-info { color: var(--testo-2); }
+.u-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.u-ruolo { flex-direction: row; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: var(--testo-2); }
+.u-ruolo select { width: auto; min-height: 36px; padding: 4px 28px 4px 10px; }
+.pillola.u-on { background: var(--verde-fondo); color: var(--verde); }
+.pillola.u-off { background: var(--rosso-fondo); color: var(--rosso); }
+.pillola.u-attesa { background: var(--arancio-fondo); color: var(--arancio); }
+.riga-password { display: flex; gap: 8px; align-items: center; }
+.riga-password input { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; }
+.avviso.ok::before { background: var(--verde); }
+.riquadro-password .pw { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; user-select: all; }
+.esito-utente:empty { display: none; }
+.esito-utente { margin-top: 12px; }
+.istruzioni-funzione summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.istruzioni-funzione .passi { margin-top: 10px; }

@@ -3,6 +3,12 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.16.0', data: '2026-12-09', voci: [
+    'Gestione utenti come in Lemmi: in Impostazioni → Accessi il titolare crea l\'utente direttamente dall\'app (email, nome, ruolo, password temporanea), senza passare da Supabase',
+    'Per ogni persona: cambio di ruolo, nuova password, Disattiva / Riattiva ed Elimina (con conferma scrivendo l\'email); stato e ultimo accesso in vista',
+    'Le operazioni sugli utenti vanno nel Registro; eliminare un gestore non cancella più i cedolini che aveva inserito',
+    'Richiede lo script supabase/10_utenti.sql e la funzione Supabase «gestisci-utenti» (passi nella pagina Accessi)',
+  ] },
   { versione: '1.15.0', data: '2026-12-08', voci: [
     'Nuovi «?» accanto ai titoli dei riquadri, in tutte le pagine: al tocco si apre una spiegazione breve, con «Leggi nella guida» per il capitolo completo',
     'Ci sono per titolare, gestore e familiare e, nella sua lingua, per la lavoratrice',
