@@ -61,6 +61,7 @@ export const FUMETTI_GESTIONE = {
   varOggi: { cap: 'variazioni', t: 'Le condizioni valide oggi, tenendo conto di tutte le variazioni.' },
   varElenco: { cap: 'variazioni', t: 'Cambi di paga, orario o livello, ognuno dal 1° del mese. Vanno comunicati all\'INPS entro 5 giorni.' },
   varNuova: { cap: 'variazioni', t: 'Scegli da quale mese vale il cambio: i cedolini già confermati non cambiano.' },
+  tabLivelli: { cap: 'anno', t: 'Descrizione degli 8 livelli del CCNL: mansioni, profili e minimi dell\'anno scelto. Il livello dipende dalle mansioni che la lavoratrice svolge davvero.' },
   tabelle: { cap: 'anno', t: 'Minimi del CCNL e contributi INPS dell\'anno. A gennaio-febbraio aggiungi il nuovo anno con «+ Nuovo anno».' },
   accChi: { cap: 'accessi', t: 'Le persone che entrano nell\'app, il loro ruolo e l\'ultimo accesso. Da qui cambi ruolo, dai una nuova password, disattivi o elimini.' },
   accAggiungi: { cap: 'accessi', t: 'Email, nome, ruolo e password temporanea: l\'utente si crea da qui. Il familiare vede costi e importi ma non dati personali né documenti.' },

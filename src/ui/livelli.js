@@ -11,9 +11,9 @@ export const pulsanteLivelli = (testo = 'Cosa vuol dire ogni livello?') =>
  * Apre il foglio con gli 8 livelli. `livello` evidenzia quello scelto;
  * `alScegli(codice)` (facoltativo) aggiunge a ogni livello il pulsante «Scegli».
  */
-export async function apriLivelli({ livello = '', alScegli = null } = {}) {
+export async function apriLivelli({ livello = '', alScegli = null, anno: annoTab = null } = {}) {
   const { LIVELLI_CCNL, NOTE_LIVELLI } = await import('../guida/livelli.js');
-  const anno = Number(oggiIso().slice(0, 4));
+  const anno = annoTab || Number(oggiIso().slice(0, 4));
   const t = tabelleAnno(anno);
   const minimi = (codice) => {
     const ora = minimoContrattuale(t, { tipologia: 'ore', livello: codice });

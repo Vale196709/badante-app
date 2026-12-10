@@ -8,6 +8,7 @@ import { fmtEur } from '../engine/formato.js';
 import { salvaTabelle, eliminaTabelle, caricaTabelle } from '../lib/dati.js';
 import { fmtNum } from '../engine/formato.js';
 import { aiuto } from './aiuto.js';
+import { apriLivelli } from './livelli.js';
 
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
 const MENSILI = ['minimiMensiliConviventi', 'indennitaFunzione', 'minimiMensiliConviventiPT', 'minimiAssistenzaNotturna', 'minimoPresenzaNotturna', 'vittoAlloggio'];
@@ -32,6 +33,7 @@ export function mostraTabelle(root, ctx) {
   let anni = Object.keys(tutte).map(Number).sort((a, b) => b - a);
   let anno = anni.includes(annoScelto) ? annoScelto : anni.includes(annoOggi) ? annoOggi : anni[0];
   let bozza = null; // tabelle del nuovo anno non ancora salvate
+  const livelloRapporto = app.rapporto?.dati ? condizioniAl(app.rapporto.dati, oggiIso()).livello : '';
 
   const disegna = () => {
     const base = bozza?.anno === anno ? bozza : tutte[anno];
@@ -54,6 +56,11 @@ export function mostraTabelle(root, ctx) {
       </tr>`;
 
     root.innerHTML = `
+      <section class="card card-livelli">
+        <h2>Livelli del CCNL${aiuto('tabLivelli')}</h2>
+        <p class="nota">Cosa fa la lavoratrice in ciascuno degli 8 livelli (A–DS), con i profili previsti dal contratto e i minimi ${anno}.${livelloRapporto ? ` Il rapporto attuale è al livello <strong>${esc(livelloRapporto)}</strong>.` : ''}</p>
+        <button type="button" class="secondario apri-livelli-tab">ⓘ Apri la descrizione dei livelli</button>
+      </section>
       <section class="card">
         <div class="card-testa">
           <h2>Tabelle dell'anno${aiuto('tabelle')}</h2>
@@ -114,6 +121,7 @@ export function mostraTabelle(root, ctx) {
         </form>
       </section>`;
 
+    root.querySelector('.apri-livelli-tab').addEventListener('click', () => apriLivelli({ livello: livelloRapporto, anno }));
     root.querySelector('[name=anno]').addEventListener('change', (e) => { anno = Number(e.target.value); annoScelto = anno; disegna(); });
     root.querySelector('.nuovo-anno')?.addEventListener('click', () => {
       const prossimo = Math.max(...anni) + 1;
