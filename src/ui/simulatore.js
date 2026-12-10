@@ -41,10 +41,11 @@ export function mostraSimulatore(root) {
     <section class="card">
       <h2>Confronta scenari di costo${aiuto('simScenari')}</h2>
       <p class="nota">Modifica tipo di rapporto, paga, ore e livello: i valori sono medie mensili su base annua (52 settimane), con le tabelle ${anno}. La paga netta è al netto dei soli contributi a carico della lavoratrice: il datore domestico non trattiene IRPEF, che la lavoratrice paga eventualmente con la sua dichiarazione dei redditi.</p>
-      <label class="aliquota">Aliquota marginale complessiva di chi dichiara (%), per stimare il risparmio fiscale
+      <label class="aliquota annui" hidden>Aliquota marginale complessiva di chi dichiara (%), per stimare il risparmio fiscale
         <input type="number" name="aliquota" value="47.23" min="0" max="60" step="0.01" inputmode="decimal" />
         <small>Predefinita: 43% IRPEF + 3,33% addizionale regionale Lazio + 0,9% addizionale comunale di Roma. Per altri scaglioni: IRPEF 23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre.</small>
       </label>
+      <button type="button" class="secondario piccolo mostra-annui" aria-expanded="false">＋ Mostra costi annui e agevolazioni</button>
       <div class="tab-scorre"><table class="tab-confronto"></table></div>
       <button type="button" class="secondario stampa-confronto">Stampa o salva in PDF il confronto</button>
     </section>
@@ -64,9 +65,11 @@ export function mostraSimulatore(root) {
   tab.innerHTML = `
     <thead><tr><th></th>${scenari.map((s, i) => `<th class="num${i === 0 ? ' col-att col-nero' : ''}">${esc(s.nome)}${s.nero ? '<small class="sotto">non registrata</small>' : ''}</th>`).join('')}</tr></thead>
     <tbody class="ingressi"></tbody>
-    <tbody class="esiti"></tbody>`;
+    <tbody class="esiti"></tbody>
+    <tbody class="esiti-annui annui" hidden></tbody>`;
   const corpoIn = tab.querySelector('.ingressi');
   const corpoEs = tab.querySelector('.esiti');
+  const corpoAnnui = tab.querySelector('.esiti-annui');
 
   // Righe modificabili: dentro la tabella, una cella per colonna
   const disegnaIngressi = () => {
@@ -167,20 +170,21 @@ export function mostraSimulatore(root) {
       ${riga('TFR accantonato', (x) => nulla(x, eur(x.r.tfr)))}
       ${riga('Costo mensile per te', (x) => eur(x.r.costoMensile), 'totale')}
       ${riga('Differenza dall\'attuale', diff)}
+      ${riga('Netto medio alla lavoratrice', (x) => eur(x.r.nettoMedioLavoratrice))}
+      ${riga('Versamento INPS trimestrale', (x) => nulla(x, eur(x.r.versamentoTrimestraleInps)))}`;
+    corpoAnnui.innerHTML = `
       ${riga('Costo annuo', (x) => eur(x.r.costoAnnuo), 'totale')}
       ${riga('Detrazione 19% (annua)', (x) => nulla(x, x.agev.detrazione ? `<span class="ok">${eur(x.agev.detrazione)}</span>` : '<span class="nd">non spettante</span>'))}
       ${riga('Contributi deducibili (annui)', (x) => nulla(x, eur(x.agev.deducibili)))}
       ${riga('Risparmio fiscale stimato (si toglie dal costo)', (x) => nulla(x, `<span class="ok">${eur(x.agev.risparmio)}</span>`))}
-      ${riga('Costo annuo dopo agevolazioni', (x) => eur(x.agev.costoNetto), 'totale')}
-      ${riga('Netto medio alla lavoratrice', (x) => eur(x.r.nettoMedioLavoratrice))}
-      ${riga('Versamento INPS trimestrale', (x) => nulla(x, eur(x.r.versamentoTrimestraleInps)))}`;
+      ${riga('Costo annuo dopo agevolazioni', (x) => eur(x.agev.costoNetto), 'totale')}`;
 
     // Nota sotto la tabella: cosa non si vede nel risparmio della colonna Attuale
     const reg = ris[1];
     const risparmioAnno = euroTondo(reg.r.costoAnnuo - ris[0].r.costoAnnuo);
     notaNero.innerHTML = `
-      <p><strong>Risparmio fiscale (stima annua)</strong>: detrazione del 19% sulla spesa fino a ${eur(Rd.spesaMassima)} (${reqDetr ? 'requisiti spuntati in Impostazioni → Rapporto' : 'non spettante finché in Impostazioni → Rapporto non risultano assistito non autosufficiente, reddito entro il limite e pagamento non in contanti'}), più la deduzione dei contributi a tuo carico fino a ${eur(REGOLE_CCNL.deduzioneContributiMax)} moltiplicata per l'aliquota marginale indicata (${num(aliquota * 100, 2)}%). Per cassa e con i dati inseriti qui: il calcolo definitivo è nel Pacchetto per commercialista o CAF.</p>
-      <p><strong>Colonna "Attuale" = rapporto non registrato</strong>: la paga lorda data tutta in mano e nient'altro (niente contributi, Cassa Colf, 13ª e TFR). Il risparmio apparente rispetto a "${esc(reg.s.nome)}" è di ${eur(risparmioAnno)} l'anno, ma non tiene conto di:</p>
+      <p class="annui"${annuiVisibili ? '' : ' hidden'}><strong>Risparmio fiscale (stima annua)</strong>: detrazione del 19% sulla spesa fino a ${eur(Rd.spesaMassima)} (${reqDetr ? 'requisiti spuntati in Impostazioni → Rapporto' : 'non spettante finché in Impostazioni → Rapporto non risultano assistito non autosufficiente, reddito entro il limite e pagamento non in contanti'}), più la deduzione dei contributi a tuo carico fino a ${eur(REGOLE_CCNL.deduzioneContributiMax)} moltiplicata per l'aliquota marginale indicata (${num(aliquota * 100, 2)}%). Per cassa e con i dati inseriti qui: il calcolo definitivo è nel Pacchetto per commercialista o CAF.</p>
+      <p><strong>Colonna "Attuale" = rapporto non registrato</strong>: la paga lorda data tutta in mano e nient'altro (niente contributi, Cassa Colf, 13ª e TFR). ${annuiVisibili ? `Il risparmio apparente rispetto a "${esc(reg.s.nome)}" è di ${eur(risparmioAnno)} l'anno, ma` : 'Il risparmio apparente rispetto a un rapporto regolare'} non tiene conto di:</p>
       <ul>
         <li>deduzione dei contributi e detrazione del 19% che con un contratto regolare puoi usare nella dichiarazione dei redditi;</li>
         <li>Prestazione universale, che richiede un contratto regolare;</li>
@@ -188,6 +192,17 @@ export function mostraSimulatore(root) {
         <li>senza assicurazione INAIL, un infortunio in casa resta a tuo carico.</li>
       </ul>`;
   };
+  // Costi annui, agevolazioni e aliquota restano nascosti finché non si preme il pulsante,
+  // così si può discutere il simulatore con la lavoratrice senza mostrarli. Ogni apertura della pagina riparte nascosta.
+  let annuiVisibili = false;
+  const btnAnnui = root.querySelector('.mostra-annui');
+  btnAnnui.addEventListener('click', () => {
+    annuiVisibili = !annuiVisibili;
+    btnAnnui.textContent = annuiVisibili ? '− Nascondi costi annui e agevolazioni' : '＋ Mostra costi annui e agevolazioni';
+    btnAnnui.setAttribute('aria-expanded', String(annuiVisibili));
+    confronta();
+    root.querySelectorAll('.annui').forEach((el) => { el.hidden = !annuiVisibili; });
+  });
   const notaNero = document.createElement('div');
   notaNero.className = 'nota nota-nero';
   tab.closest('.tab-scorre').after(notaNero);
@@ -207,7 +222,7 @@ export function mostraSimulatore(root) {
       anno,
       aliquota: Number(root.querySelector('[name=aliquota]').value) || 0,
       intestazioni: [...tab.querySelectorAll('thead th')].slice(1).map((th) => ({ nome: th.firstChild.textContent.trim(), sotto: th.querySelector('small')?.textContent.trim() || '' })),
-      righe: [...tab.querySelectorAll('tbody tr')].map((tr) => ({ et: testo(tr.querySelector('th')), celle: [...tr.querySelectorAll('td')].map(cella), forte: tr.classList.contains('forte'), ingresso: !!tr.closest('.ingressi') })),
+      righe: [...tab.querySelectorAll('tbody:not([hidden]) tr')].map((tr) => ({ et: testo(tr.querySelector('th')), celle: [...tr.querySelectorAll('td')].map(cella), forte: tr.classList.contains('forte'), ingresso: !!tr.closest('.ingressi') })),
       nota: notaNero.innerHTML,
     });
   });

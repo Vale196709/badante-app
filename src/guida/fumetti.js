@@ -46,7 +46,7 @@ export const FUMETTI_GESTIONE = {
   repUscite: { cap: 'report', t: 'Quello che dovrai pagare nei prossimi 90 giorni: stipendi, contributi, tredicesima.' },
   repComposizione: { cap: 'report', t: 'Costo previsto per l\'anno, diviso per voce.' },
   // Simulatore
-  simScenari: { cap: 'simulatore', t: 'Confronta il costo di più ipotesi (paga, ore, livello, convivenza). I numeri si cambiano direttamente nella tabella.' },
+  simScenari: { cap: 'simulatore', t: 'Confronta il costo di più ipotesi (paga, ore, livello, convivenza). I numeri si cambiano direttamente nella tabella; costi annui e agevolazioni si aprono con il pulsante ＋.' },
   simFine: { cap: 'fine', t: 'Quanto costerebbe chiudere il rapporto a una certa data: preavviso, ferie non godute, 13ª e TFR.' },
   // Impostazioni → Rapporto
   rapDatore: { cap: 'assunzione', t: 'I tuoi dati come datore di lavoro: servono per lettere, cedolini e pratiche INPS.' },
