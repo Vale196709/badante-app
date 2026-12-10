@@ -30,8 +30,9 @@ export function mostraSimulatore(root) {
     ]
     : [
       { nome: 'Attuale', nero: true, ...base },
-      { nome: 'Ipotesi A', ...base },
-      { nome: 'Ipotesi B', ...base, paga: base.paga + 1 },
+      // Ipotesi A con 1 € l'ora in meno (mai sotto il minimo del livello), Ipotesi B con la paga attuale: 8 e 9 €
+      { nome: 'Ipotesi A', ...base, paga: Math.max(base.paga - 1, tAnno.minimiOrariNonConviventi?.[base.livello] || 0) },
+      { nome: 'Ipotesi B', ...base },
       { nome: 'Convivente', ...base, tipologia: 'convivente', ore: 54, livello: LIVELLI.includes(base.livello) ? base.livello : 'B', paga: minimoContrattuale(tAnno, { tipologia: 'convivente', livello: base.livello }) || 983.16, vitto: true },
     ];
 

@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.17.1', data: '2026-12-10', voci: [
+    'Simulatore: le due ipotesi ora confrontano 8 €/h (Ipotesi A) e 9 €/h (Ipotesi B) invece di 9 e 10 €/h',
+  ] },
   { versione: '1.17.0', data: '2026-12-09', voci: [
     'Conferme con la grafica dell\'app al posto delle finestre del browser (su iPhone non compare più l\'indirizzo del sito); per la lavoratrice nella sua lingua',
     'Lavoratrice: sul telefono il nuovo pulsante Profilo (l\'omino in alto) raccoglie lingua, testo più grande, notifiche, password ed Esci',
