@@ -239,6 +239,9 @@ export const CAPITOLI_GESTIONE = [
         `${b('Stampa o salva in PDF il confronto')} per conservarlo o mostrarlo in famiglia.`,
       )}
       <p>La colonna <strong>Attuale</strong> rappresenta un rapporto non registrato: sotto la tabella trovi cosa si rischia (arretrati, sanzioni, nessuna copertura INAIL) e cosa si perde (deduzioni, detrazione, Prestazione universale).</p>
+      <p>La colonna <strong>Se pagasse lei i contributi</strong> non si modifica: prende paga, ore e livello dell'Attuale e mostra quanto resterebbe alla lavoratrice se, con la stessa spesa, contributi, 13ª e TFR uscissero da quella cifra. Serve solo a confrontare, perché per legge i contributi del datore non si possono far pagare a lei. <strong>Ipotesi assunzione</strong> parte da 8 €/h e si modifica come le altre.</p>
+      <p>La riga <strong>Per lei all'ora, con 13ª e TFR</strong> dice quanto vale per la lavoratrice un'ora di lavoro in ogni colonna.</p>
+      ${esempio('Esempio', '<p>Con 9 €/h non registrati per 15 ore a settimana spendi 585 € al mese. Con la stessa spesa in regola la paga sarebbe 6,60 €/h lordi: alla lavoratrice resterebbero 6,15 € netti l\'ora, 7,23 € con 13ª e TFR, invece dei 9 € di oggi.</p>')}
       <h3>Conteggi di fine rapporto</h3>
       <p>In fondo al Simulatore scegli una data e il motivo: l'app calcola preavviso, ferie non godute, ratei di 13ª e TFR, senza modificare nessun dato.</p>`,
   },

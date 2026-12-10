@@ -3,6 +3,12 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.19.0', data: '2026-12-10', voci: [
+    'Simulatore: la colonna «Ipotesi A» è sostituita da «Se pagasse lei i contributi»: con la stessa spesa di oggi, mostra quanto resterebbe alla lavoratrice se contributi, 13ª e TFR uscissero da quella cifra (solo confronto: per legge i contributi del datore non si possono far pagare a lei)',
+    'La colonna non ha caselle: segue paga, ore e livello dell\'Attuale e calcola da sola la paga regolare equivalente',
+    '«Ipotesi B» diventa «Ipotesi assunzione» e parte da 8 €/h',
+    'Nuova riga «Per lei all\'ora, con 13ª e TFR», per confrontare quanto vale davvero un\'ora di lavoro per la lavoratrice in ogni colonna',
+  ] },
   { versione: '1.18.1', data: '2026-12-10', voci: [
     'Impostazioni → Tabelle: nuovo riquadro «Livelli del CCNL» in cima alla pagina, con il pulsante «ⓘ Apri la descrizione dei livelli» e i minimi dell\'anno scelto',
   ] },

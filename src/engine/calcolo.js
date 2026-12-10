@@ -505,3 +505,23 @@ export function simulaCosto({ pagaOraria, oreSettimanaliTot, anno, tipoContratto
     versamentoTrimestraleInps: euro((inpsDatore + inpsLavoratore + cassaDatore + cassaLavoratore) * 3),
   };
 }
+
+// Paga lorda regolare (oraria, o mensile per i rapporti a paga mensile) che, con contributi INPS e Cassa Colf
+// di datore e lavoratrice, 13ª e TFR, costa al mese quanto `costoMensile`. Serve al simulatore per la colonna
+// «Se pagasse lei i contributi»: stessa spesa del rapporto non registrato, ma con tutto ciò che un rapporto
+// regolare comporta. Il costo cresce con la paga (a gradini, per le fasce INPS): si cerca per bisezione
+// la paga più alta che non supera il costo dato, arrotondata al centesimo.
+export function pagaACostoUguale(costoMensile, parametri) {
+  const mensile = tipologia({ tipologia: parametri.tipologia || 'ore' }).mensile;
+  const costo = (p) => simulaCosto({ ...parametri, pagaOraria: mensile ? 0 : p, pagaMensile: mensile ? p : 0 }).costoMensile;
+  if (!(costoMensile > 0) || costo(0.01) > costoMensile) return 0;
+  let lo = 0.01;
+  let hi = costoMensile; // la paga non può superare il costo
+  for (let k = 0; k < 60 && hi - lo > 0.001; k++) {
+    const m = (lo + hi) / 2;
+    if (costo(m) <= costoMensile) lo = m; else hi = m;
+  }
+  let p = Math.floor(lo * 100) / 100;
+  while (costo(p + 0.01) <= costoMensile) p = Math.round((p + 0.01) * 100) / 100;
+  return p;
+}
