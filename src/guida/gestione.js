@@ -235,7 +235,7 @@ export const CAPITOLI_GESTIONE = [
       <p>Serve a decidere prima di cambiare: confronta fino a quattro ipotesi (paga, ore, livello, tipo di rapporto) e mostra costo mensile, annuo e dopo le agevolazioni fiscali.</p>
       ${passi(
         `Modifica le caselle nella parte alta della tabella: i risultati si aggiornano subito.`,
-        `Inserisci la tua aliquota marginale (IRPEF più addizionali) per stimare il risparmio fiscale.`,
+        `Premi ${b('＋ Mostra costi annui e agevolazioni')} per vedere costo annuo, detrazione, risparmio fiscale e l'aliquota marginale (IRPEF più addizionali): all'apertura della pagina sono nascosti, così puoi discutere le ipotesi con la lavoratrice senza mostrarli.`,
         `${b('Stampa o salva in PDF il confronto')} per conservarlo o mostrarlo in famiglia.`,
       )}
       <p>La colonna <strong>Attuale</strong> rappresenta un rapporto non registrato: sotto la tabella trovi cosa si rischia (arretrati, sanzioni, nessuna copertura INAIL) e cosa si perde (deduzioni, detrazione, Prestazione universale).</p>

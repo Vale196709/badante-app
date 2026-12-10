@@ -3,6 +3,10 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.17.2', data: '2026-12-10', voci: [
+    'Simulatore: costo annuo, detrazione, risparmio fiscale e aliquota sono nascosti all\'apertura e si vedono con «＋ Mostra costi annui e agevolazioni», per discutere le ipotesi con la lavoratrice senza mostrarli',
+    'La stampa del confronto include i costi annui solo se sono aperti',
+  ] },
   { versione: '1.17.1', data: '2026-12-10', voci: [
     'Simulatore: le due ipotesi ora confrontano 8 €/h (Ipotesi A) e 9 €/h (Ipotesi B) invece di 9 e 10 €/h',
   ] },
