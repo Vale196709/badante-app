@@ -1,6 +1,6 @@
 // Simulatore: confronto di scenari di costo e conteggi di fine rapporto.
 import { app, catenaCorrente, eur, num, esc, oggiIso } from '../stato.js';
-import { simulaCosto, oreSettimanali } from '../engine/calcolo.js';
+import { simulaCosto, oreSettimanali, pagaACostoUguale } from '../engine/calcolo.js';
 import { calcolaCatena } from '../engine/catena.js';
 import { calcolaCessazione, MOTIVI } from '../engine/cessazione.js';
 import { tabelleAnno, TIPOLOGIE, tipologia, minimoContrattuale, REGOLE_CCNL } from '../engine/tabelle.js';
@@ -21,21 +21,18 @@ export function mostraSimulatore(root) {
   const base = { tipologia: tipo0, paga: mens0 ? Number(d.pagaMensile) || 0 : d?.pagaOraria ?? 9, ore: d ? oreSettimanali(d.orario) : 15, livello: d?.livello ?? 'B', tipoContratto: d?.tipoContratto ?? 'indeterminato', vitto: mens0 ? !!d.vittoAlloggio : false };
   const tAnno = tabelleAnno(anno);
   // Quattro colonne. "Attuale" è il rapporto NON registrato: la paga data tutta in mano, senza contributi,
-  // Cassa Colf, 13ª e TFR. Le altre tre sono rapporti regolari da confrontare.
-  const scenari = mens0
-    ? [
-      { nome: 'Attuale', nero: true, ...base },
-      { nome: 'Ipotesi A', ...base },
-      { nome: 'Ipotesi B', ...base, paga: euroTondo(base.paga * 1.05) },
-      { nome: 'Convivente', ...base, tipologia: 'convivente', ore: 54, livello: LIVELLI.includes(base.livello) ? base.livello : 'B', paga: minimoContrattuale(tAnno, { tipologia: 'convivente', livello: base.livello }) || 983.16, vitto: true },
-    ]
-    : [
-      { nome: 'Attuale', nero: true, ...base },
-      // Ipotesi A con 1 € l'ora in meno (mai sotto il minimo del livello), Ipotesi B con la paga attuale: 8 e 9 €
-      { nome: 'Ipotesi A', ...base, paga: Math.max(base.paga - 1, tAnno.minimiOrariNonConviventi?.[base.livello] || 0) },
-      { nome: 'Ipotesi B', ...base },
-      { nome: 'Convivente', ...base, tipologia: 'convivente', ore: 54, livello: LIVELLI.includes(base.livello) ? base.livello : 'B', paga: minimoContrattuale(tAnno, { tipologia: 'convivente', livello: base.livello }) || 983.16, vitto: true },
-    ];
+  // Cassa Colf, 13ª e TFR. "Se pagasse lei i contributi" non si modifica: stessa spesa dell'Attuale, ma con
+  // contributi, 13ª e TFR presi da quella cifra, per mostrare quanto resterebbe alla lavoratrice (solo confronto:
+  // i contributi del datore per legge non si possono far pagare a lei). Le altre due sono rapporti regolari.
+  const scenari = [
+    { nome: 'Attuale', nero: true, ...base },
+    { nome: 'Se pagasse lei i contributi', lei: true, ...base },
+    // Ipotesi assunzione: 8 €/h per i rapporti a ore (scelta dell'utente), la paga attuale per quelli a paga mensile
+    { nome: 'Ipotesi assunzione', ...base, paga: mens0 ? base.paga : 8 },
+    { nome: 'Convivente', ...base, tipologia: 'convivente', ore: 54, livello: LIVELLI.includes(base.livello) ? base.livello : 'B', paga: minimoContrattuale(tAnno, { tipologia: 'convivente', livello: base.livello }) || 983.16, vitto: true },
+  ];
+  const iLei = 1;
+  const iAssunzione = 2;
 
   root.innerHTML = `
     <h1 class="titolo-pagina">Simulatore</h1>
@@ -65,7 +62,7 @@ export function mostraSimulatore(root) {
 
   const tab = root.querySelector('.tab-confronto');
   tab.innerHTML = `
-    <thead><tr><th></th>${scenari.map((s, i) => `<th class="num${i === 0 ? ' col-att col-nero' : ''}">${esc(s.nome)}${s.nero ? '<small class="sotto">non registrata</small>' : ''}</th>`).join('')}</tr></thead>
+    <thead><tr><th></th>${scenari.map((s, i) => `<th class="num${i === 0 ? ' col-att col-nero' : ''}">${esc(s.nome)}${s.nero ? '<small class="sotto">non registrata</small>' : ''}${s.lei ? '<small class="sotto">stessa spesa · solo confronto</small>' : ''}</th>`).join('')}</tr></thead>
     <tbody class="ingressi"></tbody>
     <tbody class="esiti"></tbody>
     <tbody class="esiti-annui annui" hidden></tbody>`;
@@ -75,13 +72,14 @@ export function mostraSimulatore(root) {
 
   // Righe modificabili: dentro la tabella, una cella per colonna
   const disegnaIngressi = () => {
-    const rigaIn = (et, f) => `<tr><th>${et}</th>${scenari.map((s, i) => `<td data-i="${i}">${f(s)}</td>`).join('')}</tr>`;
+    // la colonna "Se pagasse lei i contributi" non ha caselle: copia l'Attuale e la paga la calcola l'app
+    const rigaIn = (et, f, campo) => `<tr><th>${et}</th>${scenari.map((s, i) => `<td data-i="${i}">${s.lei ? `<span class="nd" data-lei="${campo}"></span>` : f(s)}</td>`).join('')}</tr>`;
     corpoIn.innerHTML = `
-      ${rigaIn('Tipo di rapporto', (s) => `<select name="tipo" aria-label="Tipo di rapporto, ${esc(s.nome)}">${Object.entries(TIPOLOGIE).map(([k, v]) => `<option value="${k}" ${k === s.tipologia ? 'selected' : ''}>${v.breve}</option>`).join('')}</select>`)}
-      ${rigaIn('Paga lorda', (s) => { const m = tipologia(s).mensile; return `<input type="number" step="${m ? 10 : 0.05}" min="0" name="paga" value="${s.paga}" inputmode="decimal" aria-label="Paga lorda, ${esc(s.nome)}" /><small class="unita">${m ? '€/mese' : '€/ora'}</small>`; })}
-      ${rigaIn('Ore a settimana', (s) => `<input type="number" step="0.5" min="1" max="60" name="ore" value="${s.ore}" inputmode="decimal" aria-label="Ore a settimana, ${esc(s.nome)}" />`)}
-      ${rigaIn('Livello', (s) => `<select name="livello" aria-label="Livello, ${esc(s.nome)}">${LIVELLI.map((l) => `<option ${l === s.livello ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
-      ${rigaIn('Vitto e alloggio', (s) => (tipologia(s).mensile ? `<label class="spunta"><input type="checkbox" name="vitto" ${s.vitto ? 'checked' : ''} aria-label="Vitto e alloggio, ${esc(s.nome)}" /> sì</label>` : '<span class="nd">—</span>'))}`;
+      ${rigaIn('Tipo di rapporto', (s) => `<select name="tipo" aria-label="Tipo di rapporto, ${esc(s.nome)}">${Object.entries(TIPOLOGIE).map(([k, v]) => `<option value="${k}" ${k === s.tipologia ? 'selected' : ''}>${v.breve}</option>`).join('')}</select>`, 'tipo')}
+      ${rigaIn('Paga lorda', (s) => { const m = tipologia(s).mensile; return `<input type="number" step="${m ? 10 : 0.05}" min="0" name="paga" value="${s.paga}" inputmode="decimal" aria-label="Paga lorda, ${esc(s.nome)}" /><small class="unita">${m ? '€/mese' : '€/ora'}</small>`; }, 'paga')}
+      ${rigaIn('Ore a settimana', (s) => `<input type="number" step="0.5" min="1" max="60" name="ore" value="${s.ore}" inputmode="decimal" aria-label="Ore a settimana, ${esc(s.nome)}" />`, 'ore')}
+      ${rigaIn('Livello', (s) => `<select name="livello" aria-label="Livello, ${esc(s.nome)}">${LIVELLI.map((l) => `<option ${l === s.livello ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'livello')}
+      ${rigaIn('Vitto e alloggio', (s) => (tipologia(s).mensile ? `<label class="spunta"><input type="checkbox" name="vitto" ${s.vitto ? 'checked' : ''} aria-label="Vitto e alloggio, ${esc(s.nome)}" /> sì</label>` : '<span class="nd">—</span>'), 'vitto')}`;
   };
   disegnaIngressi();
 
@@ -109,17 +107,33 @@ export function mostraSimulatore(root) {
 
   const confronta = () => {
     scenari.forEach((s, i) => {
+      if (s.lei) return;
       const col = (n) => corpoIn.querySelector(`td[data-i="${i}"] [name=${n}]`);
       s.paga = Number(col('paga').value) || 0;
       s.ore = Number(col('ore').value) || 0;
       s.livello = col('livello').value;
       s.vitto = !!col('vitto')?.checked;
     });
+    const parametri = (s) => ({ tipologia: s.tipologia, vittoAlloggio: s.vitto, livello: s.livello, oreSettimanaliTot: s.ore, anno, tipoContratto: s.tipoContratto, cuaf: d?.cuaf !== false, cassaColf: d?.cassaColf !== false });
+    const simula = (s) => { const mens = tipologia(s).mensile; return simulaCosto({ ...parametri(s), pagaOraria: mens ? 0 : s.paga, pagaMensile: mens ? s.paga : 0 }); };
+    // "Se pagasse lei i contributi": stesse condizioni dell'Attuale e la paga regolare che costa quanto l'Attuale
+    const att = scenari[0];
+    const lei = scenari[iLei];
+    Object.assign(lei, { tipologia: att.tipologia, ore: att.ore, livello: att.livello, vitto: att.vitto, tipoContratto: att.tipoContratto });
+    lei.paga = pagaACostoUguale(simula(att).retribuzione, parametri(lei));
+    const leiMens = tipologia(lei).mensile;
+    const scriviLei = (campo, testo) => { const el = corpoIn.querySelector(`[data-lei="${campo}"]`); if (el) el.textContent = testo; };
+    scriviLei('tipo', TIPOLOGIE[lei.tipologia]?.breve || '');
+    scriviLei('paga', `${num(lei.paga)} ${leiMens ? '€/mese' : '€/ora'}`);
+    scriviLei('ore', num(lei.ore, 1));
+    scriviLei('livello', lei.livello);
+    scriviLei('vitto', leiMens ? (lei.vitto ? 'sì' : 'no') : '—');
     const ris = scenari.map((s) => {
-      const mens = tipologia(s).mensile;
-      const r = simulaCosto({ pagaOraria: mens ? 0 : s.paga, pagaMensile: mens ? s.paga : 0, tipologia: s.tipologia, vittoAlloggio: s.vitto, livello: s.livello, oreSettimanaliTot: s.ore, anno, tipoContratto: s.tipoContratto, cuaf: d?.cuaf !== false, cassaColf: d?.cassaColf !== false });
-      return { s, r, mens, min: r.minimo, nero: !!s.nero };
+      const r = simula(s);
+      return { s, r, mens: tipologia(s).mensile, min: r.minimo, nero: !!s.nero, lei: !!s.lei };
     });
+    // quanto vale per la lavoratrice un'ora di lavoro: netto con 13ª più il TFR che matura
+    ris.forEach((x) => { x.perLei = x.r.oreMese ? euroTondo((x.r.nettoMedioLavoratrice + x.r.tfr) / x.r.oreMese) : 0; });
     // Attuale (non registrata): stessa paga lorda in mano, niente contributi, Cassa Colf, 13ª e TFR
     const z = ris[0];
     const lordoMese = z.r.retribuzione;
@@ -140,15 +154,17 @@ export function mostraSimulatore(root) {
         nettoMedioLavoratrice: lordoMese,
         versamentoTrimestraleInps: 0,
       },
+      perLei: z.r.pagaOraria,
     };
     const nulla = (x, v) => (x.nero ? '—' : v);
+    const soloRegolari = (x, v) => (x.nero || x.lei ? '—' : v); // agevolazioni: non per lo scenario di solo confronto
     // Agevolazioni fiscali (stima annua): detrazione 19% sulla spesa fino a 2.100 € se i requisiti sono spuntati
     // in Impostazioni → Rapporto, e deduzione dei contributi a carico del datore fino a 1.549,37 €.
     const aliquota = (Number(root.querySelector('[name=aliquota]').value) || 0) / 100;
     const Rd = REGOLE_CCNL.detrazioneAssistenza;
     const reqDetr = !!d?.detrazione?.nonAutosufficiente && !!d?.detrazione?.redditoEntroLimite && (d?.pagamento?.modalita || 'bonifico') !== 'contanti';
     ris.forEach((x) => {
-      if (x.nero) { x.agev = { costoNetto: x.r.costoAnnuo }; return; }
+      if (x.nero || x.lei) { x.agev = { costoNetto: x.r.costoAnnuo }; return; }
       const spesaAnno = (x.r.retribuzione + x.r.rateo13) * 12;
       const detrazione = reqDetr ? euroTondo(Math.min(spesaAnno, Rd.spesaMassima) * Rd.aliquota) : 0;
       const deducibili = euroTondo(Math.min((x.r.inpsDatore + x.r.cassaColfDatore) * 12, REGOLE_CCNL.deduzioneContributiMax));
@@ -156,11 +172,12 @@ export function mostraSimulatore(root) {
       x.agev = { detrazione, deducibili, risparmio, costoNetto: euroTondo(x.r.costoAnnuo - risparmio) };
     });
     const riga = (et, f, forte = false) => `<tr${forte ? ` class="forte${forte === 'totale' ? ' totale' : ''}"` : ''}><th>${et}</th>${ris.map((x, i) => `<td class="num${i === 0 ? ' col-att col-nero' : ''}">${f(x)}</td>`).join('')}</tr>`;
-    const diff = (x) => { const v = euroTondo(x.r.costoMensile - ris[0].r.costoMensile); return v === 0 ? '—' : `${v > 0 ? '+' : '−'}${eur(Math.abs(v))}`; };
+    const diff = (x) => { if (x.lei) return '—'; const v = euroTondo(x.r.costoMensile - ris[0].r.costoMensile); return v === 0 ? '—' : `${v > 0 ? '+' : '−'}${eur(Math.abs(v))}`; };
     corpoEs.innerHTML = `
       ${riga('Paga oraria lorda', (x) => eur(x.r.pagaOraria))}
       ${riga('Paga oraria netta', (x) => eur(x.r.pagaNettaOraria), true)}
       ${riga('Netta oraria con 13ª', (x) => eur(x.r.nettaOrariaCon13))}
+      ${riga('Per lei all\'ora, con 13ª e TFR', (x) => eur(x.perLei), true)}
       ${riga('Costo orario per te', (x) => eur(x.r.costoOrario))}
       ${riga('Ore al mese', (x) => num(x.r.oreMese, 1))}
       ${riga('Minimo CCNL', (x) => nulla(x, x.min ? (x.s.paga >= x.min ? `✓ ${num(x.min)}` : `<span class="ko">sotto ${num(x.min)}</span>`) : (x.mens ? '<span class="ko">livello non previsto</span>' : 'n.d.')))}
@@ -168,7 +185,7 @@ export function mostraSimulatore(root) {
       ${riga('Retribuzione lorda', (x) => eur(x.r.retribuzione))}
       ${riga('Rateo 13ª', (x) => nulla(x, eur(x.r.rateo13)))}
       ${ris.some((x) => x.r.vittoAlloggioMese) ? riga('Vitto e alloggio (valore)', (x) => (x.r.vittoAlloggioMese ? eur(x.r.vittoAlloggioMese) : '—')) : ''}
-      ${riga('Contributi a tuo carico', (x) => nulla(x, eur(x.r.inpsDatore + x.r.cassaColfDatore)))}
+      ${riga('Contributi a tuo carico', (x) => nulla(x, x.lei ? `${eur(x.r.inpsDatore + x.r.cassaColfDatore)}<small class="sotto"> pagati da lei</small>` : eur(x.r.inpsDatore + x.r.cassaColfDatore)))}
       ${riga('TFR accantonato', (x) => nulla(x, eur(x.r.tfr)))}
       ${riga('Costo mensile per te', (x) => eur(x.r.costoMensile), 'totale')}
       ${riga('Differenza dall\'attuale', diff)}
@@ -176,13 +193,14 @@ export function mostraSimulatore(root) {
       ${riga('Versamento INPS trimestrale', (x) => nulla(x, eur(x.r.versamentoTrimestraleInps)))}`;
     corpoAnnui.innerHTML = `
       ${riga('Costo annuo', (x) => eur(x.r.costoAnnuo), 'totale')}
-      ${riga('Detrazione 19% (annua)', (x) => nulla(x, x.agev.detrazione ? `<span class="ok">${eur(x.agev.detrazione)}</span>` : '<span class="nd">non spettante</span>'))}
-      ${riga('Contributi deducibili (annui)', (x) => nulla(x, eur(x.agev.deducibili)))}
-      ${riga('Risparmio fiscale stimato (si toglie dal costo)', (x) => nulla(x, `<span class="ok">${eur(x.agev.risparmio)}</span>`))}
+      ${riga('Detrazione 19% (annua)', (x) => soloRegolari(x, x.agev.detrazione ? `<span class="ok">${eur(x.agev.detrazione)}</span>` : '<span class="nd">non spettante</span>'))}
+      ${riga('Contributi deducibili (annui)', (x) => soloRegolari(x, eur(x.agev.deducibili)))}
+      ${riga('Risparmio fiscale stimato (si toglie dal costo)', (x) => soloRegolari(x, `<span class="ok">${eur(x.agev.risparmio)}</span>`))}
       ${riga('Costo annuo dopo agevolazioni', (x) => eur(x.agev.costoNetto), 'totale')}`;
 
     // Nota sotto la tabella: cosa non si vede nel risparmio della colonna Attuale
-    const reg = ris[1];
+    const reg = ris[iAssunzione];
+    const xl = ris[iLei];
     const risparmioAnno = euroTondo(reg.r.costoAnnuo - ris[0].r.costoAnnuo);
     notaNero.innerHTML = `
       <p class="annui"${annuiVisibili ? '' : ' hidden'}><strong>Risparmio fiscale (stima annua)</strong>: detrazione del 19% sulla spesa fino a ${eur(Rd.spesaMassima)} (${reqDetr ? 'requisiti spuntati in Impostazioni → Rapporto' : 'non spettante finché in Impostazioni → Rapporto non risultano assistito non autosufficiente, reddito entro il limite e pagamento non in contanti'}), più la deduzione dei contributi a tuo carico fino a ${eur(REGOLE_CCNL.deduzioneContributiMax)} moltiplicata per l'aliquota marginale indicata (${num(aliquota * 100, 2)}%). Per cassa e con i dati inseriti qui: il calcolo definitivo è nel Pacchetto per commercialista o CAF.</p>
@@ -192,7 +210,8 @@ export function mostraSimulatore(root) {
         <li>Prestazione universale, che richiede un contratto regolare;</li>
         <li>la lavoratrice può chiedere 13ª, ferie, TFR e contributi arretrati fino a 5 anni dalla fine del rapporto, e l'INPS aggiunge le sanzioni per evasione contributiva;</li>
         <li>senza assicurazione INAIL, un infortunio in casa resta a tuo carico.</li>
-      </ul>`;
+      </ul>
+      <p><strong>Colonna "Se pagasse lei i contributi"</strong>: la stessa spesa di "Attuale" (${eur(ris[0].r.costoMensile)} al mese), ma con contributi INPS e Cassa Colf, 13ª e TFR presi da quella cifra. La paga regolare sarebbe di ${eur(xl.r.pagaOraria)} lordi l'ora${xl.min && xl.s.paga < xl.min ? `, sotto il minimo del livello ${esc(xl.s.livello)} (${eur(xl.min)})` : ''}: alla lavoratrice resterebbero ${eur(xl.r.pagaNettaOraria)} netti l'ora, ${eur(xl.perLei)} contando 13ª e TFR, contro ${eur(ris[0].perLei)} di oggi. Serve solo a confrontare: per legge i contributi a carico del datore non si possono far pagare alla lavoratrice.</p>`;
   };
   // Costi annui, agevolazioni e aliquota restano nascosti finché non si preme il pulsante,
   // così si può discutere il simulatore con la lavoratrice senza mostrarli. Ogni apertura della pagina riparte nascosta.
