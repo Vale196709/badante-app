@@ -9,6 +9,7 @@ import { verificaAgevolazioni } from '../engine/annuale.js';
 import { app, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
 import { ICONE } from './icone.js';
 import { aiuto } from './aiuto.js';
+import { pulsanteLivelli, apriLivelli } from './livelli.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -112,6 +113,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
             </select>
           </label>
         </div>
+        ${pulsanteLivelli()}
         <label class="solo-termine">Fine del contratto a termine<input name="dataFineTermine" type="date" value="${esc(d.dataFineTermine)}" /></label>
         <label class="spunta solo-termine-s"><input type="checkbox" name="sostituzione" ${d.sostituzione ? 'checked' : ''} /> Per sostituire una lavoratrice assente (niente contributo INPS aggiuntivo dei contratti a termine)</label>
         <label>Mansioni<input name="mansioni" value="${esc(d.mansioni)}" /></label>
@@ -366,6 +368,11 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
   };
 
   f.addEventListener('input', () => { if (esito) esito.textContent = ''; aggiorna(); aggiornaBlocchi(); });
+  // caratteristiche dei livelli: «Scegli» c'è solo per chi può modificare
+  root.querySelector('.apri-livelli')?.addEventListener('click', () => apriLivelli({
+    livello: f.livello.value,
+    alScegli: mod ? (l) => { f.livello.value = l; f.dispatchEvent(new Event('input', { bubbles: true })); f.livello.focus(); } : null,
+  }));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = leggi();

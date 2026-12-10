@@ -51,7 +51,7 @@ export const FUMETTI_GESTIONE = {
   // Impostazioni → Rapporto
   rapDatore: { cap: 'assunzione', t: 'I tuoi dati come datore di lavoro: servono per lettere, cedolini e pratiche INPS.' },
   rapLavoratrice: { cap: 'assunzione', t: 'Dati anagrafici e di residenza della lavoratrice, come sul documento d\'identità.' },
-  rapContratto: { cap: 'assunzione', t: 'Condizioni di partenza: livello, orario, paga, data di assunzione. I cambi successivi vanno in Variazioni.' },
+  rapContratto: { cap: 'assunzione', t: 'Condizioni di partenza: livello, orario, paga, data di assunzione. I cambi successivi vanno in Variazioni. Sotto il livello, «ⓘ Cosa vuol dire ogni livello?» spiega gli 8 livelli del CCNL.' },
   rapPagamento: { cap: 'pagamento', t: 'IBAN e intestatario per il bonifico dello stipendio.' },
   rapBudget: { cap: 'report', t: 'Budget annuo e agevolazioni fiscali (detrazione 19%, Prestazione universale): usati dal Report.' },
   rapAssistita: { cap: 'scadenze', t: 'Scadenze dei documenti della persona assistita: compaiono in Scadenze 60 giorni prima.' },

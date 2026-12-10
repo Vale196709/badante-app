@@ -3,6 +3,11 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.18.0', data: '2026-12-10', voci: [
+    'Nuovo pulsante «ⓘ Cosa vuol dire ogni livello?» sotto la scelta del livello in Impostazioni → Rapporto, in Variazioni e nel Simulatore',
+    'Si apre un foglio con gli 8 livelli del CCNL (A–DS): descrizione, profili, minimi dell\'anno e, in fondo, «Da sapere» (mansioni prevalenti, autosufficienza, formazione per il DS, prova, indennità)',
+    'Il livello scelto è evidenziato; in Rapporto e Variazioni «Scegli il livello…» lo imposta direttamente nel modulo (va poi salvato)',
+  ] },
   { versione: '1.17.2', data: '2026-12-10', voci: [
     'Simulatore: costo annuo, detrazione, risparmio fiscale e aliquota sono nascosti all\'apertura e si vedono con «＋ Mostra costi annui e agevolazioni», per discutere le ipotesi con la lavoratrice senza mostrarli',
     'La stampa del confronto include i costi annui solo se sono aperti',
