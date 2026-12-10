@@ -7,6 +7,7 @@ import { tabelleAnno, TIPOLOGIE, tipologia, minimoContrattuale, REGOLE_CCNL } fr
 import { stampaCessazione, stampaConfronto } from './stampe.js';
 import { condizioniAl } from '../engine/variazioni.js';
 import { aiuto } from './aiuto.js';
+import { pulsanteLivelli, apriLivelli } from './livelli.js';
 
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
 const euroTondo = (x) => Math.round(x * 100) / 100;
@@ -47,6 +48,7 @@ export function mostraSimulatore(root) {
       </label>
       <button type="button" class="secondario piccolo mostra-annui" aria-expanded="false">＋ Mostra costi annui e agevolazioni</button>
       <div class="tab-scorre"><table class="tab-confronto"></table></div>
+      ${pulsanteLivelli()}
       <button type="button" class="secondario stampa-confronto">Stampa o salva in PDF il confronto</button>
     </section>
     ${d?.dataAssunzione ? `
@@ -208,6 +210,7 @@ export function mostraSimulatore(root) {
   tab.closest('.tab-scorre').after(notaNero);
   corpoIn.addEventListener('input', confronta);
   // Stampa / PDF: legge la tabella com'è in questo momento
+  root.querySelector('.apri-livelli').addEventListener('click', () => apriLivelli({ livello: base.livello }));
   root.querySelector('.stampa-confronto').addEventListener('click', () => {
     const testo = (el) => el.textContent.replace(/\s+/g, ' ').trim();
     const cella = (td) => {

@@ -6,6 +6,7 @@ import { variazioniOrdinate, condizioniAl } from '../engine/variazioni.js';
 import { oreSettimanali } from '../engine/calcolo.js';
 import { tipologia } from '../engine/tabelle.js';
 import { aiuto } from './aiuto.js';
+import { pulsanteLivelli, apriLivelli } from './livelli.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -51,6 +52,7 @@ export function mostraVariazioni(root, ctx) {
           <label>${mens ? 'Nuova paga mensile (€)' : 'Nuova paga oraria (€)'}<input name="paga" inputmode="decimal" placeholder="${String(mens ? attuali.pagaMensile : attuali.pagaOraria).replace('.', ',')}" /></label>
           <label>Livello<select name="livello"><option value="">invariato</option>${LIVELLI.map((l) => `<option>${l}</option>`).join('')}</select></label>
         </div>
+        ${pulsanteLivelli()}
         <label class="spunta"><input type="checkbox" name="cambiaOrario" /> Cambia anche l'orario</label>
         <fieldset class="nuovo-orario" hidden>
           <legend>Ore per giorno</legend>
@@ -76,6 +78,10 @@ export function mostraVariazioni(root, ctx) {
   }));
   const f = root.querySelector('.form-variazione');
   if (!f) return;
+  root.querySelector('.apri-livelli').addEventListener('click', () => apriLivelli({
+    livello: f.livello.value || attuali.livello,
+    alScegli: (l) => { f.livello.value = l; f.livello.focus(); },
+  }));
   f.cambiaOrario.addEventListener('change', () => { root.querySelector('.nuovo-orario').hidden = !f.cambiaOrario.checked; });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
