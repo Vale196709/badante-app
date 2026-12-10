@@ -32,3 +32,9 @@ test('il pulsante dei livelli è in Rapporto, Variazioni e Simulatore', () => {
     assert.match(s, /apriLivelli\(/, f);
   }
 });
+
+test('in Impostazioni → Tabelle c\'è il riquadro dei livelli', () => {
+  const s = readFileSync(new URL('../src/ui/tabelle.js', import.meta.url), 'utf8');
+  assert.match(s, /Livelli del CCNL/);
+  assert.match(s, /apriLivelli\(/);
+});

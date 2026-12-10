@@ -36,7 +36,7 @@ export const CAPITOLI_GESTIONE = [
       ${passi(
         `Apri ${via('Impostazioni', 'Rapporto')}. La pagina è divisa in blocchi: restano aperti quelli da completare, segnati da un pallino ambra.`,
         `Compila <strong>Datore di lavoro</strong> e <strong>Lavoratrice</strong>: nome, codice fiscale (l'app lo controlla), residenza.`,
-        `In <strong>Contratto all'assunzione</strong> scegli tipo di rapporto, livello, paga oraria, data di assunzione e ore per ogni giorno. L'app propone i giorni di prova previsti dal CCNL. Se non sai quale livello scegliere, premi ${b('ⓘ Cosa vuol dire ogni livello?')} sotto il menu: si apre la descrizione degli 8 livelli con i minimi, e ${b('Scegli il livello…')} lo mette nel modulo.`,
+        `In <strong>Contratto all'assunzione</strong> scegli tipo di rapporto, livello, paga oraria, data di assunzione e ore per ogni giorno. L'app propone i giorni di prova previsti dal CCNL. Se non sai quale livello scegliere, premi ${b('ⓘ Cosa vuol dire ogni livello?')} sotto il menu (la stessa descrizione è anche in ${via('Impostazioni', 'Tabelle')}): si apre la descrizione degli 8 livelli con i minimi, e ${b('Scegli il livello…')} lo mette nel modulo.`,
         `In <strong>Pagamento dello stipendio</strong> scegli Bonifico e inserisci l'IBAN della lavoratrice: servirà per il QR del bonifico.`,
         `Premi ${b('Salva')}. Sotto, il riquadro <strong>In sintesi</strong> mostra minimo del livello, contributi e costo medio mensile.`,
       )}

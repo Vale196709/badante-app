@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.18.1', data: '2026-12-10', voci: [
+    'Impostazioni → Tabelle: nuovo riquadro «Livelli del CCNL» in cima alla pagina, con il pulsante «ⓘ Apri la descrizione dei livelli» e i minimi dell\'anno scelto',
+  ] },
   { versione: '1.18.0', data: '2026-12-10', voci: [
     'Nuovo pulsante «ⓘ Cosa vuol dire ogni livello?» sotto la scelta del livello in Impostazioni → Rapporto, in Variazioni e nel Simulatore',
     'Si apre un foglio con gli 8 livelli del CCNL (A–DS): descrizione, profili, minimi dell\'anno e, in fondo, «Da sapere» (mansioni prevalenti, autosufficienza, formazione per il DS, prova, indennità)',

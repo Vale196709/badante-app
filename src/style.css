@@ -1041,3 +1041,4 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 @media (max-width: 420px) { .livello-corpo { padding-left: 14px; } }
 @media print { .apri-livelli, .foglio-livelli { display: none !important; } }
 .livelli-lista summary:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; border-radius: 13px; }
+.card-livelli .apri-livelli-tab { margin-top: 12px; }
