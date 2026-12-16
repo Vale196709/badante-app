@@ -151,6 +151,7 @@ export function mostraSimulatore(root) {
         tfr: 0,
         costoMensile: lordoMese,
         costoAnnuo: euroTondo(lordoMese * 12),
+        nettoMensileLavoratrice: lordoMese,
         nettoMedioLavoratrice: lordoMese,
         versamentoTrimestraleInps: 0,
       },
@@ -189,7 +190,9 @@ export function mostraSimulatore(root) {
       ${riga('TFR accantonato', (x) => nulla(x, eur(x.r.tfr)))}
       ${riga('Costo mensile per te', (x) => eur(x.r.costoMensile), 'totale')}
       ${riga('Differenza dall\'attuale', diff)}
-      ${riga('Netto medio alla lavoratrice', (x) => eur(x.r.nettoMedioLavoratrice))}
+      ${riga('Paga netta mensile alla lavoratrice', (x) => eur(x.r.nettoMensileLavoratrice), true)}
+      ${riga('Netta mensile con 13ª<small class="sotto"> (media su 12 mesi)</small>', (x) => eur(x.r.nettoMedioLavoratrice))}
+      ${riga('Netta mensile con 13ª e TFR<small class="sotto"> (il TFR si riceve a fine rapporto)</small>', (x) => eur(euroTondo(x.r.nettoMedioLavoratrice + x.r.tfr)), true)}
       ${riga('Versamento INPS trimestrale', (x) => nulla(x, eur(x.r.versamentoTrimestraleInps)))}`;
     corpoAnnui.innerHTML = `
       ${riga('Costo annuo', (x) => eur(x.r.costoAnnuo), 'totale')}
