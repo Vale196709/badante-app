@@ -496,6 +496,9 @@ export function simulaCosto({ pagaOraria, oreSettimanaliTot, anno, tipoContratto
     tfr,
     costoMensile,
     costoAnnuo: euro(costoMensile * 12),
+    // paga netta del mese, senza 13ª: retribuzione meno contributi a carico della lavoratrice
+    nettoMensileLavoratrice: euro(retribuzione - inpsLavoratore - cassaLavoratore),
+    // media mensile con la 13ª (sulla 13ª non ci sono contributi: si calcolano sulle ore)
     nettoMedioLavoratrice: euro(retribuzione + rateo13 - inpsLavoratore - cassaLavoratore),
     // paga oraria netta: lorda meno contributi a carico della lavoratrice (nessuna IRPEF trattenuta)
     pagaNettaOraria: euro(pagaOraria - fascia.lavoratoreOrario - cc.lavoratore),

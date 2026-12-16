@@ -3,6 +3,10 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.19.1', data: '2026-12-16', voci: [
+    'Simulatore: tre righe per la lavoratrice al posto di «Netto medio alla lavoratrice»: «Paga netta mensile» (senza 13ª), «Netta mensile con 13ª» e «Netta mensile con 13ª e TFR», tutte in media su 12 mesi',
+    'Il netto è al netto dei soli contributi a suo carico: il datore domestico non trattiene IRPEF',
+  ] },
   { versione: '1.19.0', data: '2026-12-10', voci: [
     'Simulatore: la colonna «Ipotesi A» è sostituita da «Se pagasse lei i contributi»: con la stessa spesa di oggi, mostra quanto resterebbe alla lavoratrice se contributi, 13ª e TFR uscissero da quella cifra (solo confronto: per legge i contributi del datore non si possono far pagare a lei)',
     'La colonna non ha caselle: segue paga, ore e livello dell\'Attuale e calcola da sola la paga regolare equivalente',
