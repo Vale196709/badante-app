@@ -44,7 +44,8 @@ export const CAPITOLI_GESTIONE = [
       <h3>2. Segui il percorso Inizio rapporto</h3>
       ${passi(
         `Apri ${b('Cose da fare')}: in cima c'è il percorso a tappe con il conto alla rovescia.`,
-        `${b('Stampa la lettera')} di assunzione e l'${b('informativa')} sulla privacy, firmatele in due copie e premi ${b('Segna fatto')}.`,
+        `${b('Stampa la lettera')} di assunzione, firmatela in due copie e premi ${b('Segna fatto')}.`,
+        `Apri l'<strong>Informativa privacy</strong>: la lavoratrice la legge nella sua lingua e la firma col dito, dal suo telefono o dal tuo. Poi ${b('Firma come datore di lavoro')}. Il passo si spunta da solo.`,
         `Comunica l'assunzione all'INPS <strong>entro le 24 del giorno prima</strong> dell'inizio: ${b('Guida INPS')} ti mostra i dati da inserire (serve lo SPID).`,
         `Quando arriva la ricevuta INPS, inserisci il <strong>codice rapporto</strong> in ${via('Impostazioni', 'Rapporto', 'INPS e fine rapporto')}.`,
         `Se vuoi che la lavoratrice usi l'app, invitala da ${via('Impostazioni', 'Accessi')} (vedi il capitolo «Accessi»).`,
@@ -206,7 +207,7 @@ export const CAPITOLI_GESTIONE = [
       <p>Ogni documento si apre in anteprima; ${b('Stampa / PDF')} lo stampa o lo salva in PDF (su iPhone: ${b('Condividi')} → ${b('Salva su File')}).</p>
       ${punti(
         `<strong>Pratiche INPS guidate</strong>: assunzione, variazione, contributi, cessazione, con i dati da copiare nel sito INPS.`,
-        `<strong>Contratto</strong>: lettera di assunzione e informativa privacy.`,
+        `<strong>Contratto</strong>: lettera di assunzione e informativa privacy. L'informativa contiene la dichiarazione della lavoratrice: si firma nell'app, resta salvata col testo firmato e si stampa in PDF. La firma vale come presa visione, non come consenso, che nel rapporto di lavoro non serve.`,
         `<strong>Lettere pronte</strong>: licenziamento, dimissioni, anticipo TFR, accordo ferie, variazione, proroga, trasformazione.`,
         `<strong>Ogni anno</strong>: dichiarazione dei compensi per la lavoratrice (entro febbraio), prospetto costi, <strong>Pacchetto per commercialista o CAF</strong> con contributi deducibili e detrazione del 19%, prospetto TFR.`,
         `<strong>Archivio file</strong>: carica ricevute, certificati, copia dei documenti (fino a 10 MB). Con ${b('Visibile anche alla lavoratrice')} il file compare anche a lei.`,

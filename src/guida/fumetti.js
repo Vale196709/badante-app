@@ -34,7 +34,7 @@ export const FUMETTI_GESTIONE = {
   estratto: { cap: 'pagamento', t: 'Carica il CSV o il PDF della banca: l\'app trova stipendi e contributi pagati e te li fa segnare come pagati.' },
   // Documenti
   docPratiche: { cap: 'documenti', t: 'Le pratiche INPS (assunzione, variazioni, contributi, cessazione) con i dati già pronti da copiare sul sito.' },
-  docContratto: { cap: 'documenti', t: 'Lettera di assunzione e informativa privacy, compilate con i dati del rapporto.' },
+  docContratto: { cap: 'documenti', t: 'Lettera di assunzione e informativa privacy con i dati del rapporto. L\'informativa si firma anche col dito e resta salvata qui.' },
   docLettere: { cap: 'documenti', t: 'Lettere pronte da stampare e firmare: variazioni, ferie, anticipo TFR, licenziamento, dimissioni.' },
   docAnno: { cap: 'anno', t: 'Documenti annuali: dichiarazione dei compensi per la lavoratrice e pacchetto per il commercialista o il CAF.' },
   docArchivio: { cap: 'documenti', t: 'I file del rapporto (ricevute, certificati). Quelli condivisi li vede anche la lavoratrice.' },
@@ -76,7 +76,8 @@ export const FUMETTI_GESTIONE = {
 };
 
 const LAV_IT = {
-  daFare: 'Le cose che aspettano te: ricevute da firmare, orari del mese scorso da firmare, giorni senza orari.',
+  privacy: 'Spiega quali dati tuoi usa il datore, perché e chi li vede. Leggila e firmala con il dito: è una presa visione, non rinunci a nulla.',
+  daFare: 'Le cose che aspettano te: informativa sui tuoi dati, ricevute da firmare, orari del mese scorso da firmare, giorni senza orari.',
   saldi: 'Ore di ferie e permessi che ti restano e TFR messo da parte. Si aggiornano con ogni cedolino.',
   cedolini: 'Tocca «Vedi» per leggere il cedolino. Quando hai ricevuto lo stipendio premi «Confermo di aver ricevuto» e firma con il dito.',
   timbro: 'Premi quando cominci e quando finisci di lavorare: l\'ora si salva da sola. Senza internet si salva sul telefono e parte dopo.',
@@ -86,7 +87,8 @@ const LAV_IT = {
   documenti: 'I documenti che il datore condivide con te. Tocca un nome per aprirlo.',
 };
 const LAV_RO = {
-  daFare: 'Lucrurile care te așteaptă: chitanțe de semnat, orele lunii trecute de semnat, zile fără orar.',
+  privacy: 'Explică ce date ale tale folosește angajatorul, de ce și cine le vede. Citește și semnează cu degetul: confirmi doar că ai citit, nu renunți la nimic.',
+  daFare: 'Lucrurile care te așteaptă: informarea despre datele tale, chitanțe de semnat, orele lunii trecute de semnat, zile fără orar.',
   saldi: 'Orele de concediu și de învoire care îți rămân și TFR-ul pus deoparte. Se actualizează cu fiecare fluturaș.',
   cedolini: 'Atinge «Vezi» ca să citești fluturașul. Când ai primit salariul, apasă «Confirm că am primit» și semnează cu degetul.',
   timbro: 'Apasă când începi și când termini lucrul: ora se salvează singură. Fără internet se salvează pe telefon și pleacă mai târziu.',
@@ -96,7 +98,8 @@ const LAV_RO = {
   documenti: 'Documentele pe care angajatorul le partajează cu tine. Atinge un nume ca să-l deschizi.',
 };
 const LAV_UK = {
-  daFare: 'Що чекає на вас: квитанції на підпис, час минулого місяця на підпис, дні без записів.',
+  privacy: 'Пояснює, які ваші дані використовує роботодавець, навіщо й хто їх бачить. Прочитайте й підпишіть пальцем: це лише ознайомлення, ви ні від чого не відмовляєтеся.',
+  daFare: 'Що чекає на вас: повідомлення про ваші дані, квитанції на підпис, час минулого місяця на підпис, дні без записів.',
   saldi: 'Години відпустки й відгулів, що залишилися, та накопичений TFR. Оновлюються з кожним розрахунковим листом.',
   cedolini: 'Торкніться «Переглянути», щоб прочитати розрахунковий лист. Коли отримаєте зарплату, натисніть «Підтверджую, що отримала» й підпишіть пальцем.',
   timbro: 'Натискайте, коли починаєте й коли закінчуєте роботу: час зберігається сам. Без інтернету він зберігається на телефоні й надсилається пізніше.',
@@ -106,7 +109,8 @@ const LAV_UK = {
   documenti: 'Документи, якими з вами поділився роботодавець. Торкніться назви, щоб відкрити.',
 };
 const LAV_RU = {
-  daFare: 'Что ждёт вас: квитанции на подпись, время прошлого месяца на подпись, дни без записей.',
+  privacy: 'Объясняет, какие ваши данные использует работодатель, зачем и кто их видит. Прочитайте и подпишите пальцем: это лишь ознакомление, вы ни от чего не отказываетесь.',
+  daFare: 'Что ждёт вас: уведомление о ваших данных, квитанции на подпись, время прошлого месяца на подпись, дни без записей.',
   saldi: 'Оставшиеся часы отпуска и отгулов и накопленный TFR. Обновляются с каждым расчётным листом.',
   cedolini: 'Нажмите «Посмотреть», чтобы прочитать расчётный лист. Когда получите зарплату, нажмите «Подтверждаю получение» и распишитесь пальцем.',
   timbro: 'Нажимайте, когда начинаете и когда заканчиваете работу: время сохраняется само. Без интернета оно сохраняется на телефоне и отправляется позже.',
@@ -116,7 +120,8 @@ const LAV_RU = {
   documenti: 'Документы, которыми с вами поделился работодатель. Нажмите на название, чтобы открыть.',
 };
 const LAV_EN = {
-  daFare: 'Things waiting for you: receipts to sign, last month\'s times to sign, days without times.',
+  privacy: 'Explains which of your data the employer uses, why and who sees it. Read it and sign with your finger: it only confirms you read it, you give nothing up.',
+  daFare: 'Things waiting for you: the notice about your data, receipts to sign, last month\'s times to sign, days without times.',
   saldi: 'Holiday and leave hours you have left and the TFR set aside. They update with every payslip.',
   cedolini: 'Tap «View» to read the payslip. When you have received your pay, press «I confirm I received» and sign with your finger.',
   timbro: 'Press when you start and when you finish work: the time is saved by itself. Without internet it is saved on the phone and sent later.',
@@ -126,7 +131,7 @@ const LAV_EN = {
   documenti: 'Documents your employer shares with you. Tap a name to open it.',
 };
 // capitolo della guida della lavoratrice per ogni fumetto
-const CAP_LAV = { daFare: 'lav-firma', saldi: 'lav-firma', cedolini: 'lav-firma', timbro: 'lav-ore', riepilogo: 'lav-ore', nuovaRichiesta: 'lav-ferie', mieRichieste: 'lav-ferie', documenti: 'lav-app' };
+const CAP_LAV = { daFare: 'lav-firma', saldi: 'lav-firma', cedolini: 'lav-firma', timbro: 'lav-ore', riepilogo: 'lav-ore', nuovaRichiesta: 'lav-ferie', mieRichieste: 'lav-ferie', documenti: 'lav-app', privacy: 'lav-app' };
 const conCap = (testi) => Object.fromEntries(Object.entries(testi).map(([k, t]) => [k, { t, cap: CAP_LAV[k] }]));
 
 export const FUMETTI_LAVORATRICE = { it: conCap(LAV_IT), ro: conCap(LAV_RO), uk: conCap(LAV_UK), ru: conCap(LAV_RU), en: conCap(LAV_EN) };

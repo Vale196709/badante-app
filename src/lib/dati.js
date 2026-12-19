@@ -203,6 +203,20 @@ export async function annullaFirmeOrari(rapportoId, anno, mese) {
   ok(await supabase.from('prestazioni_firme').delete().eq('rapporto_id', rapportoId).eq('anno', anno).eq('mese', mese));
 }
 
+// ---------- Informativa privacy firmata (script 12) ----------
+/** Firme dell'informativa; null se lo script 12 non è ancora stato eseguito. */
+export async function caricaPrivacy(rapportoId) {
+  return facoltativo(supabase.from('privacy_firme').select('*').eq('rapporto_id', rapportoId).order('versione', { ascending: false }), null);
+}
+/** parte: 'lavoratrice' (con il testo letto) o 'datore' */
+export async function firmaPrivacy(rapportoId, versione, testo, parte, firmaPng) {
+  return ok(await supabase.rpc('firma_privacy', { rid: rapportoId, ver: versione, doc: testo, parte, firma: firmaPng }));
+}
+export async function annullaPrivacy(rapportoId, versione) {
+  const righe = ok(await supabase.from('privacy_firme').delete().eq('rapporto_id', rapportoId).eq('versione', versione).select('versione'));
+  if (!righe?.length) throw new Error('Solo il titolare può annullare le firme');
+}
+
 // ---------- Firma grafica ----------
 export async function firmaRicevutaConFirma(cedolinoId, firmaPng) {
   return ok(await supabase.rpc('firma_ricevuta', { cid: cedolinoId, firma: firmaPng || null }));
@@ -225,7 +239,7 @@ const daBase64 = (b64, tipo) => {
 /** Esporta tutti i dati del rapporto; con includiFile anche il contenuto dei file dell'archivio. */
 export async function esportaTutto(rapporto, { includiFile = false, versioneApp = '', avanzamento = () => {} } = {}) {
   const id = rapporto.id;
-  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore, prestazioni, firmeOrari] = await Promise.all([
+  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, promemoria, ore, prestazioni, firmeOrari, privacy] = await Promise.all([
     caricaCedolini(id),
     facoltativo(supabase.from('scadenze_fatte').select('chiave, fatto_at, nota').eq('rapporto_id', id), []),
     facoltativo(supabase.from('tabelle_annuali').select('anno, dati').eq('rapporto_id', id), []),
@@ -236,6 +250,7 @@ export async function esportaTutto(rapporto, { includiFile = false, versioneApp 
     caricaOreSegnate(id),
     caricaPrestazioni(id),
     caricaFirmeOrari(id),
+    caricaPrivacy(id),
   ]);
   const docs = [];
   for (const [i, { id: _i, rapporto_id: _r, ...x }] of documenti.entries()) {
@@ -261,6 +276,7 @@ export async function esportaTutto(rapporto, { includiFile = false, versioneApp 
     ore_segnate: ore.map(({ rapporto_id: _r, ...x }) => x),
     prestazioni: prestazioni.map(({ rapporto_id: _r, ...x }) => x),
     prestazioni_firme: firmeOrari.map(({ rapporto_id: _r, ...x }) => x),
+    privacy_firme: (privacy || []).map(({ rapporto_id: _r, ...x }) => x),
     documenti: docs,
     promemoria: promemoria ? { attivo: promemoria.attivo, email: promemoria.email, giorni_anticipo: promemoria.giorni_anticipo } : null,
     fileInclusi: includiFile,

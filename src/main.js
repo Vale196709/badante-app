@@ -23,12 +23,13 @@ import { controllaBlocco } from './ui/blocco.js';
 import { sessioneScaduta } from './lib/sblocco.js';
 import { mostraLavoratrice, mostraRichiesteLavoratrice, mostraDocumentiLavoratrice } from './ui/lavoratrice.js';
 import { mostraOrariLavoratrice, mostraOrari } from './ui/orari.js';
-import { caricaPrestazioni, caricaFirmeOrari } from './lib/dati.js';
+import { caricaPrestazioni, caricaFirmeOrari, caricaPrivacy } from './lib/dati.js';
 import { mostraBenvenuto, benvenutoVisto } from './ui/benvenuto.js';
 import { apriProfilo } from './ui/profilo.js';
 import { apriCambioPassword, deveCambiarePassword, richiestaRimandata, testi as testiPassword } from './ui/password.js';
 import { mostraCoseDaFare, datiCoseDaFare, haAccessoLavoratrice } from './ui/cosefare.js';
 import { percorsoInizio } from './engine/workflow.js';
+import { privacyFirmata } from './engine/privacy.js';
 
 
 // Sezioni usate di rado: si scaricano solo quando servono, così la prima apertura è più veloce.
@@ -117,10 +118,10 @@ const titolo = (s, lungo = false) => (typeof s.titolo === 'function' ? s.titolo(
 const CHIAVE_RAPPORTO = 'badante-rapporto';
 
 export async function ricaricaDati() {
-  if (!app.rapporto?.id) { Object.assign(app, { cedolini: [], fatte: new Set(), versamenti: [], richieste: [], documenti: [], ore: [], prestazioni: [], firmeOrari: [] }); impostaTabellePersonalizzate({}); return; }
+  if (!app.rapporto?.id) { Object.assign(app, { cedolini: [], fatte: new Set(), versamenti: [], richieste: [], documenti: [], ore: [], prestazioni: [], firmeOrari: [], privacy: null }); impostaTabellePersonalizzate({}); return; }
   const id = app.rapporto.id;
   const lav = app.rapporto.ruolo === 'lavoratrice';
-  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, ore, prestazioni, firmeOrari] = await Promise.all([
+  const [cedolini, fatte, tabelle, versamenti, richieste, documenti, ore, prestazioni, firmeOrari, privacy] = await Promise.all([
     caricaCedolini(id),
     lav ? new Set() : caricaScadenzeFatte(id),
     caricaTabelle(id),
@@ -130,8 +131,9 @@ export async function ricaricaDati() {
     caricaOreSegnate(id),
     caricaPrestazioni(id),
     caricaFirmeOrari(id),
+    app.rapporto.ruolo === 'familiare' ? null : caricaPrivacy(id),
   ]);
-  Object.assign(app, { cedolini, fatte, versamenti, richieste, documenti, ore, prestazioni, firmeOrari });
+  Object.assign(app, { cedolini, fatte, versamenti, richieste, documenti, ore, prestazioni, firmeOrari, privacy });
   // per il percorso "Inizio rapporto": la lavoratrice ha già un accesso o un invito?
   if (app.rapporto.ruolo === 'titolare') {
     try {
@@ -263,7 +265,7 @@ export function aggiornaPallini() {
       n = scadenze.filter((x) => x.stato === 'ritardo' || x.stato === 'ora').length
         + (percorso?.passi.filter((p) => p.stato === 'ritardo').length || 0);
       // nell'ultimo mese prima dell'assunzione contano anche i passi di preparazione
-      const ini = percorsoInizio(app.rapporto.dati, { fatte: app.fatte, oggi: oggiIso(), accessoLavoratrice: haAccessoLavoratrice() });
+      const ini = percorsoInizio(app.rapporto.dati, { fatte: app.fatte, oggi: oggiIso(), accessoLavoratrice: haAccessoLavoratrice(), privacyFirmata: privacyFirmata(app.privacy) });
       if (ini.giorni > 0 && ini.giorni <= 30) n += ini.passi.filter((p) => p.stato === 'ora' || p.stato === 'ritardo').length;
     }
   } catch { n = 0; }

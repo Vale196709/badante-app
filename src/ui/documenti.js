@@ -5,11 +5,12 @@ import { caricaFile, linkFile, aggiornaDocumento, eliminaDocumento, caricaDocume
 
 export const CATEGORIE_DOC = ['Contratto e assunzione', 'Ricevute pagoPA INPS', 'Cedolini firmati', 'Certificati di malattia', 'Documenti della lavoratrice', 'Altro'];
 const dimensione = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-import { stampaLetteraAssunzione, stampaPrivacy, stampaDichiarazione, stampaProspettoAnnuale, stampaTfr, stampaPacchettoFiscale, stampaRendicontoPU } from './stampe.js';
+import { stampaLetteraAssunzione, stampaDichiarazione, stampaProspettoAnnuale, stampaTfr, stampaPacchettoFiscale, stampaRendicontoPU } from './stampe.js';
 import { ICONE, tessera } from './icone.js';
 import { LETTERE, apriLettera } from './lettere.js';
 import { apriPratica } from './pratiche.js';
 import { aiuto } from './aiuto.js';
+import { apriPrivacy, statoPrivacyTesto } from './privacy.js';
 
 export function mostraDocumenti(root, { vai }) {
   const d = app.rapporto?.dati;
@@ -43,7 +44,7 @@ export function mostraDocumenti(root, { vai }) {
     <h2 class="testa-gruppo">Contratto${aiuto('docContratto')}</h2>
     <ul class="gruppo">
       ${voce('data-doc="assunzione"', 'documento', '#007aff', 'Lettera di assunzione', `Da firmare in due copie · inizio ${dataIt(d.dataAssunzione)}`)}
-      ${voce('data-doc="privacy"', 'scudo', '#007aff', 'Informativa privacy', 'Da consegnare con la lettera di assunzione')}
+      ${voce('data-doc="privacy"', 'scudo', '#007aff', 'Informativa privacy', esc(statoPrivacyTesto()))}
     </ul>
 
     <h2 class="testa-gruppo">Lettere pronte${aiuto('docLettere')}</h2>
@@ -76,7 +77,7 @@ export function mostraDocumenti(root, { vai }) {
   root.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', () => {
     switch (b.dataset.doc) {
       case 'assunzione': return stampaLetteraAssunzione();
-      case 'privacy': return stampaPrivacy();
+      case 'privacy': return apriPrivacy({ allaFirma: () => mostraDocumenti(root, { vai }) });
       case 'dichiarazione': return stampaDichiarazione(catena, anno());
       case 'annuale': return stampaProspettoAnnuale(catena, anno());
       case 'fiscale': return stampaPacchettoFiscale(catena, anno());

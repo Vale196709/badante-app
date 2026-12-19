@@ -127,25 +127,30 @@ export function stampaLetteraAssunzione() {
 }
 
 // ---------- Informativa privacy ----------
-export function stampaPrivacy() {
-  const d = app.rapporto.dati;
-  apriStampa('Informativa privacy', `
-    <h1>Informativa sul trattamento dei dati personali</h1>
-    <p class="meta">Art. 13 del Regolamento (UE) 2016/679 (GDPR)</p>
-    <p><strong>Titolare del trattamento:</strong> ${esc(d.datore.nome)}, C.F. ${esc(d.datore.cf)}${indirizzoCompleto(d.datore) ? `, ${esc(indirizzoCompleto(d.datore))}` : ''}.</p>
-    <p><strong>Interessata:</strong> ${esc(d.lavoratrice.nome)}.</p>
-    <ol class="clausole">
-      <li><strong>Finalità.</strong> I dati sono trattati per gestire il rapporto di lavoro domestico: retribuzione e prospetti paga, adempimenti verso INPS e Cas.Sa.Colf, certificazioni dei compensi, gestione di assenze, malattia e ferie.</li>
-      <li><strong>Base giuridica.</strong> Esecuzione del contratto di lavoro e adempimento di obblighi di legge (art. 6, par. 1, lett. b e c del GDPR). I dati relativi alla salute, come i certificati di malattia, sono trattati per adempiere obblighi in materia di diritto del lavoro (art. 9, par. 2, lett. b).</li>
-      <li><strong>Dati trattati.</strong> Dati anagrafici e di contatto, codice fiscale, documento di identità e di soggiorno ove previsto, presenze, retribuzioni, coordinate di pagamento, certificati medici.</li>
-      <li><strong>Modalità.</strong> Su carta e con strumenti elettronici. I dati sono registrati in un'applicazione con accesso protetto da credenziali, con archivio presso un fornitore di servizi cloud con server nell'Unione Europea, che agisce come responsabile del trattamento.</li>
-      <li><strong>Destinatari.</strong> INPS, INAIL, Cas.Sa.Colf, eventuali consulenti del lavoro, CAF o patronati incaricati e le autorità quando richiesto dalla legge. I dati non sono diffusi né trasferiti fuori dall'Unione Europea.</li>
-      <li><strong>Conservazione.</strong> Per la durata del rapporto e per i 10 anni successivi alla sua cessazione, salvo termini diversi previsti dalla legge.</li>
-      <li><strong>Natura del conferimento.</strong> Obbligatoria: senza i dati non è possibile instaurare e gestire il rapporto.</li>
-      <li><strong>Diritti.</strong> L'interessata può chiedere accesso, rettifica, cancellazione nei limiti di legge, limitazione, portabilità e opporsi al trattamento rivolgendosi al titolare, e può proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).</li>
-    </ol>
-    <p>Data: ${dataIt(d.dataAssunzione) || '___/___/______'}</p>
-    ${firme('Il titolare del trattamento', 'La lavoratrice, per presa visione')}`);
+const corpoPrivacy = (x) => `
+    <h1>${esc(x.titolo)}</h1>
+    <p class="meta">${esc(x.meta)}</p>
+    <p><strong>${esc(x.titolare)}:</strong> ${esc(x.titolareDati)}<br><strong>${esc(x.interessata)}:</strong> ${esc(x.interessataDati)}</p>
+    <ol class="clausole">${x.punti.map(([t, p]) => `<li><strong>${esc(t)}.</strong> ${esc(p)}</li>`).join('')}</ol>
+    <h2>${esc(x.dichTitolo)}</h2>
+    <p>${esc(x.dichIntro)}</p>
+    <ul class="clausole">${x.dich.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+    <p class="piccolo">${esc(x.dichNota)}</p>`;
+
+/** Informativa con la dichiarazione della lavoratrice: `doc` è il testo (quello salvato, se firmata), `riga` le firme. */
+export function stampaPrivacy(doc, riga = null) {
+  const quando = (iso) => new Date(iso).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Rome' });
+  const box = (chi, png, at, email, nota = '') => `<div>${png ? `<img src="${esc(png)}" alt="Firma: ${esc(chi)}" />` : '<div class="spazio"></div>'}
+      <div class="linea">${esc(chi)}${at ? `<br><small>Firmato nell'app il ${quando(at)} dall'accesso ${esc(email)}${nota}</small>` : ''}</div></div>`;
+  apriStampa('Informativa privacy', `<div class="privacy-foglio">
+    ${corpoPrivacy(doc.it)}
+    ${riga ? '' : '<p>Data: ___/___/______</p>'}
+    <div class="firme-img">
+      ${box('La lavoratrice, per presa visione', riga?.firma_lavoratrice, riga?.lavoratrice_at, riga?.lavoratrice_email, riga?.in_presenza ? ' (in presenza del datore)' : '')}
+      ${box('Il datore di lavoro', riga?.firma_datore, riga?.datore_at, riga?.datore_email)}
+    </div>
+    ${doc.trad ? `<section class="privacy-traduzione" lang="${esc(doc.lingua)}"><p class="meta" lang="it">Traduzione (il testo valido è quello italiano)</p>${corpoPrivacy(doc.trad)}</section>` : ''}
+    </div>`, { piede: riga ? `testo versione ${riga.versione}` : 'da firmare' });
 }
 
 // ---------- Dichiarazione annuale dei compensi ----------

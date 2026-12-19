@@ -6,7 +6,7 @@ import { nomeMese } from '../engine/scadenze.js';
 
 const TABELLE = {
   rapporti: 'Dati del rapporto', cedolini: 'Presenze e cedolino', scadenze_fatte: 'Scadenza', tabelle_annuali: 'Tabelle annuali',
-  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', prestazioni: 'Orario di lavoro', prestazioni_firme: 'Firma degli orari', accessi: 'Accesso', utenti: 'Utente',
+  versamenti: 'Versamento INPS', documenti: 'Documento', richieste: 'Richiesta di ferie o permesso', ore_segnate: 'Ore segnate', prestazioni: 'Orario di lavoro', prestazioni_firme: 'Firma degli orari', privacy_firme: 'Informativa privacy', accessi: 'Accesso', utenti: 'Utente',
 };
 const AZIONI = { INSERT: 'aggiunto', UPDATE: 'modificato', DELETE: 'eliminato' };
 const CAMPI = {
@@ -38,6 +38,7 @@ function descrizione(r) {
   if (d.ruolo) parti.push(`ruolo ${d.ruolo}`);
   if (d.inizio) parti.push(`${d.inizio}–${d.fine || '…'}`);
   if (d.firma) parti.push(`firma ${d.firma === 'datore' ? 'del datore' : 'della lavoratrice'}`);
+  if (d.in_presenza) parti.push('in presenza');
   if (d.motivo) parti.push(`firme annullate: ${d.motivo}`);
   return parti.join(' · ');
 }

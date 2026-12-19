@@ -4,7 +4,8 @@
 import { app, catenaCorrente, puoModificare, isFamiliare, esc, dataIt, oggiIso, eur, toast } from '../stato.js';
 import { percorsoMese, scadenzeDaFare, prossimaCosa, passoAttuale, percorsoFerie, percorsoMalattia, percorsoFine, percorsoInizio } from '../engine/workflow.js';
 const stampaLetteraAssunzione = async (...a) => (await import('./stampe.js')).stampaLetteraAssunzione(...a);
-const stampaPrivacy = async (...a) => (await import('./stampe.js')).stampaPrivacy(...a);
+const apriPrivacy = async (...a) => (await import('./privacy.js')).apriPrivacy(...a);
+import { privacyFirmata } from '../engine/privacy.js';
 import { generaScadenze } from '../engine/scadenze.js';
 import { segnaScadenza } from '../lib/dati.js';
 import { apriBonifico } from './bonifico.js';
@@ -83,14 +84,14 @@ export function mostraCoseDaFare(root, ctx) {
     ferie: () => percorsoFerie(d, catena, { richieste: app.richieste, fatte: app.fatte, oggi }),
     malattia: () => percorsoMalattia(d, catena, { documenti: app.documenti, fatte: app.fatte, oggi }),
     fine: () => percorsoFine(d, catena, { fatte: app.fatte, oggi }),
-    inizio: () => percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice() }),
+    inizio: () => percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice(), privacyFirmata: privacyFirmata(app.privacy) }),
   };
   // un pallino sulle tessere dei percorsi già in corso
   const attivi = {
     ferie: app.richieste.some((r) => r.tipo === 'F' && (r.stato === 'in attesa' || (r.stato === 'approvata' && r.al >= oggi))),
     malattia: guidati.malattia().titolo !== 'Malattia',
     fine: !!d.dataCessazione,
-    inizio: percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice() }).passi.some((p) => p.stato === 'ora' || p.stato === 'ritardo'),
+    inizio: percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice(), privacyFirmata: privacyFirmata(app.privacy) }).passi.some((p) => p.stato === 'ora' || p.stato === 'ritardo'),
   };
   if (!aperto && attivi.fine) aperto = 'fine';
   const guidato = aperto ? guidati[aperto]() : null;
@@ -179,7 +180,7 @@ export function haAccessoLavoratrice() {
 export function cardPreparazione() {
   const d = app.rapporto?.dati;
   if (!d?.dataAssunzione) return '';
-  const p = percorsoInizio(d, { fatte: app.fatte, oggi: oggiIso(), accessoLavoratrice: haAccessoLavoratrice() });
+  const p = percorsoInizio(d, { fatte: app.fatte, oggi: oggiIso(), accessoLavoratrice: haAccessoLavoratrice(), privacyFirmata: privacyFirmata(app.privacy) });
   if (p.giorni <= 0) return '';
   const fatti = p.passi.filter((x) => x.stato === 'fatto').length;
   const prossimo = passoAttuale(p.passi);
@@ -194,7 +195,7 @@ export function cardPreparazione() {
 function mostraPreparazione(root, ctx) {
   const d = app.rapporto.dati;
   const oggi = oggiIso();
-  const p = percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice() });
+  const p = percorsoInizio(d, { fatte: app.fatte, oggi, accessoLavoratrice: haAccessoLavoratrice(), privacyFirmata: privacyFirmata(app.privacy) });
   const fatti = p.passi.filter((x) => x.stato === 'fatto').length;
   const prossime = generaScadenze(d, [], oggi, app.fatte).filter((s) => !s.fatta && s.data >= oggi).slice(0, 4);
   root.innerHTML = `
@@ -239,7 +240,7 @@ function esegui(a, ctx, root, catena) {
     case 'impostazioni': apriSchedaImpostazioni(a.scheda); ctx.vai('impostazioni'); break;
     case 'vai': ctx.vai(a.dest); break;
     case 'stampa-assunzione': stampaLetteraAssunzione(); break;
-    case 'stampa-privacy': stampaPrivacy(); break;
+    case 'privacy': apriPrivacy({ allaFirma: () => ctx.vai('cosefare') }); break;
     default: break;
   }
 }

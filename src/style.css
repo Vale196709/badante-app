@@ -1042,3 +1042,24 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 @media print { .apri-livelli, .foglio-livelli { display: none !important; } }
 .livelli-lista summary:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; border-radius: 13px; }
 .card-livelli .apri-livelli-tab { margin-top: 12px; }
+
+/* 1.20 – informativa privacy firmata (src/ui/privacy.js); sotto l'anteprima di stampa, che è a 40 */
+.foglio-privacy { z-index: 39; }
+.foglio-privacy .livelli-foglio { max-width: 640px; }
+.foglio-privacy .livelli-foglio h2 { text-align: left; font-size: 21px; }
+.privacy-lingua { margin: 4px 0 12px; }
+.privacy-testo { border: 1px solid var(--separatore); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.privacy-testo p, .privacy-testo li { font-size: 15px; line-height: 1.45; color: var(--testo); margin: 0 0 8px; }
+.benvenuto-foglio .privacy-testo p { font-size: 15px; color: var(--testo); margin-bottom: 10px; overflow-wrap: anywhere; }
+.privacy-testo ol, .privacy-testo ul { margin: 0 0 10px; padding-left: 20px; }
+.privacy-testo h3 { font-size: 17px; margin: 14px 0 6px; }
+.privacy-letto { align-items: flex-start; margin-bottom: 12px; }
+.foglio-privacy .primario { width: 100%; margin-bottom: 10px; }
+.benvenuto-foglio .privacy-letto + .primario + .nota { font-size: 14px; margin: 0 0 12px; }
+.azioni-privacy { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.card-privacy button { margin-top: 4px; }
+.foglio .privacy-foglio { font-size: 9.5pt; line-height: 1.35; }
+.foglio .privacy-foglio .clausole li { margin-bottom: 3px; }
+.foglio .privacy-traduzione { break-before: page; margin-top: 28px; }
+@media print { .foglio-privacy { display: none !important; } .foglio .privacy-traduzione { margin-top: 0; padding-top: 12mm; } }
+.foglio .privacy-foglio .linea small { font-size: 8pt; }
