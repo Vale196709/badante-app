@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.20.1', data: '2026-12-19', voci: [
+    'Dopo l\'accesso l\'app si apre su Scadenze invece che sul Riepilogo (la lavoratrice sempre sui suoi cedolini)',
+  ] },
   { versione: '1.20.0', data: '2026-12-19', voci: [
     'Informativa privacy con la dichiarazione della lavoratrice: la legge nella sua lingua (italiano, rumeno, ucraino, russo, inglese) e la firma col dito, dal suo telefono o in presenza dal tuo',
     'Resta salvato il testo esatto che ha firmato, con data e accesso usato; puoi aggiungere la tua firma e stamparlo in PDF da Documenti → Contratto',
