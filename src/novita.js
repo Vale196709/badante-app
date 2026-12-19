@@ -3,6 +3,13 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.20.0', data: '2026-12-19', voci: [
+    'Informativa privacy con la dichiarazione della lavoratrice: la legge nella sua lingua (italiano, rumeno, ucraino, russo, inglese) e la firma col dito, dal suo telefono o in presenza dal tuo',
+    'Resta salvato il testo esatto che ha firmato, con data e accesso usato; puoi aggiungere la tua firma e stamparlo in PDF da Documenti → Contratto',
+    'In «Inizio rapporto» il passo della privacy si spunta da solo con la firma; la lavoratrice la trova in «Da fare» e in Documenti',
+    'Testo dell\'informativa aggiornato: orari timbrati, firme, accesso dei familiari, copie di sicurezza e fornitori dei servizi',
+    'Richiede lo script supabase/12_privacy.sql, da eseguire una volta in Supabase',
+  ] },
   { versione: '1.19.1', data: '2026-12-16', voci: [
     'Simulatore: tre righe per la lavoratrice al posto di «Netto medio alla lavoratrice»: «Paga netta mensile» (senza 13ª), «Netta mensile con 13ª» e «Netta mensile con 13ª e TFR», tutte in media su 12 mesi',
     'Il netto è al netto dei soli contributi a suo carico: il datore domestico non trattiene IRPEF',

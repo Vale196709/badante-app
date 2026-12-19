@@ -13,7 +13,7 @@ Online: https://vale196709.github.io/badante-app/
 - **Scadenze**: contributi INPS trimestrali con importo, stipendi, 13ª, dichiarazione annuale,
   aggiornamenti tabelle, fine prova, documenti; esportazione nel calendario (.ics).
 - **Simulatore**: confronto di tre scenari di costo e conteggi di fine rapporto (preavviso, ferie, 13ª, TFR).
-- **Documenti**: lettera di assunzione, informativa privacy, dichiarazione annuale dei compensi,
+- **Documenti**: lettera di assunzione, informativa privacy firmata nell'app dalla lavoratrice (5 lingue, testo firmato conservato), dichiarazione annuale dei compensi,
   prospetto costi con contributi deducibili, prospetto TFR, conteggi di cessazione.
 - **Archivio**: file del rapporto (ricevute pagoPA, certificati, documenti) su Supabase Storage, condivisibili con la lavoratrice.
 - **Versamenti INPS**: registrazione dei pagamenti trimestrali, confronto con il dovuto, deduzione calcolata sul pagato.
@@ -48,7 +48,7 @@ La versione è in `package.json` e le novità in `src/novita.js`; versione e dat
 - `src/engine/` motore di calcolo (tabelle annuali, cedolino, presenze, catena mensile, scadenze,
   riepilogo annuo, cessazione) – coperto da test (`npm test`).
 - `src/ui/` schermate; `src/lib/` accesso a Supabase.
-- `supabase/` script SQL da eseguire nel SQL Editor, in ordine: 01, 02, 03, 04, 05, 06, 07, 08 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori, 08 = ruolo Familiare).
+- `supabase/` script SQL da eseguire nel SQL Editor, in ordine, da 01 a 12 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori, 08 = ruolo Familiare, 09 = orari di lavoro, 10 = utenti, 11 = notifiche immediate, 12 = informativa privacy firmata).
 
 ## Aggiornamento annuale
 A inizio anno, in Impostazioni → Tabelle annuali: "+ Nuovo anno", aggiornare minimi CCNL e contributi INPS

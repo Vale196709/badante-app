@@ -9,10 +9,14 @@ import { t, meseT, linguaCorrente } from '../i18n.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
 import { aiuto } from './aiuto.js';
+import { privacyAttuale, privacyFirmata } from '../engine/privacy.js';
+const apriPrivacy = async (...a) => (await import('./privacy.js')).apriPrivacy(...a);
 
 /** Riquadro "Da fare": ricevute da firmare, orari del mese scorso da firmare e giorni senza orari. */
 function cardDaFare(visibili) {
   const righe = [];
+  // informativa privacy da leggere e firmare (1.20); null = script 12 non ancora eseguito
+  if (app.privacy && !privacyFirmata(app.privacy)) righe.push(`<div class="riga-dafare"><span>${t('privacyDaFirmare')}</span><button type="button" class="primario piccolo" data-privacy>${t('privacyLeggi')}</button></div>`);
   const daFirmare = visibili.filter((c) => !c.ricevuta_at);
   for (const c of daFirmare.slice(0, 2)) righe.push(`<div class="riga-dafare"><span>${t('firmaDi', { mese: `${meseT(c.mese)} ${c.anno}` })}</span><button type="button" class="primario piccolo" data-firma="${c.id}">${t('firmaBreve')}</button></div>`);
   const d = app.rapporto.dati;
@@ -90,6 +94,7 @@ export function mostraLavoratrice(root, ctx) {
 }
 
 function collegaVaiOre(root, ctx) {
+  root.querySelector('[data-privacy]')?.addEventListener('click', () => apriPrivacy({ allaFirma: () => mostraLavoratrice(root, ctx) }));
   root.querySelectorAll('[data-vai-ore]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.vaiOre) app.meseOrari = b.dataset.vaiOre; // la pagina degli orari si apre su quel mese
     ctx.vai('lavOre');
@@ -213,12 +218,19 @@ export function mostraRichiesteLavoratrice(root) {
 
 // ---------- Documenti condivisi ----------
 export function mostraDocumentiLavoratrice(root) {
+  const privacy = privacyAttuale(app.privacy);
   root.innerHTML = `
     <h1 class="titolo-pagina">${t('docCondivisi')}${aiuto('documenti')}</h1>
     <section class="card">
       ${app.documenti.length ? `<ul class="lista-file">${app.documenti.map((d) => `
         <li><button type="button" class="link apri" data-id="${d.id}">${esc(d.nome)}</button><small>${dataIt(d.created_at)}</small></li>`).join('')}</ul>`
         : `<p class="nota">${t('nessunDocumento')}</p>`}
+    </section>
+    <section class="card card-privacy">
+      <h2>${t('privacyTitolo')}${aiuto('privacy')}</h2>
+      <p class="nota">${privacy ? `✍︎ ${t('privacyFirmataIl')} ${dataIt(privacy.lavoratrice_at)}` : t('privacyDaFirmare')}</p>
+      <button type="button" class="${privacy ? 'secondario' : 'primario'}" data-privacy>${privacy ? t('vedi') : t('privacyLeggi')}</button>
     </section>`;
+  root.querySelector('[data-privacy]').addEventListener('click', () => apriPrivacy({ allaFirma: () => mostraDocumentiLavoratrice(root) }));
   root.querySelectorAll('.apri').forEach((b) => b.addEventListener('click', () => apriFile(app.documenti.find((d) => d.id === b.dataset.id))));
 }

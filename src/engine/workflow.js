@@ -184,9 +184,10 @@ export function percorsoFine(rapporto, catena, { fatte = new Set(), oggi }) {
 /**
  * Inizio rapporto: dati → lettera di assunzione → privacy → INPS → accesso all'app → primo mese.
  * Tutte le date derivano dalla data di assunzione: se slitta, basta cambiarla nel Rapporto.
+ * @param privacyFirmata true se la lavoratrice ha firmato l'informativa nell'app (1.20)
  * @param accessoLavoratrice true se la lavoratrice ha già un accesso (o un invito) all'app
  */
-export function percorsoInizio(rapporto, { fatte = new Set(), oggi, accessoLavoratrice = false }) {
+export function percorsoInizio(rapporto, { fatte = new Set(), oggi, accessoLavoratrice = false, privacyFirmata = false }) {
   const da = rapporto.dataAssunzione;
   const giorni = Math.round((new Date(da + 'T00:00:00Z') - new Date(oggi + 'T00:00:00Z')) / 86400000);
   const entroInps = addGiorni(da, -1);
@@ -204,9 +205,10 @@ export function percorsoInizio(rapporto, { fatte = new Set(), oggi, accessoLavor
     { id: 'lettera', titolo: 'Lettera di assunzione firmata', stato: stato('wf-inizio-lettera', da),
       dettaglio: `Due copie firmate da te e dalla lavoratrice entro il primo giorno (${dataIt(da)}), con orario, paga, livello e periodo di prova.`,
       azione: { tipo: 'stampa-assunzione', etichetta: 'Stampa la lettera' }, manuale: 'wf-inizio-lettera' },
-    { id: 'privacy', titolo: 'Informativa sulla privacy', stato: stato('wf-inizio-privacy', da),
-      dettaglio: 'Da far firmare insieme alla lettera: spiega quali dati tratti e perché.',
-      azione: { tipo: 'stampa-privacy', etichetta: 'Stampa l\'informativa' }, manuale: 'wf-inizio-privacy' },
+    { id: 'privacy', titolo: 'Informativa privacy firmata', stato: privacyFirmata ? 'fatto' : stato('wf-inizio-privacy', da),
+      dettaglio: privacyFirmata ? 'Firmata nell\'app dalla lavoratrice: la ritrovi in Documenti → Contratto.'
+        : `La lavoratrice la legge nella sua lingua e la firma col dito, dal suo telefono o dal tuo, entro il ${dataIt(da)}. Se la firmate su carta premi «Segna fatto».`,
+      azione: { tipo: 'privacy', etichetta: privacyFirmata ? 'Apri' : 'Apri e firma' }, ...(privacyFirmata ? {} : { manuale: 'wf-inizio-privacy' }) },
     { id: 'inps', titolo: 'Comunica l\'assunzione all\'INPS', stato: stato('inps-assunzione', entroInps),
       dettaglio: `Entro le 24 del ${dataIt(entroInps)}, il giorno prima dell'inizio. Ti serve lo SPID; la ricevuta col codice rapporto va poi in Impostazioni → Rapporto.`,
       azione: { tipo: 'pratica', chiave: 'assunzione', etichetta: 'Guida INPS' }, manuale: 'inps-assunzione' },
