@@ -9,6 +9,7 @@ import { ICONE } from './ui/icone.js';
 import { mostraLogin } from './ui/login.js';
 import { RAPPORTO_VUOTO } from './ui/rapporto.js';
 import { mostraHome } from './ui/home.js';
+import * as moduloScadenze from './ui/scadenze.js';
 import { mostraMesi } from './ui/mesi.js';
 import { installaFumetti, chiudiFumetto } from './ui/aiuto.js';
 import { applicaLeggibilita, leggiLeggibilita, impostaLeggibilita } from './lib/leggibilita.js';
@@ -61,7 +62,9 @@ const pigro = (carica, nome) => async (el, ctx) => {
 const mostraImpostazioni = pigro(() => import('./ui/impostazioni.js'), 'mostraImpostazioni');
 const mostraSimulatore = pigro(() => import('./ui/simulatore.js'), 'mostraSimulatore');
 const mostraDocumenti = pigro(() => import('./ui/documenti.js'), 'mostraDocumenti');
-const mostraScadenze = pigro(() => import('./ui/scadenze.js'), 'mostraScadenze');
+// Scadenze è la pagina di apertura (1.20.1): sta nel file principale, così si apre anche senza rete.
+// Passa comunque da pigro() per l'avviso con «Riprova» se va in errore.
+const mostraScadenze = pigro(async () => moduloScadenze, 'mostraScadenze');
 const mostraInfo = pigro(() => import('./ui/info.js'), 'mostraInfo');
 const mostraReport = pigro(() => import('./ui/report.js'), 'mostraReport');
 const mostraFerie = pigro(() => import('./ui/ferie.js'), 'mostraFerie');
@@ -190,8 +193,8 @@ function disegnaApp() {
   const ruolo = app.rapporto.ruolo;
   const lav = ruolo === 'lavoratrice';
   const visibili = Object.entries(SEZIONI).filter(([, s]) => s.ruoli.includes(ruolo));
-  // si apre sul Riepilogo (la lavoratrice sui suoi cedolini)
-  if (!sezione || !SEZIONI[sezione]?.ruoli.includes(ruolo)) sezione = lav ? 'lavoratrice' : app.rapporto.dati ? 'home' : 'impostazioni';
+  // dopo l'accesso si apre su Scadenze (la lavoratrice sui suoi cedolini)
+  if (!sezione || !SEZIONI[sezione]?.ruoli.includes(ruolo)) sezione = lav ? 'lavoratrice' : app.rapporto.dati ? 'scadenze' : 'impostazioni';
   const piu = app.rapporti.length > 1;
 
   root.innerHTML = `
@@ -302,6 +305,7 @@ supabase.auth.onAuthStateChange((evento, session) => {
   if (user && sessioneScaduta()) { supabase.auth.signOut(); return; }
   if (utenteCorrente !== undefined && (user?.id ?? null) === (utenteCorrente?.id ?? null)) return;
   utenteCorrente = user;
+  sezione = null; // nuovo accesso: si riparte dalla pagina di apertura
   setTimeout(() => (user ? mostraApp(user) : mostraLogin(root)), 0);
 });
 
@@ -311,7 +315,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   // scarica in anticipo le sezioni caricate al bisogno, così si aprono anche senza rete
   const prepara = () => {
     if (navigator.onLine === false) return;
-    for (const c of [() => import('./ui/impostazioni.js'), () => import('./ui/simulatore.js'), () => import('./ui/documenti.js'), () => import('./ui/scadenze.js'),
+    for (const c of [() => import('./ui/impostazioni.js'), () => import('./ui/simulatore.js'), () => import('./ui/documenti.js'),
       () => import('./ui/info.js'), () => import('./ui/report.js'), () => import('./ui/ferie.js'), () => import('./ui/guida.js')]) c().catch(() => {});
   };
   window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(prepara, { timeout: 8000 }) : setTimeout(prepara, 4000)));
