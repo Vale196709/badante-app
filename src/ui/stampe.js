@@ -1,6 +1,7 @@
 // Documenti stampabili. Si aprono in anteprima; "Stampa" usa la stampa del browser,
 // da cui si può anche scegliere "Salva come PDF" (PC e iPhone).
-import { app, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, indirizzoCompleto } from '../stato.js';
+import { app, isTitolare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, indirizzoCompleto } from '../stato.js';
+import { leggiFirma } from '../lib/firma.js';
 import { oreSettimanali } from '../engine/calcolo.js';
 import { riepilogoAnno, contributiDeducibili, detrazioneAssistenza } from '../engine/annuale.js';
 import { formattaIban } from '../lib/iban.js';
@@ -98,8 +99,11 @@ const DESCR_TIPO = {
 };
 
 // ---------- Lettera di assunzione ----------
-export function stampaLetteraAssunzione() {
+export async function stampaLetteraAssunzione() {
   const d = app.rapporto.dati;
+  // 1.22: firma del titolare, se l'ha caricata (Impostazioni → Rapporto → Datore di lavoro)
+  let firmaDatore = null;
+  if (isTitolare()) { try { firmaDatore = await leggiFirma(); } catch { /* script 14 non eseguito */ } }
   const sett = oreSettimanali(d.orario);
   apriStampa('Lettera di assunzione', `
     <h1>Contratto di lavoro domestico</h1>
@@ -123,7 +127,9 @@ export function stampaLetteraAssunzione() {
       <li><strong>Rinvio.</strong> Per quanto non previsto si applicano il CCNL citato e le norme di legge.</li>
     </ol>
     <p>Luogo e data: ______________________, ${dataIt(d.dataAssunzione) || '___/___/______'}</p>
-    ${firme('Il datore di lavoro', 'La lavoratrice, per accettazione')}`);
+    ${firmaDatore
+      ? `<div class="firme firme-alte"><div class="con-firma"><img class="firma-datore-img" src="${esc(firmaDatore)}" alt="Firma del datore di lavoro" /><span>Il datore di lavoro</span></div><div><span>La lavoratrice, per accettazione</span></div></div>`
+      : firme('Il datore di lavoro', 'La lavoratrice, per accettazione')}`);
 }
 
 // ---------- Informativa privacy ----------

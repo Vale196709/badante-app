@@ -3,6 +3,11 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.22.0', data: '2026-12-21', voci: [
+    'Impostazioni → Rapporto → Datore di lavoro: «La tua firma». Carichi la foto o la scansione della firma, l\'app toglie lo sfondo e la mette sopra «Il datore di lavoro» nella lettera di assunzione',
+    'La firma è salvata a parte e la legge solo il tuo account: non la vedono la lavoratrice, i familiari o gli altri ruoli, e non è nei backup',
+    'Richiede lo script supabase/14_firma.sql, da eseguire una volta in Supabase',
+  ] },
   { versione: '1.21.0', data: '2026-12-21', voci: [
     'Impostazioni → Rapporto → Lavoratrice: nuovo campo «Cellulare»',
     'Il Familiare vede il numero oscurato, come codice fiscale e indirizzo: richiede lo script supabase/13_telefono.sql',

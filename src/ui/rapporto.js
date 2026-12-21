@@ -6,10 +6,11 @@ import { giorniProvaCcnl } from '../engine/prova.js';
 import { tabelleAnno, TIPOLOGIE, tipologia, minimoContrattuale, prestazioneUniversaleVigente } from '../engine/tabelle.js';
 import { verificaIban, formattaIban } from '../lib/iban.js';
 import { verificaAgevolazioni } from '../engine/annuale.js';
-import { app, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
+import { app, puoModificare, isTitolare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
 import { ICONE } from './icone.js';
 import { aiuto } from './aiuto.js';
 import { pulsanteLivelli, apriLivelli } from './livelli.js';
+import { htmlFirmaDatore, collegaFirmaDatore } from './firmaDatore.js';
 
 const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
@@ -79,6 +80,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         <small class="cf" data-for="datoreCf"></small>
         ${campo('Indirizzo di residenza (via e numero civico)', 'datoreIndirizzo', d.datore.indirizzo, 'autocomplete="street-address"')}
         ${campiLocalita('datore', d.datore)}
+        ${isTitolare() && !prefill ? htmlFirmaDatore() : ''}
         </div>
       </details></section>
 
@@ -212,6 +214,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
 
   root.querySelector('.vai-backup')?.addEventListener('click', () => document.querySelector('.sotto-schede [data-k=backup]')?.click());
   const f = root.querySelector('#f-rapporto');
+  collegaFirmaDatore(root);
   const riep = root.querySelector('.riepilogo');
   const esito = root.querySelector('.esito');
   const termine = root.querySelector('.solo-termine');
