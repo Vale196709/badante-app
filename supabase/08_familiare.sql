@@ -45,7 +45,7 @@ begin
   if d is null then return d; end if;
   foreach campo in array array[
     'datore.cf', 'datore.indirizzo', 'datore.via', 'datore.cap',
-    'lavoratrice.cf', 'lavoratrice.nascita', 'lavoratrice.indirizzo', 'lavoratrice.via', 'lavoratrice.cap',
+    'lavoratrice.cf', 'lavoratrice.nascita', 'lavoratrice.indirizzo', 'lavoratrice.via', 'lavoratrice.cap', 'lavoratrice.telefono',
     'pagamento.iban', 'pagamento.intestatario', 'codiceRapportoInps'
   ] loop
     p := string_to_array(campo, '.');

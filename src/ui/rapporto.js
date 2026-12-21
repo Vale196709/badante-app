@@ -15,7 +15,7 @@ const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const LIVELLI = ['A', 'AS', 'B', 'BS', 'C', 'CS', 'D', 'DS'];
 export const RAPPORTO_VUOTO = {
   datore: { nome: '', cf: '', indirizzo: '', cap: '', citta: '', provincia: '' },
-  lavoratrice: { nome: '', cf: '', nascita: '', indirizzo: '', cap: '', citta: '', provincia: '' },
+  lavoratrice: { nome: '', cf: '', nascita: '', indirizzo: '', cap: '', citta: '', provincia: '', telefono: '' },
   livello: 'B',
   mansioni: 'Collaboratrice familiare: pulizia e riordino della casa, lavanderia e stiro, preparazione dei pasti',
   luogoLavoro: '',
@@ -91,6 +91,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         ${campo('Luogo e data di nascita', 'lavNascita', d.lavoratrice.nascita, 'placeholder="es. Chișinău, 12/03/1975"')}
         ${campo('Indirizzo di residenza (via e numero civico)', 'lavIndirizzo', d.lavoratrice.indirizzo)}
         ${campiLocalita('lav', d.lavoratrice)}
+        ${campo('Cellulare', 'lavTelefono', d.lavoratrice.telefono, 'type="tel" inputmode="tel" autocomplete="off" placeholder="es. +39 333 123 4567"')}
         <label>Scadenza documento di soggiorno (se previsto)<input name="scadenzaDocumento" type="date" value="${esc(d.scadenzaDocumento)}" /></label>
         </div>
       </details></section>
@@ -223,7 +224,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
   const leggi = () => ({
     ...d,
     datore: { nome: f.datoreNome.value.trim(), cf: f.datoreCf.value.trim().toUpperCase(), indirizzo: f.datoreIndirizzo.value.trim(), ...leggiLocalita('datore') },
-    lavoratrice: { nome: f.lavNome.value.trim(), cf: f.lavCf.value.trim().toUpperCase(), nascita: f.lavNascita.value.trim(), indirizzo: f.lavIndirizzo.value.trim(), ...leggiLocalita('lav') },
+    lavoratrice: { nome: f.lavNome.value.trim(), cf: f.lavCf.value.trim().toUpperCase(), nascita: f.lavNascita.value.trim(), indirizzo: f.lavIndirizzo.value.trim(), ...leggiLocalita('lav'), telefono: f.lavTelefono.value.replace(/[^\d+ ]/g, '').replace(/\s+/g, ' ').trim() },
     livello: f.livello.value,
     mansioni: f.mansioni.value.trim(),
     luogoLavoro: f.luogoLavoro.value.trim(),

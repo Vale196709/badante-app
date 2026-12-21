@@ -50,7 +50,7 @@ export const FUMETTI_GESTIONE = {
   simFine: { cap: 'fine', t: 'Quanto costerebbe chiudere il rapporto a una certa data: preavviso, ferie non godute, 13ª e TFR.' },
   // Impostazioni → Rapporto
   rapDatore: { cap: 'assunzione', t: 'I tuoi dati come datore di lavoro: servono per lettere, cedolini e pratiche INPS.' },
-  rapLavoratrice: { cap: 'assunzione', t: 'Dati anagrafici e di residenza della lavoratrice, come sul documento d\'identità.' },
+  rapLavoratrice: { cap: 'assunzione', t: 'Dati anagrafici e di residenza della lavoratrice, come sul documento d\'identità, e il suo cellulare.' },
   rapContratto: { cap: 'assunzione', t: 'Condizioni di partenza: livello, orario, paga, data di assunzione. I cambi successivi vanno in Variazioni. Sotto il livello, «ⓘ Cosa vuol dire ogni livello?» spiega gli 8 livelli del CCNL.' },
   rapPagamento: { cap: 'pagamento', t: 'IBAN e intestatario per il bonifico dello stipendio.' },
   rapBudget: { cap: 'report', t: 'Budget annuo e agevolazioni fiscali (detrazione 19%, Prestazione universale): usati dal Report.' },
