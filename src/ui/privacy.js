@@ -6,6 +6,7 @@ import { VERSIONE_PRIVACY, documentoPrivacy, privacyAttuale } from '../engine/pr
 import { caricaPrivacy, firmaPrivacy, annullaPrivacy } from '../lib/dati.js';
 import { chiediFirma } from './lavoratrice.js';
 import { conferma } from './dialogo.js';
+import { leggiFirma } from '../lib/firma.js';
 
 /** Riga di stato per la pagina Documenti. */
 export function statoPrivacyTesto() {
@@ -29,6 +30,7 @@ export function apriPrivacy({ allaFirma = () => {} } = {}) {
   const prima = document.activeElement;
   let lingua = lav ? linguaCorrente() : 'it';
   let cambiata = false;
+  let firmaSalvata = null; // 1.23: firma caricata dal titolare in Impostazioni → Rapporto
   const el = document.createElement('div');
   el.className = 'benvenuto foglio-livelli foglio-privacy';
   el.setAttribute('role', 'dialog');
@@ -74,7 +76,11 @@ export function apriPrivacy({ allaFirma = () => {} } = {}) {
       ${daFirmare ? `<label class="spunta privacy-letto"><input type="checkbox" name="letto" /> <span>${esc(lav ? t('privacyLetto') : 'La lavoratrice ha letto il testo e lo ha capito')}</span></label>
         <button type="button" class="primario firma-lav" disabled>${esc(lav ? t('firmaBreve') : 'Fai firmare la lavoratrice qui')}</button>
         ${lav ? '' : '<p class="nota">Oppure la firma lei dal suo telefono: la trova in «Da fare» e in Documenti, nella sua lingua.</p>'}` : ''}
-      ${riga && !riga.datore_at && puoModificare() ? '<button type="button" class="primario firma-dat">Firma come datore di lavoro</button>' : ''}
+      ${riga && !riga.datore_at && puoModificare() ? (firmaSalvata
+        ? `<div class="firma-salvata-privacy"><img src="${esc(firmaSalvata)}" alt="La tua firma" /></div>
+        <button type="button" class="primario firma-dat-salvata">Firma con la tua firma salvata</button>
+        <button type="button" class="secondario firma-dat">Firma col dito</button>`
+        : '<button type="button" class="primario firma-dat">Firma come datore di lavoro</button>') : ''}
       <div class="azioni-privacy">
         <button type="button" class="secondario stampa-privacy">${esc(t('stampaCapitolo'))}</button>
         ${riga && isTitolare() ? '<button type="button" class="link ko annulla-privacy">Annulla le firme</button>' : ''}
@@ -87,6 +93,17 @@ export function apriPrivacy({ allaFirma = () => {} } = {}) {
     el.querySelector('[name=letto]')?.addEventListener('change', (e) => { el.querySelector('.firma-lav').disabled = !e.target.checked; });
     el.querySelector('.firma-lav')?.addEventListener('click', () => firma('lavoratrice', doc, mostra.dichTitolo));
     el.querySelector('.firma-dat')?.addEventListener('click', () => firma('datore', doc, 'Firma del datore di lavoro'));
+    el.querySelector('.firma-dat-salvata')?.addEventListener('click', async (e) => {
+      if (!(await conferma('La tua firma salvata viene apposta come firma del datore di lavoro, con la data di oggi. Resta nell\'informativa che vede anche la lavoratrice.', { titolo: 'Firmare l\'informativa?', ok: 'Firma' }))) return;
+      e.target.disabled = true;
+      try {
+        await firmaPrivacy(app.rapporto.id, VERSIONE_PRIVACY, doc, 'datore', firmaSalvata);
+        cambiata = true;
+        app.privacy = await caricaPrivacy(app.rapporto.id);
+        toast('Firma salvata');
+        disegna();
+      } catch (err) { e.target.disabled = false; toast(`Errore: ${err.message}`, 'ko'); }
+    });
     el.querySelector('.stampa-privacy').addEventListener('click', async () => (await import('./stampe.js')).stampaPrivacy(doc, riga));
     el.querySelector('.annulla-privacy')?.addEventListener('click', async () => {
       if (!(await conferma('Il testo firmato e le firme vengono eliminati: l\'informativa andrà firmata di nuovo. Se ti serve, prima salvala in PDF.', { titolo: 'Annullare le firme?', ok: 'Annulla le firme', annulla: 'Indietro', pericolo: true }))) return;
@@ -104,5 +121,6 @@ export function apriPrivacy({ allaFirma = () => {} } = {}) {
   const gia = privacyAttuale(app.privacy);
   if (gia && lav && lingua !== gia.testo.lingua) lingua = 'it';
   disegna();
+  if (isTitolare()) leggiFirma().then((f) => { if (f) { firmaSalvata = f; if (document.body.contains(el)) disegna(); } }).catch(() => { /* script 14 non eseguito */ });
   setTimeout(() => el.querySelector('.chiudi-privacy')?.focus(), 30);
 }
