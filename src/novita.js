@@ -3,6 +3,9 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.23.0', data: '2026-12-21', voci: [
+    'Informativa privacy: dopo la firma della lavoratrice puoi firmare come datore con un tocco, usando la firma salvata in Impostazioni → Rapporto (resta anche «Firma col dito»)',
+  ] },
   { versione: '1.22.0', data: '2026-12-21', voci: [
     'Impostazioni → Rapporto → Datore di lavoro: «La tua firma». Carichi la foto o la scansione della firma, l\'app toglie lo sfondo e la mette sopra «Il datore di lavoro» nella lettera di assunzione',
     'La firma è salvata a parte e la legge solo il tuo account: non la vedono la lavoratrice, i familiari o gli altri ruoli, e non è nei backup',

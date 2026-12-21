@@ -1075,3 +1075,8 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 .firma-datore .secondario.pericolo { color: var(--rosso); }
 .foglio .con-firma img.firma-datore-img { height: 56px; max-width: 100%; }
 .foglio .firme.firme-alte { margin-top: 76px; }
+
+/* firma salvata nell'informativa privacy (1.23) */
+.firma-salvata-privacy { display: flex; justify-content: center; padding: 8px; margin: 12px 0 8px; background: #fff; border: 1px dashed var(--separatore); border-radius: 12px; }
+.firma-salvata-privacy img { max-height: 64px; max-width: 100%; }
+.firma-dat-salvata + .firma-dat { margin: 8px 0 12px; width: 100%; }
