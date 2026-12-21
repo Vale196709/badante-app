@@ -3,6 +3,10 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.21.0', data: '2026-12-21', voci: [
+    'Impostazioni → Rapporto → Lavoratrice: nuovo campo «Cellulare»',
+    'Il Familiare vede il numero oscurato, come codice fiscale e indirizzo: richiede lo script supabase/13_telefono.sql',
+  ] },
   { versione: '1.20.1', data: '2026-12-19', voci: [
     'Dopo l\'accesso l\'app si apre su Scadenze invece che sul Riepilogo (la lavoratrice sempre sui suoi cedolini)',
   ] },
