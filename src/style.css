@@ -1063,3 +1063,15 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 .foglio .privacy-traduzione { break-before: page; margin-top: 28px; }
 @media print { .foglio-privacy { display: none !important; } .foglio .privacy-traduzione { margin-top: 0; padding-top: 12mm; } }
 .foglio .privacy-foglio .linea small { font-size: 8pt; }
+
+/* ---------- Firma del datore (1.22) ---------- */
+.firma-datore { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.firma-datore .etichetta-firma { font-size: 13px; color: var(--testo-2); }
+.firma-anteprima { min-height: 76px; display: flex; align-items: center; justify-content: center; padding: 8px; background: #fff; border: 1px dashed var(--separatore); border-radius: 12px; }
+.firma-anteprima img { max-height: 72px; max-width: 100%; }
+.firma-anteprima .nota { margin: 0; text-align: center; color: #56607a; }
+.firma-datore .riga { display: flex; gap: 8px; flex-wrap: wrap; }
+.firma-datore label.pulsante-file { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; cursor: pointer; margin: 0; font-size: 16px; color: var(--tinta); }
+.firma-datore .secondario.pericolo { color: var(--rosso); }
+.foglio .con-firma img.firma-datore-img { height: 56px; max-width: 100%; }
+.foglio .firme.firme-alte { margin-top: 76px; }
