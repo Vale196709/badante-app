@@ -37,3 +37,12 @@ test('1.22: firma solo per il proprio account e nella lettera di assunzione', ()
   assert.match(sql, /using \(user_id = auth\.uid\(\)\) with check \(user_id = auth\.uid\(\)\)/);
   assert.match(leggi('src/ui/stampe.js'), /firma-datore-img/);
 });
+
+test('1.22: luogo della firma dal luogo di lavoro, data in bianco', async () => {
+  const s = leggi('src/ui/stampe.js');
+  assert.match(s, /Luogo e data: \$\{esc\(luogoFirma\(d\)\)[^}]*\}, ___\/___\/______/);
+  const re = /\b\d{5}\s+([^,(]+?)\s*(?:\(|,|$)/;
+  assert.equal(re.exec('Via Tripoli, 40 - 04019 Terracina (LT)')[1], 'Terracina');
+  assert.equal(re.exec('Via Roma 1, 00100 Roma')[1], 'Roma');
+  assert.equal(re.exec('Via Tripoli, 40'), null);
+});

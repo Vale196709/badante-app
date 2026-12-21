@@ -6,6 +6,7 @@ export const NOVITA = [
   { versione: '1.22.0', data: '2026-12-21', voci: [
     'Impostazioni → Rapporto → Datore di lavoro: «La tua firma». Carichi la foto o la scansione della firma, l\'app toglie lo sfondo e la mette sopra «Il datore di lavoro» nella lettera di assunzione',
     'La firma è salvata a parte e la legge solo il tuo account: non la vedono la lavoratrice, i familiari o gli altri ruoli, e non è nei backup',
+    'Lettera di assunzione: come luogo compare il comune del luogo di lavoro (o del datore) e la data resta in bianco, da scrivere a mano il giorno della firma',
     'Richiede lo script supabase/14_firma.sql, da eseguire una volta in Supabase',
   ] },
   { versione: '1.21.0', data: '2026-12-21', voci: [
