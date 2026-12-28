@@ -22,7 +22,7 @@ export const FUMETTI_GESTIONE = {
   presStimato: { cap: 'presenze', t: 'Cedolino stimato del primo mese, con le regole e le tabelle di oggi.' },
   bonifico: { cap: 'pagamento', t: 'Dati pronti per il bonifico dello stipendio. Inquadra il codice QR con l\'app della banca per non riscrivere IBAN e importo.' },
   // Orari di lavoro
-  orariRiepilogo: { cap: 'orari', t: 'Ore registrate con Inizio/Fine prestazione. La lavoratrice corregge fino al 2° giorno lavorativo del mese dopo; tu sempre. A mese finito firmate entrambi.' },
+  orariRiepilogo: { cap: 'orari', t: 'Ore registrate con Inizio/Fine prestazione. Con gli orari timbrati la lavoratrice corregge fino al 2° giorno lavorativo del mese dopo e a mese finito firma; tu correggi sempre.' },
   orariGiorni: { cap: 'orari', t: 'Tocca un orario per correggerlo. ✎ = corretto a mano (nel PDF resta anche l\'orario originale), ⦸ = timbrato senza rete.' },
   // Ferie
   feriePeriodi: { cap: 'ferie', t: 'Le ferie dell\'anno con il saldo previsto. Da qui puoi anche preparare il rapporto di una sostituta.' },
@@ -52,6 +52,7 @@ export const FUMETTI_GESTIONE = {
   rapDatore: { cap: 'assunzione', t: 'I tuoi dati come datore di lavoro, per lettere, cedolini e pratiche INPS. Qui carichi anche la tua firma per la lettera di assunzione e l\'informativa privacy: la vede solo il tuo account.' },
   rapLavoratrice: { cap: 'assunzione', t: 'Dati anagrafici e di residenza della lavoratrice, come sul documento d\'identità, e il suo cellulare.' },
   rapContratto: { cap: 'assunzione', t: 'Condizioni di partenza: livello, orario, paga, data di assunzione. I cambi successivi vanno in Variazioni. Sotto il livello, «ⓘ Cosa vuol dire ogni livello?» spiega gli 8 livelli del CCNL.' },
+  rapCompilazione: { cap: 'presenze', t: '«Con orari timbrati»: la lavoratrice preme Inizio/Fine prestazione. «Da orario contrattuale»: non timbra, segni solo le eccezioni e confermi; lei firma solo la ricevuta.' },
   rapPagamento: { cap: 'pagamento', t: 'IBAN e intestatario per il bonifico dello stipendio.' },
   rapBudget: { cap: 'report', t: 'Budget annuo e agevolazioni fiscali (detrazione 19%, Prestazione universale): usati dal Report.' },
   rapAssistita: { cap: 'scadenze', t: 'Scadenze dei documenti della persona assistita: compaiono in Scadenze 60 giorni prima.' },
@@ -136,8 +137,18 @@ const conCap = (testi) => Object.fromEntries(Object.entries(testi).map(([k, t]) 
 
 export const FUMETTI_LAVORATRICE = { it: conCap(LAV_IT), ro: conCap(LAV_RO), uk: conCap(LAV_UK), ru: conCap(LAV_RU), en: conCap(LAV_EN) };
 
+// «Da orario contrattuale»: in «Da fare» non ci sono voci sugli orari
+const DA_FARE_CONTRATTO = {
+  it: 'Le cose che aspettano te: informativa sui tuoi dati e ricevute da firmare.',
+  ro: 'Lucrurile care te așteaptă: informarea despre datele tale și chitanțe de semnat.',
+  uk: 'Що чекає на вас: повідомлення про ваші дані та квитанції на підпис.',
+  ru: 'Что ждёт вас: уведомление о ваших данных и квитанции на подпись.',
+  en: 'Things waiting for you: the notice about your data and receipts to sign.',
+};
+
 /** Il fumetto per una chiave, nel ruolo e nella lingua correnti. */
-export function fumetto(chiave, ruolo, lingua = 'it') {
+export function fumetto(chiave, ruolo, lingua = 'it', { timbri = true } = {}) {
+  if (ruolo === 'lavoratrice' && !timbri && chiave === 'daFare') return { t: DA_FARE_CONTRATTO[lingua] || DA_FARE_CONTRATTO.it, cap: CAP_LAV.daFare };
   if (ruolo === 'lavoratrice') return (FUMETTI_LAVORATRICE[lingua] || FUMETTI_LAVORATRICE.it)[chiave] || FUMETTI_LAVORATRICE.it[chiave] || null;
   return FUMETTI_GESTIONE[chiave] || null;
 }

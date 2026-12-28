@@ -88,3 +88,21 @@ const en = [
 ];
 
 export const CAPITOLI_LAVORATRICE = { it, ro, uk, ru, en };
+
+// «Da orario contrattuale»: senza il capitolo sugli orari e senza i riferimenti alle ore da segnare
+const SENZA_ORE = {
+  it: [', segni le ore e ', ' e ', 'Le mie ore'],
+  ro: [', notezi orele și ', ' și ', 'Orele mele'],
+  uk: [', відмічаєте години й ', ' й ', 'Мої години'],
+  ru: [', отмечаете часы и ', ' и ', 'Мои часы'],
+  en: [', record your hours and ', ' and ', 'My hours'],
+};
+export function capitoliLavoratrice(lingua, timbri = true) {
+  const l = CAPITOLI_LAVORATRICE[lingua] ? lingua : 'it';
+  if (timbri) return CAPITOLI_LAVORATRICE[l];
+  const [frase, con, voce] = SENZA_ORE[l];
+  return CAPITOLI_LAVORATRICE[l].filter((c) => c.id !== 'lav-ore').map((c) => (c.id !== 'lav-app' ? c : {
+    ...c,
+    html: c.html.replace(frase, con).replace(new RegExp(`<li>(?:(?!</li>).)*${voce}(?:(?!</li>).)*</li>`, 's'), ''),
+  }));
+}

@@ -9,6 +9,7 @@ import { condizioniMese } from '../engine/variazioni.js';
 import {
   riepilogoMese, statoMese, oraRoma, dataRoma, turnoDaOrari, controllaTurno, minutiTurno, durataTesto, eCorretto,
   straordinariDaTurni, orePerPresenzeConStraordinari,
+  usaTimbri,
 } from '../engine/prestazioni.js';
 import { tipologia } from '../engine/tabelle.js';
 import { timbra, caricaPrestazioni, caricaFirmeOrari, salvaPrestazione, eliminaPrestazione, firmaOrari, annullaFirmeOrari } from '../lib/dati.js';
@@ -296,12 +297,14 @@ export function mostraOrari(root, ctx) {
   const dm = datiMese(meseGest);
   const { rie, st, firma, anno, mese, chiave } = dm;
   const mod = puoModificare();
+  const timbri = usaTimbri(d);
   const aperta = (app.prestazioni || []).find((p) => !p.fine);
   const diff = rie.ore - rie.previste;
 
   root.innerHTML = `
     <div class="card-testa"><h1 class="titolo-pagina">Orari di lavoro</h1>
       <span class="bottoni-testa"><button type="button" class="secondario vai-presenze">Presenze</button></span></div>
+    ${timbri ? '' : '<div class="avviso info"><strong>Il cedolino si compila da orario contrattuale.</strong> La lavoratrice non timbra: qui restano gli orari già registrati.</div>'}
     ${aperta ? `<div class="avviso">Prestazione in corso dalle <strong>${oraRoma(aperta.inizio)}</strong> di ${esc(giornoTesto(aperta.data ?? dataRoma(aperta.inizio), true))}.</div>` : ''}
     <section class="card">
       <div class="card-testa"><h2>Riepilogo del mese${aiuto('orariRiepilogo')}</h2>
@@ -314,7 +317,7 @@ export function mostraOrari(root, ctx) {
         <div><span class="etichetta">Orari corretti a mano</span><span class="valore">${rie.corretti}</span>
           <span class="sotto">${rie.corretti ? 'segnati con ✎' : 'tutti presi dal pulsante'}</span></div>
       </div>
-      <p class="nota">${st.lavoratricePuoCorreggere
+      <p class="nota">${!timbri ? '' : st.lavoratricePuoCorreggere
         ? `La lavoratrice può correggere questo mese fino a ${esc(giornoTesto(st.scadenza, true))}${st.finito ? '' : ' (2° giorno lavorativo del mese dopo)'}.`
         : `Correzioni della lavoratrice chiuse${st.firmatoLavoratrice ? ' (ha firmato)' : ` dal ${dataIt(st.scadenza)}`}.`}
         ${mod ? ' Tu puoi correggere sempre: tocca un orario per cambiarlo, + per aggiungerne uno.' : ''}</p>
@@ -322,7 +325,7 @@ export function mostraOrari(root, ctx) {
       <div class="azioni-mese">
         ${mod ? '<button type="button" class="secondario aggiungi-turno">+ Aggiungi orario</button>' : ''}
         <button type="button" class="secondario stampa-orari">Stampa / PDF</button>
-        ${mod && rie.giorniLavorati ? '<button type="button" class="secondario porta-presenze">Porta le ore in Presenze</button>' : ''}
+        ${mod && timbri && rie.giorniLavorati ? '<button type="button" class="secondario porta-presenze">Porta le ore in Presenze</button>' : ''}
         ${mod && st.finito && !st.firmatoDatore && rie.giorniLavorati ? `<button type="button" class="primario piccolo firma-datore" ${st.firmabile ? '' : 'disabled'}>Firma come datore</button>` : ''}
         ${mod && firma ? '<button type="button" class="link ko annulla-firme">Annulla le firme</button>' : ''}
       </div>

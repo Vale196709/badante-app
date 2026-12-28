@@ -4,6 +4,7 @@
 // I passi che l'app non può verificare da sola si segnano a mano: la chiave finisce
 // tra le scadenze fatte (tabella scadenze_fatte), così vale su tutti i dispositivi.
 
+import { usaTimbri } from './prestazioni.js';
 import { generaScadenze, nomeMese } from './scadenze.js';
 import { giorniPreavviso } from './cessazione.js';
 import { mesiAnzianita } from './calcolo.js';
@@ -50,6 +51,10 @@ export function percorsoMese(rapporto, catena, { ore = [], fatte = new Set(), og
   let p1;
   if (chiuso) p1 = { stato: 'fatto', dettaglio: 'Presenze chiuse con la conferma del cedolino' };
   else if (daApprovare) p1 = { stato: scaduto ? 'ritardo' : 'ora', dettaglio: `${daApprovare} ${daApprovare === 1 ? 'giorno segnato' : 'giorni segnati'} da ${nome} da approvare`, azione: { ...apriMese, tipo: 'presenze', etichetta: 'Approva le ore' } };
+  // «Da orario contrattuale»: a fine mese le presenze sono già pronte, resta da confermare il cedolino
+  else if (!usaTimbri(rapporto)) p1 = inChiusura
+    ? { stato: 'fatto', dettaglio: 'Da orario contrattuale: prima di confermare segna le eventuali eccezioni' }
+    : { stato: 'corso', dettaglio: 'Il mese segue l\'orario contrattuale: segna solo assenze, ferie, malattia e straordinari.', azione: { ...apriMese, etichetta: 'Apri le presenze' } };
   else if (!inChiusura) p1 = { stato: 'corso', dettaglio: oreMese.length ? `${oreMese.length} giorni segnati da ${nome} e approvati. Il mese è in corso.` : 'Il mese è in corso: segna ferie, malattia e assenze quando capitano.', azione: { ...apriMese, etichetta: 'Apri le presenze' } };
   else if (oreMese.length || m.salvato) p1 = { stato: 'fatto', dettaglio: oreMese.length ? `${oreMese.length} giorni segnati da ${nome} e approvati` : 'Presenze inserite' };
   else p1 = { stato: scaduto ? 'ritardo' : 'ora', dettaglio: 'Controlla che ore, ferie e assenze del mese siano giuste', azione: { ...apriMese, etichetta: 'Controlla' } };
@@ -216,7 +221,7 @@ export function percorsoInizio(rapporto, { fatte = new Set(), oggi, accessoLavor
       dettaglio: rapporto.codiceRapportoInps ? `Codice ${rapporto.codiceRapportoInps}.` : 'È sulla ricevuta della comunicazione: serve per pagare i contributi.',
       azione: rapporto.codiceRapportoInps ? null : { tipo: 'impostazioni', scheda: 'rapporto', etichetta: 'Impostazioni' } },
     { id: 'accesso', titolo: 'Dai l\'accesso all\'app alla lavoratrice', stato: accessoLavoratrice || fatte.has('wf-inizio-accesso') ? 'fatto' : 'ora',
-      dettaglio: 'Così segna le ore, chiede ferie e firma le ricevute dal suo telefono, nella sua lingua. Facoltativo.',
+      dettaglio: `Così ${usaTimbri(rapporto) ? 'segna le ore, ' : ''}chiede ferie e firma le ricevute dal suo telefono, nella sua lingua. Facoltativo.`,
       azione: { tipo: 'impostazioni', scheda: 'accessi', etichetta: 'Accessi' }, manuale: 'wf-inizio-accesso' },
     { id: 'primo', titolo: 'Primo giorno di lavoro', stato: giorni > 0 ? 'attesa' : 'fatto',
       dettaglio: giorni > 0 ? `${dataIt(da)}: ${giorni === 1 ? 'domani' : `tra ${giorni} giorni`}. Da lì l'app prepara presenze e cedolini da sola.` : `Iniziato il ${dataIt(da)}.` },

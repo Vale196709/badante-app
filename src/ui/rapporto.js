@@ -1,4 +1,5 @@
 // Scheda del rapporto di lavoro: anagrafica e condizioni contrattuali, salvate sul cloud.
+import { usaTimbri } from '../engine/prestazioni.js';
 import { salvaRapporto } from '../lib/dati.js';
 import { verificaCodiceFiscale } from '../lib/codiceFiscale.js';
 import { fasciaContributiva, oreSettimanali, simulaCosto, normalizzaRapporto } from '../engine/calcolo.js';
@@ -30,6 +31,7 @@ export const RAPPORTO_VUOTO = {
   fasciaOraria: '09:00–12:00',
   dataAssunzione: '',
   giorniProva: 8,
+  compilazioneCedolino: 'orari',
   santoPatrono: '',
   dataCessazione: '',
   tredicesimaMensile: false,
@@ -149,6 +151,16 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
         </div>
       </details></section>
 
+      <section class="blk-sez"><details class="blk" data-b="compilazione">
+        <summary><span class="blk-testa"><h2>Compilazione del cedolino${aiuto('rapCompilazione')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
+        <div class="blk-corpo">
+        <label class="spunta"><input type="radio" name="compilazioneCedolino" value="orari" ${usaTimbri(d) ? 'checked' : ''} /> Con orari timbrati</label>
+        <small class="nota">La lavoratrice preme «Inizio prestazione» e «Fine prestazione», firma il riepilogo degli orari e la ricevuta.</small>
+        <label class="spunta"><input type="radio" name="compilazioneCedolino" value="contratto" ${usaTimbri(d) ? '' : 'checked'} /> Da orario contrattuale</label>
+        <small class="nota">La lavoratrice non timbra: Presenze parte dall'orario previsto, tu segni solo le eccezioni (assenze, ferie, malattia, straordinari) e confermi. Lei firma solo la ricevuta. Gli orari già registrati restano.</small>
+        </div>
+      </details></section>
+
       <section class="blk-sez"><details class="blk" data-b="pagamento">
         <summary><span class="blk-testa"><h2>Pagamento dello stipendio${aiuto('rapPagamento')}</h2><small class="blk-stato"></small></span>${ICONE.chevron}</summary>
         <div class="blk-corpo">
@@ -244,6 +256,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
     fasciaOraria: f.fasciaOraria.value.trim(),
     dataAssunzione: f.dataAssunzione.value,
     giorniProva: Number(f.giorniProva.value) || 0,
+    compilazioneCedolino: f.compilazioneCedolino.value === 'contratto' ? 'contratto' : 'orari',
     santoPatrono: (() => { const m = /^\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*$/.exec(f.santoPatrono.value); return m ? `${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; })(),
     tredicesimaMensile: f.tredicesimaMensile.checked,
     cassaColf: f.cassaColf.checked,
@@ -344,6 +357,7 @@ export async function mostraRapporto(root, { ricaricaDati, vai }) {
       lavoratrice: { da: !v.lavoratrice.nome || !cfOk(v.lavoratrice.cf) || loc(v.lavoratrice), testo: [v.lavoratrice.nome || 'Nome da inserire', v.lavoratrice.cf ? (cfOk(v.lavoratrice.cf) ? 'CF ✓' : 'CF da correggere') : 'CF mancante'].join(' · ') },
       contratto: { da: !v.dataAssunzione || !sett || (tip.mensile ? !v.pagaMensile : !v.pagaOraria),
         testo: [`Livello ${v.livello}`, `${sett} h/sett.`, tip.mensile ? `${eur(v.pagaMensile)}/mese` : `${eur(v.pagaOraria)}/h`, v.dataAssunzione ? `dal ${dataIt(v.dataAssunzione)}` : 'data di assunzione mancante'].join(' · ') },
+      compilazione: { da: false, testo: usaTimbri(v) ? 'Con orari timbrati' : 'Da orario contrattuale' },
       pagamento: { da: !ibanOk || (v.pagamento.modalita === 'bonifico' && !v.pagamento.iban),
         testo: { bonifico: 'Bonifico', altro: 'Assegno o carta', contanti: 'Contanti' }[v.pagamento.modalita] + (v.pagamento.modalita === 'bonifico' ? (v.pagamento.iban ? (ibanOk ? ' · IBAN ✓' : ' · IBAN da correggere') : ' · IBAN mancante') : '') },
       agevolazioni: { da: false, testo: [v.budgetAnnuo ? `Budget ${eur(v.budgetAnnuo)}` : 'Nessun budget', ...agev].join(' · ') },

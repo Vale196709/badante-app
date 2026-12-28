@@ -8,6 +8,7 @@ import { apriFile } from './apriFile.js';
 import { t, meseT, linguaCorrente } from '../i18n.js';
 import { calendarioMese } from '../engine/calcolo.js';
 import { condizioniMese } from '../engine/variazioni.js';
+import { usaTimbri } from '../engine/prestazioni.js';
 import { aiuto } from './aiuto.js';
 import { privacyAttuale, privacyFirmata } from '../engine/privacy.js';
 const apriPrivacy = async (...a) => (await import('./privacy.js')).apriPrivacy(...a);
@@ -21,7 +22,8 @@ function cardDaFare(visibili) {
   for (const c of daFirmare.slice(0, 2)) righe.push(`<div class="riga-dafare"><span>${t('firmaDi', { mese: `${meseT(c.mese)} ${c.anno}` })}</span><button type="button" class="primario piccolo" data-firma="${c.id}">${t('firmaBreve')}</button></div>`);
   const d = app.rapporto.dati;
   const oggi = oggiIso();
-  if (d?.dataAssunzione && oggi >= d.dataAssunzione) {
+  // con «Da orario contrattuale» non ci sono orari da firmare né giorni senza orari
+  if (usaTimbri(d) && d?.dataAssunzione && oggi >= d.dataAssunzione) {
     const [anno, mese] = oggi.split('-').map(Number);
     const scorso = mese === 1 ? `${anno - 1}-12` : `${anno}-${String(mese - 1).padStart(2, '0')}`;
     const prest = app.prestazioni || [];

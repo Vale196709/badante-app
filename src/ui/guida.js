@@ -3,6 +3,7 @@
 import { app, esc } from '../stato.js';
 import { t, linguaCorrente } from '../i18n.js';
 import { ICONE } from './icone.js';
+import { usaTimbri } from '../engine/prestazioni.js';
 import { capitoliPer, capitoloPerSezione, cercaCapitoli } from '../guida/index.js';
 
 let daAprire = null; // { sezione, id }: capitolo chiesto, oppure quello della sezione
@@ -18,7 +19,7 @@ const TITOLI_SEZIONI = {
 export function mostraGuida(root, { vai }) {
   const ruolo = app.rapporto?.ruolo;
   const lav = ruolo === 'lavoratrice';
-  const capitoli = capitoliPer(ruolo, linguaCorrente());
+  const capitoli = capitoliPer(ruolo, linguaCorrente(), { timbri: usaTimbri(app.rapporto?.dati) });
   let domanda = '';
 
   const stampa = async (lista) => {

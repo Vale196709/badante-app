@@ -2,6 +2,7 @@
 // e il collegamento "Leggi nella guida" al capitolo giusto. I testi sono in src/guida/fumetti.js.
 import { app, esc } from '../stato.js';
 import { t, linguaCorrente } from '../i18n.js';
+import { usaTimbri } from '../engine/prestazioni.js';
 
 /** Pulsante "?" da mettere nel titolo di un riquadro. */
 export const aiuto = (chiave) =>
@@ -36,7 +37,7 @@ async function apri(pulsante, apriCapitolo) {
   if (aperto?.pulsante === pulsante) { chiudiFumetto(); return; }
   chiudiFumetto();
   const { fumetto } = await import('../guida/fumetti.js');
-  const f = fumetto(chiave, app.rapporto?.ruolo, linguaCorrente());
+  const f = fumetto(chiave, app.rapporto?.ruolo, linguaCorrente(), { timbri: usaTimbri(app.rapporto?.dati) });
   if (!f) return;
   const fum = document.createElement('div');
   fum.className = 'fumetto';

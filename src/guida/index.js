@@ -1,10 +1,10 @@
 // Guida utente: capitoli per ruolo (e lingua, per la lavoratrice).
 import { CAPITOLI_GESTIONE } from './gestione.js';
 import { CAPITOLI_FAMILIARE } from './familiare.js';
-import { CAPITOLI_LAVORATRICE } from './lavoratrice.js';
+import { capitoliLavoratrice } from './lavoratrice.js';
 
-export function capitoliPer(ruolo, lingua = 'it') {
-  if (ruolo === 'lavoratrice') return CAPITOLI_LAVORATRICE[lingua] || CAPITOLI_LAVORATRICE.it;
+export function capitoliPer(ruolo, lingua = 'it', { timbri = true } = {}) {
+  if (ruolo === 'lavoratrice') return capitoliLavoratrice(lingua, timbri);
   if (ruolo === 'familiare') return CAPITOLI_FAMILIARE;
   return CAPITOLI_GESTIONE;
 }
