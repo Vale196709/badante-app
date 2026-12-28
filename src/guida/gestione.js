@@ -37,6 +37,7 @@ export const CAPITOLI_GESTIONE = [
         `Apri ${via('Impostazioni', 'Rapporto')}. La pagina è divisa in blocchi: restano aperti quelli da completare, segnati da un pallino ambra.`,
         `Compila <strong>Datore di lavoro</strong> e <strong>Lavoratrice</strong>: nome, codice fiscale (l'app lo controlla), residenza.`,
         `In <strong>Contratto all'assunzione</strong> scegli tipo di rapporto, livello, paga oraria, data di assunzione e ore per ogni giorno. L'app propone i giorni di prova previsti dal CCNL. Se non sai quale livello scegliere, premi ${b('ⓘ Cosa vuol dire ogni livello?')} sotto il menu (la stessa descrizione è anche in ${via('Impostazioni', 'Tabelle')}): si apre la descrizione degli 8 livelli con i minimi, e ${b('Scegli il livello…')} lo mette nel modulo.`,
+        `In <strong>Compilazione del cedolino</strong> scegli ${b('Con orari timbrati')} (la lavoratrice preme Inizio e Fine prestazione) o ${b('Da orario contrattuale')} (non timbra: segni solo le eccezioni e confermi). Si può cambiare in qualsiasi momento.`,
         `In <strong>Pagamento dello stipendio</strong> scegli Bonifico e inserisci l'IBAN della lavoratrice: servirà per il QR del bonifico.`,
         `Premi ${b('Salva')}. Sotto, il riquadro <strong>In sintesi</strong> mostra minimo del livello, contributi e costo medio mensile.`,
       )}
@@ -92,6 +93,12 @@ export const CAPITOLI_GESTIONE = [
     sezioni: ['mesi'],
     html: `
       <p>Ogni mese ha un calendario precompilato con l'orario programmato e il cedolino calcolato in tempo reale. Gli stati sono: <strong>Da preparare → Bozza → Confermato → Pagato</strong>.</p>
+      <h3>Compilazione del cedolino</h3>
+      <p>Si sceglie in ${via('Impostazioni', 'Rapporto', 'Compilazione del cedolino')}.</p>
+      ${punti(
+        `${b('Con orari timbrati')} (scelta di partenza): la lavoratrice registra inizio e fine, tu li porti in Presenze dalla pagina Orari di lavoro.`,
+        `${b('Da orario contrattuale')}: la lavoratrice non vede i pulsanti né gli avvisi sugli orari e firma solo la ricevuta. Il mese parte dall'orario previsto: segni assenze, ferie, malattia e straordinari, poi ${b('Conferma cedolino')}. ${b('Porta le ore in Presenze')} non c'è; gli orari già registrati restano.`,
+      )}
       <h3>Segnare le presenze</h3>
       ${passi(
         `Apri ${b('Presenze')} e tocca il mese.`,
@@ -116,6 +123,7 @@ export const CAPITOLI_GESTIONE = [
     titolo: 'Orari di lavoro della lavoratrice',
     sezioni: ['orari'],
     html: `
+      ${nota(`Questo capitolo vale con ${b('Con orari timbrati')}. Con ${b('Da orario contrattuale')} la lavoratrice non timbra: la pagina serve a consultare e stampare gli orari già registrati.`)}
       <p>Nella sua app la lavoratrice preme ${b('Inizio prestazione')} quando comincia e ${b('Fine prestazione')} quando finisce: l'ora la prende il server, non il telefono. Tu trovi tutto in ${via('Presenze', 'Orari di lavoro')}.</p>
       ${passi(
         `Scegli il mese: vedi ore lavorate, ore previste dall'orario e gli orari giorno per giorno. Un orario corretto a mano è segnato con ✎ (nel PDF resta anche l'ora presa dal pulsante); ⦸ vuol dire timbrato senza rete, con l'ora del telefono.`,
@@ -267,7 +275,7 @@ export const CAPITOLI_GESTIONE = [
     html: `
       <p>Ogni persona entra con la sua email e vede solo ciò che il suo ruolo consente.</p>
       ${punti(
-        `<strong>Lavoratrice</strong>: vede i suoi cedolini confermati e firma la ricevuta, segna le ore, chiede ferie e permessi, vede i documenti condivisi. L'app è in italiano, rumeno, ucraino, russo e inglese.`,
+        `<strong>Lavoratrice</strong>: vede i suoi cedolini confermati e firma la ricevuta, segna le ore (con gli orari timbrati), chiede ferie e permessi, vede i documenti condivisi. L'app è in italiano, rumeno, ucraino, russo e inglese.`,
         `<strong>Familiare</strong>: vede Riepilogo, Report, Presenze, Cose da fare e Scadenze senza modificare nulla e senza i dati personali (codici fiscali, indirizzi, IBAN). Può ricevere le notifiche.`,
         `<strong>Gestore</strong>: un familiare o un consulente che inserisce presenze e conferma cedolini al posto tuo; non gestisce gli accessi.`,
         `<strong>Sola lettura</strong>: vede tutto; è il ruolo dell'utente automatico dei promemoria. Non darlo ai familiari.`,

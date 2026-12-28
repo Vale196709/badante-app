@@ -1,4 +1,5 @@
 // Presenze giorno per giorno e cedolino del mese.
+import { usaTimbri } from '../engine/prestazioni.js';
 import { app, catenaCorrente, puoModificare, isFamiliare, eur, num, esc, dataIt, oggiIso, nomeMeseMaiusc, toast } from '../stato.js';
 import { conferma } from './dialogo.js';
 import { calcolaCatena, chiaveMese } from '../engine/catena.js';
@@ -39,7 +40,7 @@ export function mostraMesi(root, ctx) {
   root.innerHTML = `
     <div class="card-testa"><h1 class="titolo-pagina">Presenze e cedolini</h1>
       <span class="bottoni-testa">${puoModificare() && catena.some((m) => m.stato === 'confermato') ? '<button type="button" class="secondario abbina">Abbina estratto conto</button>' : ''}
-      <button type="button" class="secondario vai-orari">Orari di lavoro</button>
+      ${usaTimbri(app.rapporto.dati) || app.prestazioni?.length ? '<button type="button" class="secondario vai-orari">Orari di lavoro</button>' : ''}
       <button type="button" class="secondario vai-ferie">Ferie dell'anno</button></span></div>
     <section class="card ore-box" hidden></section>
     <section class="card richieste-box" hidden></section>
@@ -55,7 +56,7 @@ export function mostraMesi(root, ctx) {
   cardRichieste(root.querySelector('.richieste-box'), () => mostraMesi(root, ctx));
   cardOre(root.querySelector('.ore-box'), () => mostraMesi(root, ctx));
   root.querySelector('.vai-ferie').addEventListener('click', () => ctx.vai('ferie'));
-  root.querySelector('.vai-orari').addEventListener('click', () => ctx.vai('orari'));
+  root.querySelector('.vai-orari')?.addEventListener('click', () => ctx.vai('orari'));
   root.querySelector('.abbina')?.addEventListener('click', () => apriRiconciliazione(async () => { await ctx.ricaricaDati(); mostraMesi(root, ctx); }));
   root.querySelectorAll('.lista-mesi button').forEach((b) =>
     b.addEventListener('click', () => {
@@ -149,6 +150,7 @@ function editorMese(root, ctx, anno, mese) {
     const r = m.risultato;
     ant.innerHTML = `
       <div class="card-testa"><h2>Cedolino${aiuto('presCedolino')}</h2>${r.lordo ? '' : ''}</div>
+      ${modificabile() && !usaTimbri(d) ? '<div class="avviso info">Da orario contrattuale: il mese parte dall\'orario previsto. Segna solo assenze, ferie, malattia e straordinari, poi conferma il cedolino.</div>' : ''}
       ${(r.avvisi || []).map((a) => `<div class="avviso attenzione">${esc(a)}</div>`).join('')}
       <table class="tab-cedolino">
         <thead><tr><th>Voce</th><th class="num">Q.tà</th><th class="num">Tariffa</th><th class="num">Importo</th></tr></thead>

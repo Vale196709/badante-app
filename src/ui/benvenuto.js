@@ -2,7 +2,8 @@
 // Si rivede da "?" in alto. Si ricorda sul dispositivo che è già stato visto.
 import { linguaCorrente, LINGUE, impostaLingua } from '../i18n.js';
 import { ICONE } from './icone.js';
-import { esc } from '../stato.js';
+import { app, esc } from '../stato.js';
+import { usaTimbri } from '../engine/prestazioni.js';
 
 const TESTI = {
   it: { ciao: 'Benvenuta!', intro: 'Con questa app ricevi i cedolini, segni le ore e chiedi ferie e permessi. Bastano pochi tocchi.', avanti: 'Avanti', fine: 'Ho capito', salta: 'Salta',
@@ -27,6 +28,20 @@ const TESTI = {
       ['euro', 'Payslip and signature', 'At the end of the month your payslip is in "My payslips". Check it and sign the receipt with your finger once you have been paid.']] },
 };
 
+// «Da orario contrattuale»: niente schermata su inizio e fine del lavoro, né «segni le ore»
+const INTRO_CONTRATTO = {
+  it: 'Con questa app ricevi i cedolini e chiedi ferie e permessi. Bastano pochi tocchi.',
+  ro: 'Cu această aplicație primești fluturașii și ceri concediu sau învoiri. Câteva atingeri sunt de ajuns.',
+  uk: 'У цьому застосунку ви отримуєте розрахункові листи й просите відпустку чи відгул. Досить кількох дотиків.',
+  ru: 'В этом приложении вы получаете расчётные листы и просите отпуск или отгул. Достаточно нескольких касаний.',
+  en: 'With this app you get your payslips and ask for holidays or leave. A few taps are enough.',
+};
+export function testiBenvenuto(lingua, timbri = true) {
+  const l = TESTI[lingua] ? lingua : 'it';
+  if (timbri) return TESTI[l];
+  return { ...TESTI[l], intro: INTRO_CONTRATTO[l], p: TESTI[l].p.filter(([icona]) => icona !== 'orologio') };
+}
+
 const CHIAVE = 'badante-benvenuto-visto';
 export const benvenutoVisto = () => { try { return localStorage.getItem(CHIAVE) === '1'; } catch { return true; } };
 
@@ -40,7 +55,7 @@ export function mostraBenvenuto({ allaFine } = {}) {
   document.body.appendChild(el);
   const chiudi = () => { try { localStorage.setItem(CHIAVE, '1'); } catch { /* */ } el.remove(); allaFine?.(); };
   const disegna = () => {
-    const T = TESTI[linguaCorrente()] || TESTI.it;
+    const T = testiBenvenuto(linguaCorrente(), usaTimbri(app.rapporto?.dati));
     const ultimo = passo === T.p.length;
     const [ic, tit, txt] = passo === 0 ? ['casa', T.ciao, T.intro] : T.p[passo - 1];
     el.innerHTML = `<div class="benvenuto-foglio">

@@ -244,3 +244,10 @@ export function orePerPresenzeConStraordinari(riepilogo, straord = {}) {
     return { ...r, ore: Math.round((r.ore - tot) * 100) / 100, straord: s };
   });
 }
+
+// ---------- Compilazione del cedolino (1.24) ----------
+/**
+ * true = «Con orari timbrati» (predefinita, anche per i rapporti salvati prima della 1.24);
+ * false = «Da orario contrattuale»: la lavoratrice non timbra e firma solo la ricevuta.
+ */
+export const usaTimbri = (dati) => dati?.compilazioneCedolino !== 'contratto';

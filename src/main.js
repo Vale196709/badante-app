@@ -24,6 +24,9 @@ import { controllaBlocco } from './ui/blocco.js';
 import { sessioneScaduta } from './lib/sblocco.js';
 import { mostraLavoratrice, mostraRichiesteLavoratrice, mostraDocumentiLavoratrice } from './ui/lavoratrice.js';
 import { mostraOrariLavoratrice, mostraOrari } from './ui/orari.js';
+import { usaTimbri } from './engine/prestazioni.js';
+import { svuotaTimbri } from './lib/codaTimbri.js';
+import { erroreDiRete } from './lib/codaOre.js';
 import { caricaPrestazioni, caricaFirmeOrari, caricaPrivacy } from './lib/dati.js';
 import { mostraBenvenuto, benvenutoVisto } from './ui/benvenuto.js';
 import { apriProfilo } from './ui/profilo.js';
@@ -107,7 +110,7 @@ const SEZIONI = {
   guida: { titolo: () => (app.rapporto?.ruolo === 'lavoratrice' ? t('guida') : 'Guida'), icona: 'libro', mostra: mostraGuida, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: ['lato'] },
   info: { titolo: 'Informazioni', icona: 'documento', mostra: mostraInfo, ruoli: [...CON_FAMILIARE, 'lavoratrice'], barra: [] },
   lavoratrice: { titolo: () => t('tabCedolini'), icona: 'euro', mostra: mostraLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
-  lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOrariLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
+  lavOre: { titolo: () => t('tabOre'), icona: 'orologio', mostra: mostraOrariLavoratrice, se: () => usaTimbri(app.rapporto?.dati), ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavRichieste: { titolo: () => t('tabRichieste'), icona: 'valigia', mostra: mostraRichiesteLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
   lavDocumenti: { titolo: () => t('tabDocumenti'), icona: 'documento', mostra: mostraDocumentiLavoratrice, ruoli: ['lavoratrice'], barra: ['basso', 'lato'] },
 };
@@ -117,6 +120,11 @@ const perBarraBassa = (voci) => {
   const v = voci.filter(([, s]) => s.barra.includes('basso'));
   return [...v.filter(([k]) => k === 'home'), ...v.filter(([k]) => k !== 'home')];
 };
+/** La sezione esiste per il ruolo e per le impostazioni del rapporto attivo. */
+const ammessa = (nome) => {
+  const s = SEZIONI[nome];
+  return !!s && s.ruoli.includes(app.rapporto?.ruolo) && (!s.se || s.se());
+};
 const titolo = (s, lungo = false) => (typeof s.titolo === 'function' ? s.titolo() : (lungo && s.titoloLungo) || s.titolo);
 const CHIAVE_RAPPORTO = 'badante-rapporto';
 
@@ -124,6 +132,8 @@ export async function ricaricaDati() {
   if (!app.rapporto?.id) { Object.assign(app, { cedolini: [], fatte: new Set(), versamenti: [], richieste: [], documenti: [], ore: [], prestazioni: [], firmeOrari: [], privacy: null }); impostaTabellePersonalizzate({}); return; }
   const id = app.rapporto.id;
   const lav = app.rapporto.ruolo === 'lavoratrice';
+  // «Da orario contrattuale»: la pagina degli orari non c'è più, ma i timbri rimasti senza rete non vanno persi
+  if (lav && !usaTimbri(app.rapporto.dati)) await svuotaTimbri(id, erroreDiRete).catch(() => {});
   const [cedolini, fatte, tabelle, versamenti, richieste, documenti, ore, prestazioni, firmeOrari, privacy] = await Promise.all([
     caricaCedolini(id),
     lav ? new Set() : caricaScadenzeFatte(id),
@@ -166,13 +176,13 @@ export async function scegliRapporto(id, bozza = null) {
   }
   app.rapporto = app.rapporti.find((r) => r.id === id) ?? app.rapporti[0];
   await ricaricaDati();
-  if (!SEZIONI[sezione]?.ruoli.includes(app.rapporto.ruolo)) sezione = null;
+  if (!ammessa(sezione)) sezione = null;
   disegnaApp();
 }
 
 export function vai(nome) {
   // una sezione non prevista per il ruolo (es. un pulsante verso le Impostazioni) riporta al Riepilogo
-  if (!SEZIONI[nome]?.ruoli.includes(app.rapporto?.ruolo)) nome = app.rapporto?.ruolo === 'lavoratrice' ? 'lavoratrice' : 'home';
+  if (!ammessa(nome)) nome = app.rapporto?.ruolo === 'lavoratrice' ? 'lavoratrice' : 'home';
   sezione = nome;
   chiudiFumetto();
   root.querySelectorAll('[data-s]').forEach((x) => x.toggleAttribute('aria-current', x.dataset.s === nome));
@@ -192,9 +202,9 @@ function disegnaApp() {
   const user = app.user;
   const ruolo = app.rapporto.ruolo;
   const lav = ruolo === 'lavoratrice';
-  const visibili = Object.entries(SEZIONI).filter(([, s]) => s.ruoli.includes(ruolo));
+  const visibili = Object.entries(SEZIONI).filter(([k]) => ammessa(k));
   // dopo l'accesso si apre su Scadenze (la lavoratrice sui suoi cedolini)
-  if (!sezione || !SEZIONI[sezione]?.ruoli.includes(ruolo)) sezione = lav ? 'lavoratrice' : app.rapporto.dati ? 'scadenze' : 'impostazioni';
+  if (!sezione || !ammessa(sezione)) sezione = lav ? 'lavoratrice' : app.rapporto.dati ? 'scadenze' : 'impostazioni';
   const piu = app.rapporti.length > 1;
 
   root.innerHTML = `

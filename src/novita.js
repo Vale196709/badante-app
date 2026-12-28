@@ -3,6 +3,11 @@ export const VERSIONE = __VERSIONE__;
 export const DATA_BUILD = __DATA_BUILD__;
 
 export const NOVITA = [
+  { versione: '1.24.0', data: '2026-12-28', voci: [
+    'Impostazioni → Rapporto: nuova scelta «Compilazione del cedolino», «Con orari timbrati» (come prima) o «Da orario contrattuale»',
+    'Da orario contrattuale: la lavoratrice non timbra e non riceve avvisi sugli orari, firma solo la ricevuta; tu segni le eccezioni in Presenze e confermi',
+    'Gli orari già registrati restano consultabili e stampabili',
+  ] },
   { versione: '1.23.0', data: '2026-12-21', voci: [
     'Informativa privacy: dopo la firma della lavoratrice puoi firmare come datore con un tocco, usando la firma salvata in Impostazioni → Rapporto (resta anche «Firma col dito»)',
   ] },
