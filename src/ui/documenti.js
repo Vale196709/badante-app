@@ -2,6 +2,7 @@
 import { app, catenaCorrente, oggiIso, dataIt, esc, puoModificare, toast, nomeMeseMaiusc } from '../stato.js';
 import { conferma } from './dialogo.js';
 import { caricaFile, linkFile, aggiornaDocumento, eliminaDocumento, caricaDocumenti } from '../lib/dati.js';
+import { apriFile } from './apriFile.js';
 
 export const CATEGORIE_DOC = ['Contratto e assunzione', 'Ricevute pagoPA INPS', 'Cedolini firmati', 'Certificati di malattia', 'Documenti della lavoratrice', 'Altro'];
 const dimensione = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
@@ -87,7 +88,7 @@ export function mostraDocumenti(root, { vai }) {
   }));
 }
 
-export { apriFile } from './apriFile.js';
+export { apriFile };
 
 function disegnaArchivio(box) {
   const mod = puoModificare();
