@@ -42,7 +42,7 @@ test('1.22: luogo della firma dal luogo di lavoro, data in bianco', async () => 
   const s = leggi('src/ui/stampe.js');
   assert.match(s, /Luogo e data: \$\{esc\(luogoFirma\(d\)\)[^}]*\}, ___\/___\/______/);
   const re = /\b\d{5}\s+([^,(]+?)\s*(?:\(|,|$)/;
-  assert.equal(re.exec('Via Tripoli, 40 - 04019 Terracina (LT)')[1], 'Terracina');
+  assert.equal(re.exec('Via Esempio, 1 - 00100 Roma (RM)')[1], 'Roma');
   assert.equal(re.exec('Via Roma 1, 00100 Roma')[1], 'Roma');
-  assert.equal(re.exec('Via Tripoli, 40'), null);
+  assert.equal(re.exec('Via Esempio, 1'), null);
 });

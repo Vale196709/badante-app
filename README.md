@@ -48,7 +48,7 @@ La versione è in `package.json` e le novità in `src/novita.js`; versione e dat
 - `src/engine/` motore di calcolo (tabelle annuali, cedolino, presenze, catena mensile, scadenze,
   riepilogo annuo, cessazione) – coperto da test (`npm test`).
 - `src/ui/` schermate; `src/lib/` accesso a Supabase.
-- `supabase/` script SQL da eseguire nel SQL Editor, in ordine, da 01 a 12 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori, 08 = ruolo Familiare, 09 = orari di lavoro, 10 = utenti, 11 = notifiche immediate, 12 = informativa privacy firmata).
+- `supabase/` script SQL da eseguire nel SQL Editor, in ordine, da 01 a 14 (05 = ore segnate dalla lavoratrice, 06 = registro delle modifiche, 07 = registro degli errori, 08 = ruolo Familiare, 09 = orari di lavoro, 10 = utenti, 11 = notifiche immediate, 12 = informativa privacy firmata, 13 = cellulare, 14 = firma del datore). Scelte e regole: `docs/DECISIONI.md`.
 
 ## Aggiornamento annuale
 A inizio anno, in Impostazioni → Tabelle annuali: "+ Nuovo anno", aggiornare minimi CCNL e contributi INPS
