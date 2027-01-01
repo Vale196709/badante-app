@@ -49,6 +49,12 @@ export function generaScadenze(rapporto, catena, oggi, fatte = new Set()) {
     t.mesi++;
     trimestri.set(k, t);
   }
+  // I contributi di un conguaglio si versano con il trimestre del mese a cui si riferiscono.
+  for (const m of catena) for (const g of m.risultato.conguagli || []) {
+    const da = trimestri.get(`${m.anno}-T${Math.ceil(m.mese / 3)}`);
+    const a = trimestri.get(`${g.anno}-T${Math.ceil(g.mese / 3)}`);
+    if (da && a) { da.importo -= g.contributi; a.importo += g.contributi; }
+  }
   for (const [k, t] of trimestri) {
     const aAnno = t.q === 4 ? t.anno + 1 : t.anno;
     const aMese = t.q === 4 ? 1 : t.q * 3 + 1;

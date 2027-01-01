@@ -1080,3 +1080,14 @@ button.chip-turno { cursor: pointer; min-height: 32px; }
 .firma-salvata-privacy { display: flex; justify-content: center; padding: 8px; margin: 12px 0 8px; background: #fff; border: 1px dashed var(--separatore); border-radius: 12px; }
 .firma-salvata-privacy img { max-height: 64px; max-width: 100%; }
 .firma-dat-salvata + .firma-dat { margin: 8px 0 12px; width: 100%; }
+
+/* ---------- Scadenze: urgenza e importi ---------- */
+.lista-scad .quando { display: block; width: fit-content; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--riempimento); color: var(--testo-2); }
+.lista-scad .quando.vicina { background: var(--ambra-fondo); color: var(--ambra-testo); }
+.lista-scad .quando.scaduta { background: var(--rosso-fondo); color: var(--rosso); }
+.importo-scad { margin-left: auto; padding-left: 8px; font-family: var(--cifre); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.totale-mese { font-size: 14px; color: var(--testo-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) {
+  .lista-scad .spunta-scad { flex-wrap: wrap; }
+  .importo-scad { flex-basis: 100%; text-align: right; }
+}

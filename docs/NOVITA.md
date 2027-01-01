@@ -2,6 +2,11 @@
 
 Generato da `src/novita.js`.
 
+## 1.25.0 – 2027-01-01
+- Cedolini confermati senza le tabelle dell'anno: quando salvi le nuove, la differenza compare come conguaglio nel primo mese non confermato
+- La conferma del cedolino avvisa se i valori sono provvisori
+- Scadenze: avvisi in cima, raggruppamento per mese con il totale da pagare, giorni mancanti (ambra entro 10) e importi più in evidenza
+
 ## 1.24.0 – 2026-12-28
 - Impostazioni → Rapporto: nuova scelta «Compilazione del cedolino», «Con orari timbrati» (come prima) o «Da orario contrattuale»
 - Da orario contrattuale: la lavoratrice non timbra e non riceve avvisi sugli orari, firma solo la ricevuta; tu segni le eccezioni in Presenze e confermi

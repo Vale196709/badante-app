@@ -29,7 +29,7 @@ export const FUMETTI_GESTIONE = {
   richieste: { cap: 'ferie', t: 'Le richieste arrivano dal telefono della lavoratrice. Se approvi, le presenze del mese si aggiornano da sole.' },
   // Scadenze
   scadRecuperare: { cap: 'scadenze', t: 'Scadenze passate non ancora segnate come fatte: completale o segnale fatte.' },
-  scadProssime: { cap: 'scadenze', t: 'Tutte le scadenze in arrivo. Con «+ Google Calendar» le metti nel tuo calendario.' },
+  scadProssime: { cap: 'scadenze', t: 'Le scadenze in arrivo, mese per mese, con il totale da pagare. Ambra: entro 10 giorni. Con «+ Google Calendar» le metti nel tuo calendario.' },
   ricevuta: { cap: 'contributi', t: 'Carica il PDF o una foto della ricevuta pagoPA: l\'app legge importo e data sul dispositivo, senza mandarla a nessuno.' },
   estratto: { cap: 'pagamento', t: 'Carica il CSV o il PDF della banca: l\'app trova stipendi e contributi pagati e te li fa segnare come pagati.' },
   // Documenti

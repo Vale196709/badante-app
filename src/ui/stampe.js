@@ -61,7 +61,7 @@ export function stampaCedolino(m, salvato, { traduci = false } = {}) {
       <tbody>
         ${r.voci.map((v) => `<tr><td>${esc(v.descrizione)}${tr(v.codice)}</td><td class="num">${v.quantita != null ? `${num(v.quantita)}${v.unita === 'gg' ? ' gg' : v.unita === 'mese' ? ' mese' : ''}` : ''}</td><td class="num">${v.tariffa != null ? num(v.tariffa) : ''}</td><td class="num">${num(v.importo)}</td></tr>`).join('')}
         <tr class="tot"><td colspan="3">Totale lordo${tr('lordo')}</td><td class="num">${num(r.lordo)}</td></tr>
-        ${r.trattenute.map((x) => `<tr><td colspan="3">${esc(x.descrizione)}${tr(x.codice)}</td><td class="num">−${num(x.importo)}</td></tr>`).join('')}
+        ${r.trattenute.map((x) => `<tr><td colspan="3">${esc(x.descrizione)}${tr(x.codice)}</td><td class="num">${num(-x.importo)}</td></tr>`).join('')}
         ${r.anticipoTfr ? `<tr><td colspan="3">Anticipo TFR${tr('anticipo')}</td><td class="num">${num(r.anticipoTfr)}</td></tr>` : ''}
         <tr class="tot grande"><td colspan="3">NETTO DA PAGARE${tr('netto')}</td><td class="num">${eur(r.netto)}</td></tr>
       </tbody>
