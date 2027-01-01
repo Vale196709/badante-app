@@ -1,7 +1,8 @@
 // Scadenziario con spunta "fatto" ed esportazione nel calendario (.ics).
 import { app, catenaCorrente, puoModificare, eur, esc, dataIt, oggiIso, toast } from '../stato.js';
+import { quandoScade, perMese } from '../engine/urgenza.js';
 import { apriLetturaRicevuta } from './ricevuta.js';
-import { generaScadenze, eVersamentoTrimestrale } from '../engine/scadenze.js';
+import { generaScadenze, avvisiRapporto, eVersamentoTrimestrale } from '../engine/scadenze.js';
 import { segnaScadenza, salvaVersamento, eliminaVersamento, caricaVersamenti } from '../lib/dati.js';
 import { aiuto } from './aiuto.js';
 
@@ -48,16 +49,20 @@ export function mostraScadenze(root, { vai }) {
     const scadute = aperte.filter((s) => s.data < oggi);
     const prossime = aperte.filter((s) => s.data >= oggi);
     const fatte = tutte.filter((s) => s.fatta).reverse();
-    const item = (s) => `
+    const item = (s) => {
+      const q = s.fatta ? null : quandoScade(s.data, oggi);
+      return `
       <li class="${s.fatta ? 'fatta' : s.data < oggi ? 'scaduta' : ''}">
         <label class="spunta-scad">
           <input type="checkbox" data-k="${esc(s.chiave)}" ${s.fatta ? 'checked' : ''} ${mod && !s.completataDa ? '' : 'disabled'} />
-          <span class="data">${dataIt(s.data)}</span>
-          <span class="corpo"><span class="cat">${esc(s.categoria)}</span><strong>${esc(s.titolo)}</strong>${s.importo != null ? ` · ${eur(s.importo)}` : ''}<br><small>${esc(s.descrizione || '')}</small></span>
+          <span class="data">${dataIt(s.data)}${q ? `<span class="quando ${q.livello}">${q.testo}</span>` : ''}</span>
+          <span class="corpo"><span class="cat">${esc(s.categoria)}</span><strong>${esc(s.titolo)}</strong><small>${esc(s.descrizione || '')}</small></span>
+          ${s.importo != null ? `<span class="importo-scad">${eur(s.importo)}</span>` : ''}
         </label>
         ${!s.fatta && s.data >= oggi ? `<a class="link-gcal" href="${linkGoogle(s)}" target="_blank" rel="noopener">+ Google Calendar</a>` : ''}
         ${eVersamentoTrimestrale(s.chiave) ? bloccoVersamento(s) : ''}
       </li>`;
+    };
     const bloccoVersamento = (s) => {
       const [, a, tq] = s.chiave.match(/^inps-(\d{4})-T(\d)$/) || [];
       const v = app.versamenti.find((x) => x.anno === Number(a) && x.trimestre === Number(tq));
@@ -77,8 +82,11 @@ export function mostraScadenze(root, { vai }) {
       <div class="card-testa"><h1 class="titolo-pagina">Scadenze</h1>
         <div class="azioni-testa">${mod ? '<button type="button" class="secondario leggi-ricevuta">Leggi una ricevuta</button>' : ''}
         <button type="button" class="secondario esporta">Aggiungi al calendario</button></div></div>
+      ${avvisiRapporto(d, catena, oggi).map((x) => `<div class="avviso ${x.livello}">${esc(x.testo)}</div>`).join('')}
       ${scadute.length ? `<section class="card"><h2>Da recuperare${aiuto('scadRecuperare')}</h2><ul class="lista-scad">${scadute.map(item).join('')}</ul></section>` : ''}
-      <section class="card"><h2>Prossime${aiuto('scadProssime')}</h2><ul class="lista-scad">${prossime.map(item).join('') || '<li>Nessuna.</li>'}</ul></section>
+      ${perMese(prossime).map((g, i) => `<section class="card">
+        <div class="card-testa"><h2>${g.titolo}${i === 0 ? aiuto('scadProssime') : ''}</h2>${g.totale ? `<span class="totale-mese">${eur(g.totale)} da pagare</span>` : ''}</div>
+        <ul class="lista-scad">${g.voci.map(item).join('')}</ul></section>`).join('') || '<section class="card"><p>Nessuna scadenza in arrivo.</p></section>'}
       <section class="card"><button type="button" class="link toggle-fatte">${mostraFatte ? 'Nascondi' : 'Mostra'} completate (${fatte.length})</button>
         ${mostraFatte ? `<ul class="lista-scad">${fatte.map(item).join('')}</ul>` : ''}</section>
       <p class="nota">Lo stipendio risulta completato quando il cedolino del mese è segnato come pagato.</p>`;

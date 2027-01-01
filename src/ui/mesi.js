@@ -12,6 +12,7 @@ import { cardRichieste } from './richieste.js';
 import { apriBonifico } from './bonifico.js';
 import { cardOre } from './oreApprova.js';
 import { aiuto } from './aiuto.js';
+import { isProvvisorio, giaConguagliati } from '../engine/conguaglio.js';
 const apriRiconciliazione = async (...a) => (await import('./riconcilia.js')).apriRiconciliazione(...a);
 
 const STATI = { 'da fare': 'Da preparare', bozza: 'Bozza', confermato: 'Confermato', pagato: 'Pagato' };
@@ -157,7 +158,7 @@ function editorMese(root, ctx, anno, mese) {
         <tbody>
           ${r.voci.map((v) => `<tr><td>${esc(v.descrizione)}</td><td class="num">${v.quantita != null ? `${num(v.quantita)}${v.unita === 'gg' ? ' gg' : v.unita === 'mese' ? ' mese' : ''}` : ''}</td><td class="num">${v.tariffa != null ? num(v.tariffa) : ''}</td><td class="num">${num(v.importo)}</td></tr>`).join('')}
           <tr class="totale"><td colspan="3">Totale lordo</td><td class="num">${num(r.lordo)}</td></tr>
-          ${r.trattenute.map((t) => `<tr class="meno"><td colspan="3">${esc(t.descrizione)}</td><td class="num">−${num(t.importo)}</td></tr>`).join('')}
+          ${r.trattenute.map((t) => `<tr class="meno"><td colspan="3">${esc(t.descrizione)}</td><td class="num">${num(-t.importo)}</td></tr>`).join('')}
           ${r.anticipoTfr ? `<tr><td colspan="3">Anticipo TFR</td><td class="num">${num(r.anticipoTfr)}</td></tr>` : ''}
           <tr class="netto"><td colspan="3">Netto da pagare</td><td class="num">${eur(r.netto)}</td></tr>
         </tbody>
@@ -207,11 +208,16 @@ function editorMese(root, ctx, anno, mese) {
       if (a === 'bonifico') { apriBonifico({ anno, mese, importo: calcola().risultato.netto }); return; }
       if (a === 'bozza') { await salva('bozza'); toast('Bozza salvata'); }
       if (a === 'conferma') {
-        if (!(await conferma('I valori vengono fissati e la lavoratrice potrà vedere il cedolino.', { titolo: 'Confermare il cedolino?', ok: 'Conferma cedolino' }))) return;
+        const provv = isProvvisorio(calcola().risultato)
+          ? ` Attenzione: le tabelle ${anno} non sono ancora inserite. Quando le salverai in Impostazioni → Tabelle, l'eventuale differenza comparirà come conguaglio nel primo cedolino non ancora confermato.`
+          : '';
+        if (!(await conferma(`I valori vengono fissati e la lavoratrice potrà vedere il cedolino.${provv}`, { titolo: 'Confermare il cedolino?', ok: 'Conferma cedolino' }))) return;
         await salva('confermato'); toast('Cedolino confermato');
       }
       if (a === 'pagato') { await salva('pagato', az.querySelector('[name=dataPagamento]').value || oggiIso()); toast('Segnato come pagato'); }
       if (a === 'riapri') {
+        const dove = giaConguagliati(app.cedolini).get(`${anno}-${mese}`);
+        if (dove) { toast(`Questo mese è già conguagliato nel cedolino di ${dove.mese}/${dove.anno}: riapri prima quello.`, 'ko'); return; }
         const successivi = app.cedolini.filter((c) => (c.anno > anno || (c.anno === anno && c.mese > mese)) && c.stato !== 'bozza');
         const msg = successivi.length
           ? `Ci sono ${successivi.length} cedolini successivi già confermati: se cambi questo mese, i loro contatori non si aggiornano finché non li riapri. Riaprire comunque?`

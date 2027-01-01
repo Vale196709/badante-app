@@ -104,7 +104,7 @@ export const CAPITOLI_GESTIONE = [
         `Apri ${b('Presenze')} e tocca il mese.`,
         `Tocca un giorno per cambiarlo: ${b('Lavorato')} (con le ore), ${b('Ferie')}, ${b('Malattia')}, ${b('Permesso retribuito')}, ${b('Assenza non retribuita')} o ${b('Riposo')}.`,
         `Le ore in più rispetto all'orario, fino a 40 a settimana, sono pagate a tariffa normale. Per lo straordinario usa il campo ${b('Straordinario')} e scegli il tipo: diurno +25%, notturno +50%, oppure dalla 41ª alla 44ª ora settimanale +10%. Domeniche e festività lavorate sono maggiorate del 60% da sole.`,
-        `Premi ${b('Salva bozza')} se vuoi tornarci, poi ${b('Conferma cedolino')} quando il mese è giusto. Il cedolino confermato non si ricalcola più.`,
+        `Premi ${b('Salva bozza')} se vuoi tornarci, poi ${b('Conferma cedolino')} quando il mese è giusto. Il cedolino confermato non si ricalcola più. Se mancavano le tabelle dell'anno, dopo averle salvate la differenza compare come <strong>conguaglio</strong> nel primo cedolino non ancora confermato.`,
       )}
       ${esempio('Esempio: gennaio 2027', `<p>Il 1° e il 6 gennaio sono festivi: non si lavora ma si pagano lo stesso (1/6 dell'orario settimanale = 2,5 ore ciascuno). Restano 19 giorni lavorativi × 3 ore = 57 ore.</p>
         <p>Lordo 513 € (57 h × 9 €) + 45 € di festività = <strong>558 €</strong>; trattenute INPS e Cassa Colf 31 €; <strong>netto 527 €</strong>. Il mese ti costa 741,04 € tra stipendio, contributi, 13ª e TFR che maturano.</p>`)}
@@ -194,6 +194,7 @@ export const CAPITOLI_GESTIONE = [
     titolo: 'Scadenze e promemoria',
     sezioni: ['scadenze', 'impostazioni'],
     html: `
+      <p>In cima a ${b('Scadenze')} compaiono gli avvisi sul rapporto. Le scadenze in arrivo sono raggruppate per mese, con il totale da pagare; l'etichetta dice tra quanti giorni scadono, in ambra entro 10.</p>
       <p>${b('Scadenze')} raccoglie tutto ciò che ha una data: stipendi, contributi, tredicesima (si paga con lo stipendio di dicembre), dichiarazione dei compensi, aggiornamento delle tabelle, fine della prova, scatti di anzianità, documenti della persona assistita.</p>
       ${punti(
         `Spunta la casella quando una scadenza è fatta. Stipendi e contributi si spuntano da soli quando li segni come pagati.`,

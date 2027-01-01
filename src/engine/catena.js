@@ -5,6 +5,7 @@
 import { calcolaCedolino } from './calcolo.js';
 import { presenzeDaGiorni } from './presenze.js';
 import { condizioniMese } from './variazioni.js';
+import { differenza, applicaConguagli, giaConguagliati } from './conguaglio.js';
 
 export const chiaveMese = (anno, mese) => `${anno}-${String(mese).padStart(2, '0')}`;
 
@@ -34,6 +35,8 @@ export function calcolaCatena(rapporto, cedolini, fino) {
   const out = [];
   let stato = {};
   let malattiaAperta = null;
+  const fatti = giaConguagliati(cedolini);
+  let daConguagliare = [];
   for (const { anno, mese } of mesiTra(rapporto.dataAssunzione, ultimoMese.anno, ultimoMese.mese)) {
     const salvato = perMese.get(chiaveMese(anno, mese));
     const cond = condizioniMese(rapporto, anno, mese); // paga, orario e livello del mese
@@ -41,8 +44,13 @@ export function calcolaCatena(rapporto, cedolini, fino) {
     let risultato;
     if (salvato && salvato.stato !== 'bozza' && salvato.risultato?.contatori) {
       risultato = salvato.risultato; // congelato
+      if (!fatti.has(`${anno}-${mese}`)) {
+        const g = differenza({ cond, presenze, statoPrima: stato, risultato });
+        if (g) daConguagliare.push(g);
+      }
     } else {
-      risultato = calcolaCedolino(cond, presenze, stato);
+      risultato = applicaConguagli(calcolaCedolino(cond, presenze, stato), daConguagliare);
+      daConguagliare = [];
     }
     out.push({ anno, mese, risultato, presenze, salvato: salvato || null, stato: salvato?.stato ?? 'da fare', statoPrima: stato });
     stato = risultato.contatori;

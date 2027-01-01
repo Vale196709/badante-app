@@ -1,4 +1,4 @@
-# Decisioni e regole di calcolo (aggiornato alla 1.24.0)
+# Decisioni e regole di calcolo (aggiornato alla 1.25.0)
 
 Documento senza dati personali: il repository è pubblico. La storia versione per versione è in [NOVITA.md](NOVITA.md).
 
@@ -24,6 +24,7 @@ Documento senza dati personali: il repository è pubblico. La storia versione pe
 - Privacy: informativa art. 13 GDPR con presa visione, non consenso. Firma prima la lavoratrice, poi il datore. Se cambia il contenuto va aggiornata `VERSIONE_PRIVACY`.
 - Firma del datore: tabella `firme_utente`, leggibile solo dal proprietario, esclusa dai backup.
 - I cedolini confermati sono congelati; le bozze si ricalcolano.
+- Conguaglio (1.25): se un cedolino è stato confermato senza le tabelle dell'anno, la differenza va nel primo mese non confermato; i contributi restano nel trimestre di origine (`src/engine/conguaglio.js`).
 
 ## Regole di calcolo (CCNL, valori 2026)
 - Mese intero fisso; mesi parziali e assenze a 1/26. Oraria equivalente = mensile × 12 / 52 / ore settimanali.
@@ -50,4 +51,4 @@ Documento senza dati personali: il repository è pubblico. La storia versione pe
 - Ricevute pagoPA ed estratti conto PDF: da provare con documenti reali.
 
 ## Verifiche
-`npm test` (147 test). I risultati in `test/riferimento` si rigenerano solo per cambi voluti.
+`npm test` (149 test). I risultati in `test/riferimento` si rigenerano solo per cambi voluti.
